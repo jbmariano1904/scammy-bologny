@@ -1,0 +1,150 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ArrowLeft, ExternalLink, ShieldCheck, Truck, Heart } from "lucide-react";
+import { PageShell } from "@/components/PageShell";
+import { CardItem } from "@/components/CardItem";
+import { SectionHeader } from "@/components/SectionHeader";
+import { getCard, getRelated, VINTED_URL } from "@/lib/data";
+
+export const Route = createFileRoute("/card/$slug")({
+  loader: ({ params }) => {
+    const card = getCard(params.slug);
+    if (!card) throw notFound();
+    return { card };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData
+      ? [
+          { title: `${loaderData.card.title} — Scammy Collectors` },
+          { name: "description", content: loaderData.card.description },
+          { property: "og:title", content: loaderData.card.title },
+          { property: "og:description", content: loaderData.card.description },
+          { property: "og:image", content: loaderData.card.image },
+          { name: "twitter:image", content: loaderData.card.image },
+        ]
+      : [],
+  }),
+  notFoundComponent: () => (
+    <PageShell>
+      <div className="mx-auto max-w-3xl px-6 py-32 text-center">
+        <h1 className="display-font text-4xl text-chrome">Card not found</h1>
+        <p className="mt-3 text-muted-foreground">This card may have been sold or moved.</p>
+        <Link to="/" className="mt-6 inline-flex btn-neon px-6 py-3 rounded-md font-semibold">
+          Back home
+        </Link>
+      </div>
+    </PageShell>
+  ),
+  errorComponent: ({ error }) => (
+    <PageShell>
+      <div className="mx-auto max-w-3xl px-6 py-32 text-center">
+        <h1 className="display-font text-4xl text-chrome">Something went wrong</h1>
+        <p className="mt-3 text-muted-foreground">{error.message}</p>
+      </div>
+    </PageShell>
+  ),
+  component: CardPage,
+});
+
+function CardPage() {
+  const { card } = Route.useLoaderData();
+  const related = getRelated(card);
+
+  return (
+    <PageShell>
+      <section className="px-4 md:px-6 py-12">
+        <div className="mx-auto max-w-7xl">
+          <Link
+            to=".."
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-neon mb-8 transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back
+          </Link>
+
+          <div className="grid lg:grid-cols-2 gap-12">
+            <div className="relative">
+              <div className="absolute -inset-8 bg-[oklch(0.58_0.24_25/0.25)] blur-3xl rounded-full" />
+              <div className="relative surface-card rounded-2xl overflow-hidden scan-line">
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  width={768}
+                  height={1024}
+                  className="w-full h-auto"
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-3">
+                {card.team} · {card.subcategory}
+              </p>
+              <h1 className="display-font text-3xl md:text-5xl font-black text-chrome leading-tight">
+                {card.title}
+              </h1>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                <span className="badge-neon px-3 py-1 rounded text-xs font-bold uppercase tracking-widest">
+                  {card.rarity}
+                </span>
+                <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
+                  {card.condition}
+                </span>
+              </div>
+
+              <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
+                <p className="text-xs uppercase tracking-widest text-muted-foreground display-font mb-2">
+                  Price
+                </p>
+                <p className="display-font text-5xl font-black text-neon">€{card.price}</p>
+                <p className="text-xs text-muted-foreground mt-2">Free shipping in Portugal</p>
+              </div>
+
+              <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href={VINTED_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md font-bold btn-neon"
+                >
+                  Buy on Vinted <ExternalLink className="h-4 w-4" />
+                </a>
+                <button
+                  className="inline-flex items-center justify-center h-14 w-14 rounded-md border border-border hover:border-[var(--neon)] hover:text-neon transition-colors"
+                  aria-label="Add to wishlist"
+                >
+                  <Heart className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="mt-8 grid grid-cols-2 gap-3">
+                <div className="flex items-center gap-3 surface-glass rounded-md p-3">
+                  <ShieldCheck className="h-4 w-4 text-neon flex-shrink-0" />
+                  <span className="text-xs">100% authentic</span>
+                </div>
+                <div className="flex items-center gap-3 surface-glass rounded-md p-3">
+                  <Truck className="h-4 w-4 text-neon flex-shrink-0" />
+                  <span className="text-xs">Ships in 24h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section className="px-4 md:px-6 pb-24 pt-12">
+          <div className="mx-auto max-w-7xl">
+            <SectionHeader title="You may also love" eyebrow="Related drops" />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((c) => (
+                <CardItem key={c.id} card={c} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </PageShell>
+  );
+}

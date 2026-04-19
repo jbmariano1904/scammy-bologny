@@ -9,38 +9,175 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VintedRouteImport } from './routes/vinted'
+import { Route as TcgRouteImport } from './routes/tcg'
+import { Route as FootballRouteImport } from './routes/football'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as BenficaRouteImport } from './routes/benfica'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CardSlugRouteImport } from './routes/card.$slug'
 
+const VintedRoute = VintedRouteImport.update({
+  id: '/vinted',
+  path: '/vinted',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TcgRoute = TcgRouteImport.update({
+  id: '/tcg',
+  path: '/tcg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FootballRoute = FootballRouteImport.update({
+  id: '/football',
+  path: '/football',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenficaRoute = BenficaRouteImport.update({
+  id: '/benfica',
+  path: '/benfica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CardSlugRoute = CardSlugRouteImport.update({
+  id: '/card/$slug',
+  path: '/card/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/benfica': typeof BenficaRoute
+  '/contact': typeof ContactRoute
+  '/football': typeof FootballRoute
+  '/tcg': typeof TcgRoute
+  '/vinted': typeof VintedRoute
+  '/card/$slug': typeof CardSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/benfica': typeof BenficaRoute
+  '/contact': typeof ContactRoute
+  '/football': typeof FootballRoute
+  '/tcg': typeof TcgRoute
+  '/vinted': typeof VintedRoute
+  '/card/$slug': typeof CardSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/benfica': typeof BenficaRoute
+  '/contact': typeof ContactRoute
+  '/football': typeof FootballRoute
+  '/tcg': typeof TcgRoute
+  '/vinted': typeof VintedRoute
+  '/card/$slug': typeof CardSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/benfica'
+    | '/contact'
+    | '/football'
+    | '/tcg'
+    | '/vinted'
+    | '/card/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/benfica'
+    | '/contact'
+    | '/football'
+    | '/tcg'
+    | '/vinted'
+    | '/card/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/benfica'
+    | '/contact'
+    | '/football'
+    | '/tcg'
+    | '/vinted'
+    | '/card/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  BenficaRoute: typeof BenficaRoute
+  ContactRoute: typeof ContactRoute
+  FootballRoute: typeof FootballRoute
+  TcgRoute: typeof TcgRoute
+  VintedRoute: typeof VintedRoute
+  CardSlugRoute: typeof CardSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/vinted': {
+      id: '/vinted'
+      path: '/vinted'
+      fullPath: '/vinted'
+      preLoaderRoute: typeof VintedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tcg': {
+      id: '/tcg'
+      path: '/tcg'
+      fullPath: '/tcg'
+      preLoaderRoute: typeof TcgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/football': {
+      id: '/football'
+      path: '/football'
+      fullPath: '/football'
+      preLoaderRoute: typeof FootballRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benfica': {
+      id: '/benfica'
+      path: '/benfica'
+      fullPath: '/benfica'
+      preLoaderRoute: typeof BenficaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,12 +185,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/card/$slug': {
+      id: '/card/$slug'
+      path: '/card/$slug'
+      fullPath: '/card/$slug'
+      preLoaderRoute: typeof CardSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  BenficaRoute: BenficaRoute,
+  ContactRoute: ContactRoute,
+  FootballRoute: FootballRoute,
+  TcgRoute: TcgRoute,
+  VintedRoute: VintedRoute,
+  CardSlugRoute: CardSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
