@@ -6,7 +6,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
 import { LogoMark } from "@/components/Logo";
 import { cards, getFeatured, getLatest, getCardsByCategory, VINTED_URL } from "@/lib/data";
-import heroBg from "@/assets/hero-bg.jpg";
+import heroBg from "@/assets/hero-bg.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
