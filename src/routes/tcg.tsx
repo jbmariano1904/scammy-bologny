@@ -7,19 +7,19 @@ import { getCardsByCategory } from "@/lib/data";
 export const Route = createFileRoute("/tcg")({
   head: () => ({
     meta: [
-      { title: "TCG — Pokémon, Dragon Ball, Yu-Gi-Oh — Scammy Collectors" },
+      { title: "TCG — Pokémon & Lorcana — Scammy Collectors" },
       {
         name: "description",
-        content: "Premium TCG: Pokémon, Dragon Ball, Yu-Gi-Oh and more. Holos, secret rares and sealed product.",
+        content: "Premium TCG: Pokémon and Disney Lorcana. Holos, enchanted rares and sealed product.",
       },
       { property: "og:title", content: "TCG — Scammy Collectors" },
-      { property: "og:description", content: "Pokémon, Dragon Ball, Yu-Gi-Oh and more." },
+      { property: "og:description", content: "Pokémon and Lorcana cards, curated for collectors." },
     ],
   }),
   component: TcgPage,
 });
 
-const filters = ["All", "Pokémon", "Dragon Ball", "Yu-Gi-Oh", "One Piece", "Sealed"];
+const filters = ["All", "Pokémon", "Lorcana", "Sealed"];
 
 function TcgPage() {
   const tcg = getCardsByCategory("tcg");
@@ -35,7 +35,7 @@ function TcgPage() {
             <span className="text-neon">TCG</span> Universe
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            Pokémon, Dragon Ball, Yu-Gi-Oh, One Piece — holos, secret rares, sealed product.
+            Pokémon and Disney Lorcana — holos, enchanted rares, secret rares and sealed product.
             Authentic and chase-worthy.
           </p>
           <div className="mt-10 flex flex-wrap gap-2">
