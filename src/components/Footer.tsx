@@ -11,8 +11,8 @@ export function Footer() {
         <div className="grid gap-12 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
-              <LogoMark className="h-12 w-12" />
-              <LogoText className="h-8" />
+              <LogoMark className="h-14 w-14" />
+              <LogoText className="h-12" />
             </div>
             <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
               Portugal's premium destination for sports cards, Benfica collectibles and curated TCG.
