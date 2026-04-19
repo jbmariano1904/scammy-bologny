@@ -146,7 +146,7 @@ function HomePage() {
                 </span>
               </div>
               <h2 className="display-font text-4xl md:text-6xl font-black text-chrome leading-tight">
-                Glória ao <span className="text-neon">Benfica</span>
+                E Pluribus <span className="text-neon">Unum</span>
               </h2>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
                 Our heart beats red. From Eusébio tributes to today's Seixal academy stars — we curate
