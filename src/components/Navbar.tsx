@@ -32,9 +32,8 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6">
-        <Link to="/" className="flex items-center gap-3 group">
+        <Link to="/" className="flex items-center gap-3 group ml-4 md:ml-8">
           <LogoMark className="h-16 w-16 md:h-20 md:w-20 transition-transform group-hover:scale-110 shrink-0" />
-          
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1">
