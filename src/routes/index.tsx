@@ -46,13 +46,6 @@ function HomePage() {
 
         <div className="relative mx-auto max-w-7xl w-full px-4 md:px-6 py-20">
           <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full badge-neon mb-6">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span className="text-xs font-semibold uppercase tracking-widest display-font">
-                Portugal's Premium Card Marketplace
-              </span>
-            </div>
-
             <h1 className="display-font text-5xl md:text-7xl lg:text-8xl font-black leading-[0.95] tracking-tight">
               <span className="text-chrome">Where the only thing</span>
               <br />
@@ -146,7 +139,7 @@ function HomePage() {
                 </span>
               </div>
               <h2 className="display-font text-4xl md:text-6xl font-black text-chrome leading-tight">
-                Glória ao <span className="text-neon">Benfica</span>
+                E Pluribus <span className="text-neon">Unum</span>
               </h2>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
                 Our heart beats red. From Eusébio tributes to today's Seixal academy stars — we curate
