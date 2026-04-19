@@ -1,0 +1,46 @@
+import { Link } from "@tanstack/react-router";
+import { Card } from "@/lib/data";
+
+export function CardItem({ card }: { card: Card }) {
+  return (
+    <Link
+      to="/card/$slug"
+      params={{ slug: card.slug }}
+      className="group block surface-card rounded-xl overflow-hidden scan-line"
+    >
+      <div className="relative aspect-[3/4] overflow-hidden bg-[oklch(0.05_0.005_20)]">
+        <img
+          src={card.image}
+          alt={card.title}
+          loading="lazy"
+          width={768}
+          height={1024}
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.05_0.005_20)] via-transparent to-transparent opacity-80" />
+        <div className="absolute top-3 left-3 flex gap-2">
+          {card.isNew && (
+            <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
+              New
+            </span>
+          )}
+          <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur border border-border text-chrome-bright">
+            {card.rarity}
+          </span>
+        </div>
+        <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-md bg-black/70 backdrop-blur border border-[oklch(0.58_0.24_25/0.3)]">
+          <span className="text-sm font-bold text-neon">€{card.price}</span>
+        </div>
+      </div>
+      <div className="p-4">
+        <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1 display-font">
+          {card.team}
+        </p>
+        <h3 className="font-semibold text-foreground group-hover:text-neon transition-colors line-clamp-1">
+          {card.title}
+        </h3>
+        <p className="text-xs text-muted-foreground mt-1">{card.condition}</p>
+      </div>
+    </Link>
+  );
+}
