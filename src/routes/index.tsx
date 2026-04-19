@@ -86,7 +86,7 @@ function HomePage() {
             <div className="mt-16 flex flex-wrap gap-8 text-xs uppercase tracking-widest text-muted-foreground display-font">
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-neon-bright pulse-neon" />
-                500+ cards listed
+                100+ CARDS LISTED
               </div>
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-neon-bright pulse-neon" />
