@@ -96,7 +96,7 @@ function CardPage() {
                   Price
                 </p>
                 <p className="display-font text-5xl font-black text-neon">€{card.price}</p>
-                <p className="text-xs text-muted-foreground mt-2">Free shipping in Portugal</p>
+                <p className="text-xs text-muted-foreground mt-2">{"\n"}</p>
               </div>
 
               <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
