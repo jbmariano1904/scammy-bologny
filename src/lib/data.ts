@@ -5,6 +5,7 @@ import football1 from "@/assets/card-football-1.jpg";
 import football2 from "@/assets/card-football-2.jpg";
 import tcg1 from "@/assets/card-tcg-1.jpg";
 import tcg2 from "@/assets/card-tcg-2.jpg";
+import tcgLorcana from "@/assets/card-tcg-lorcana.jpg";
 
 export const VINTED_URL = "https://www.vinted.pt/member/scammycollectors";
 
@@ -104,9 +105,9 @@ export const cards: Card[] = [
   },
   {
     id: "6",
-    slug: "tcg-rainbow-dragon",
-    title: "Rainbow Dragon — Hyper Rare",
-    player: "TCG",
+    slug: "pokemon-rainbow-dragon",
+    title: "Rainbow Charizard — Hyper Rare",
+    player: "Pokémon TCG",
     team: "Pokémon",
     category: "tcg",
     subcategory: "Pokémon",
@@ -114,23 +115,37 @@ export const cards: Card[] = [
     condition: "Mint",
     price: 349,
     image: tcg1,
-    description: "Hyper rare rainbow holographic dragon. Sealed pack pull, perfect condition.",
+    description: "Hyper rare rainbow holographic Charizard. Sealed pack pull, perfect centering.",
     featured: true,
   },
   {
     id: "7",
-    slug: "tcg-gold-warrior",
-    title: "Gold Warrior — Secret Rare",
-    player: "TCG",
-    team: "Dragon Ball",
+    slug: "lorcana-enchanted-sorceress",
+    title: "Enchanted Sorceress — Lorcana",
+    player: "Disney Lorcana",
+    team: "Lorcana",
     category: "tcg",
-    subcategory: "Dragon Ball",
+    subcategory: "Lorcana",
+    rarity: "Holo",
+    condition: "Mint",
+    price: 189,
+    image: tcgLorcana,
+    description: "Enchanted-rarity Lorcana card with shimmering foil and ornate border. Pack-fresh.",
+    isNew: true,
+  },
+  {
+    id: "8",
+    slug: "pokemon-gold-secret",
+    title: "Gold Secret Rare — Pokémon",
+    player: "Pokémon TCG",
+    team: "Pokémon",
+    category: "tcg",
+    subcategory: "Pokémon",
     rarity: "Numbered",
     condition: "Mint",
     price: 219,
     image: tcg2,
-    description: "Secret rare gold etched warrior card. Numbered limited edition.",
-    isNew: true,
+    description: "Gold etched secret rare from a modern Pokémon set. Limited print run.",
   },
 ];
 
