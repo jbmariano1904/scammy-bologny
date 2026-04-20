@@ -1,0 +1,522 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X } from "lucide-react";
+import { PageShell } from "@/components/PageShell";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { type Card, type CardCategory, cardsQueryOptions, resolveImage } from "@/lib/cards";
+
+export const Route = createFileRoute("/admin")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
+  head: () => ({
+    meta: [
+      { title: "Admin — Scammy Collectors" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AdminPage,
+});
+
+function AdminPage() {
+  const { user, isAdmin, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !user) navigate({ to: "/auth" });
+  }, [loading, user, navigate]);
+
+  if (loading) {
+    return (
+      <PageShell>
+        <div className="px-6 py-32 text-center">
+          <Loader2 className="h-6 w-6 animate-spin mx-auto text-neon" />
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (!user) return null;
+
+  if (!isAdmin) {
+    return (
+      <PageShell>
+        <div className="mx-auto max-w-xl px-6 py-32 text-center">
+          <h1 className="display-font text-3xl text-chrome">Not authorized</h1>
+          <p className="mt-3 text-muted-foreground">
+            Your account doesn't have admin access. Contact the site owner.
+          </p>
+          <button
+            onClick={async () => {
+              await supabase.auth.signOut();
+              navigate({ to: "/auth" });
+            }}
+            className="mt-6 inline-flex items-center gap-2 btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+          >
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      </PageShell>
+    );
+  }
+
+  return <AdminDashboard email={user.email ?? ""} />;
+}
+
+function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+type CardForm = Omit<Card, "id"> & { id?: string };
+
+const emptyForm: CardForm = {
+  slug: "",
+  title: "",
+  player: "",
+  team: "",
+  category: "benfica",
+  subcategory: "",
+  rarity: "Holo",
+  condition: "Mint",
+  price: 0,
+  image_url: "",
+  vinted_url: "",
+  description: "",
+  featured: false,
+  is_new: false,
+  sort_order: 0,
+};
+
+function AdminDashboard({ email }: { email: string }) {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const [editing, setEditing] = useState<CardForm | null>(null);
+  const [filter, setFilter] = useState<"all" | CardCategory>("all");
+
+  const filtered = useMemo(
+    () => (filter === "all" ? cards : cards.filter((c) => c.category === filter)),
+    [cards, filter],
+  );
+
+  const upsertMutation = useMutation({
+    mutationFn: async (form: CardForm) => {
+      const payload = {
+        ...form,
+        slug: form.slug || slugify(form.title),
+        vinted_url: form.vinted_url?.trim() || null,
+        price: Number(form.price) || 0,
+        sort_order: Number(form.sort_order) || 0,
+      };
+      if (form.id) {
+        const { error } = await supabase.from("cards").update(payload).eq("id", form.id);
+        if (error) throw error;
+      } else {
+        const { id: _ignore, ...insertPayload } = payload;
+        void _ignore;
+        const { error } = await supabase.from("cards").insert(insertPayload);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cards"] });
+      toast.success(editing?.id ? "Card updated" : "Card created");
+      setEditing(null);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("cards").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cards"] });
+      toast.success("Card deleted");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/" });
+  };
+
+  return (
+    <PageShell>
+      <section className="px-4 md:px-6 py-12">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-2">
+                Admin
+              </p>
+              <h1 className="display-font text-4xl md:text-5xl font-black text-chrome">
+                Card Manager
+              </h1>
+              <p className="text-sm text-muted-foreground mt-2">
+                Signed in as <span className="text-foreground">{email}</span>
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setEditing({ ...emptyForm })}
+                className="inline-flex items-center gap-2 btn-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+              >
+                <Plus className="h-4 w-4" /> New card
+              </button>
+              <button
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-2 btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+              >
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-6">
+            {(["all", "benfica", "football", "tcg"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                  filter === f
+                    ? "badge-neon border-transparent"
+                    : "border-border hover:border-[var(--neon)] hover:text-neon"
+                }`}
+              >
+                {f.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <div className="surface-card rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
+                  <tr>
+                    <th className="text-left px-4 py-3">Card</th>
+                    <th className="text-left px-4 py-3">Category</th>
+                    <th className="text-left px-4 py-3">Price</th>
+                    <th className="text-left px-4 py-3">Vinted</th>
+                    <th className="text-right px-4 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((c) => (
+                    <tr key={c.id} className="border-t border-border">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={resolveImage(c.image_url)}
+                            alt=""
+                            className="h-12 w-9 object-cover rounded"
+                          />
+                          <div>
+                            <p className="font-medium">{c.title}</p>
+                            <p className="text-xs text-muted-foreground">{c.slug}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
+                          {c.category}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-neon font-bold">€{c.price}</td>
+                      <td className="px-4 py-3">
+                        {c.vinted_url ? (
+                          <a
+                            href={c.vinted_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-neon hover:text-neon-bright"
+                          >
+                            View <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">— fallback</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex gap-1">
+                          <button
+                            onClick={() => setEditing({ ...c })}
+                            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-[var(--neon)] hover:text-neon"
+                            aria-label="Edit"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
+                            }}
+                            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-destructive hover:text-destructive"
+                            aria-label="Delete"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">
+                        No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {editing && (
+        <CardEditor
+          form={editing}
+          onChange={setEditing}
+          onClose={() => setEditing(null)}
+          onSubmit={() => upsertMutation.mutate(editing)}
+          submitting={upsertMutation.isPending}
+        />
+      )}
+    </PageShell>
+  );
+}
+
+function CardEditor({
+  form,
+  onChange,
+  onClose,
+  onSubmit,
+  submitting,
+}: {
+  form: CardForm;
+  onChange: (f: CardForm) => void;
+  onClose: () => void;
+  onSubmit: () => void;
+  submitting: boolean;
+}) {
+  const set = <K extends keyof CardForm>(k: K, v: CardForm[K]) => onChange({ ...form, [k]: v });
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    onSubmit();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start md:items-center justify-center p-4 overflow-y-auto">
+      <div className="surface-card rounded-2xl w-full max-w-2xl my-8">
+        <div className="flex items-center justify-between p-6 border-b border-border">
+          <h2 className="display-font text-2xl font-bold text-chrome">
+            {form.id ? "Edit card" : "New card"}
+          </h2>
+          <button
+            onClick={onClose}
+            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:text-neon"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <Field label="Title" required>
+            <input
+              required
+              value={form.title}
+              onChange={(e) => set("title", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Slug (URL)" hint="auto from title if empty">
+              <input
+                value={form.slug}
+                onChange={(e) => set("slug", e.target.value)}
+                placeholder={form.title ? slugify(form.title) : "auto"}
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Sort order">
+              <input
+                type="number"
+                value={form.sort_order}
+                onChange={(e) => set("sort_order", Number(e.target.value))}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Player">
+              <input
+                value={form.player}
+                onChange={(e) => set("player", e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Team">
+              <input
+                value={form.team}
+                onChange={(e) => set("team", e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-4">
+            <Field label="Category" required>
+              <select
+                value={form.category}
+                onChange={(e) => set("category", e.target.value as CardCategory)}
+                className={inputCls}
+              >
+                <option value="benfica">Benfica</option>
+                <option value="football">Football</option>
+                <option value="tcg">TCG</option>
+              </select>
+            </Field>
+            <Field label="Subcategory">
+              <input
+                value={form.subcategory}
+                onChange={(e) => set("subcategory", e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Price (€)">
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={form.price}
+                onChange={(e) => set("price", Number(e.target.value))}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Rarity">
+              <input
+                value={form.rarity}
+                onChange={(e) => set("rarity", e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Condition">
+              <input
+                value={form.condition}
+                onChange={(e) => set("condition", e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          <Field label="Image URL" required>
+            <input
+              required
+              type="url"
+              placeholder="https://..."
+              value={form.image_url}
+              onChange={(e) => set("image_url", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+
+          <Field label="Vinted listing URL" hint="leave empty to use the main Vinted store">
+            <input
+              type="url"
+              placeholder="https://www.vinted.pt/items/..."
+              value={form.vinted_url ?? ""}
+              onChange={(e) => set("vinted_url", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+
+          <Field label="Description">
+            <textarea
+              rows={3}
+              value={form.description}
+              onChange={(e) => set("description", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+
+          <div className="flex gap-6">
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.featured}
+                onChange={(e) => set("featured", e.target.checked)}
+              />
+              Featured
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.is_new}
+                onChange={(e) => set("is_new", e.target.checked)}
+              />
+              New
+            </label>
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-2 btn-neon px-6 py-3 rounded-md font-semibold disabled:opacity-60"
+            >
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {form.id ? "Save changes" : "Create card"}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-6 py-3 rounded-md border border-border hover:border-[var(--neon)] text-sm font-semibold"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+const inputCls =
+  "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
+
+function Field({
+  label,
+  hint,
+  required,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+        {label}
+        {required && <span className="text-neon ml-1">*</span>}
+      </span>
+      {children}
+      {hint && <span className="block text-[11px] text-muted-foreground mt-1">{hint}</span>}
+    </label>
+  );
+}

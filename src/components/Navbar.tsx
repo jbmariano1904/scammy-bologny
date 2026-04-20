@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Search, X, ExternalLink } from "lucide-react";
+import { Menu, Search, X, ExternalLink, Shield } from "lucide-react";
 import { useState, useEffect } from "react";
 import { LogoMark, LogoText } from "./Logo";
-import { VINTED_URL } from "@/lib/data";
+import { VINTED_URL } from "@/lib/cards";
+import { useAuth } from "@/hooks/useAuth";
 
 const navItems = [
   { to: "/", label: "Home" },
@@ -17,6 +18,7 @@ const navItems = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { isAdmin } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -59,6 +61,14 @@ export function Navbar() {
           >
             <Search className="h-4 w-4" />
           </button>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="hidden md:inline-flex items-center gap-2 px-3 py-2 rounded-md text-sm font-semibold border border-[var(--neon)] text-neon hover:bg-[oklch(0.58_0.24_25/0.1)]"
+            >
+              <Shield className="h-3.5 w-3.5" /> Admin
+            </Link>
+          )}
           <a
             href={VINTED_URL}
             target="_blank"
