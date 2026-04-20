@@ -1,16 +1,17 @@
-import { Link } from "@tanstack/react-router";
-import { Card } from "@/lib/data";
+import { ExternalLink } from "lucide-react";
+import { type Card, cardLink, resolveImage } from "@/lib/cards";
 
 export function CardItem({ card }: { card: Card }) {
   return (
-    <Link
-      to="/card/$slug"
-      params={{ slug: card.slug }}
+    <a
+      href={cardLink(card)}
+      target="_blank"
+      rel="noopener noreferrer"
       className="group block surface-card rounded-xl overflow-hidden scan-line"
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-[oklch(0.05_0.005_20)]">
         <img
-          src={card.image}
+          src={resolveImage(card.image_url)}
           alt={card.title}
           loading="lazy"
           width={768}
@@ -19,7 +20,7 @@ export function CardItem({ card }: { card: Card }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.05_0.005_20)] via-transparent to-transparent opacity-80" />
         <div className="absolute top-3 left-3 flex gap-2">
-          {card.isNew && (
+          {card.is_new && (
             <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
               New
             </span>
@@ -27,6 +28,9 @@ export function CardItem({ card }: { card: Card }) {
           <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur border border-border text-chrome-bright">
             {card.rarity}
           </span>
+        </div>
+        <div className="absolute top-3 right-3 px-2 py-1 rounded bg-black/60 backdrop-blur border border-border opacity-0 group-hover:opacity-100 transition-opacity">
+          <ExternalLink className="h-3 w-3 text-neon" />
         </div>
         <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-md bg-black/70 backdrop-blur border border-[oklch(0.58_0.24_25/0.3)]">
           <span className="text-sm font-bold text-neon">€{card.price}</span>
@@ -41,6 +45,6 @@ export function CardItem({ card }: { card: Card }) {
         </h3>
         <p className="text-xs text-muted-foreground mt-1">{card.condition}</p>
       </div>
-    </Link>
+    </a>
   );
 }

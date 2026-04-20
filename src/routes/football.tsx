@@ -1,16 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { getCardsByCategory } from "@/lib/data";
+import { cardsQueryOptions } from "@/lib/cards";
 
 export const Route = createFileRoute("/football")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
       { title: "World Football Cards — Scammy Collectors" },
       {
         name: "description",
-        content: "Premium football trading cards from leagues around the world. Premier League, La Liga, Champions League and more.",
+        content:
+          "Premium football trading cards from leagues around the world. Premier League, La Liga, Champions League and more.",
       },
       { property: "og:title", content: "World Football Cards — Scammy Collectors" },
       { property: "og:description", content: "Football cards from around the world." },
@@ -22,7 +25,8 @@ export const Route = createFileRoute("/football")({
 const filters = ["All", "Premier League", "La Liga", "Serie A", "Champions League", "International"];
 
 function FootballPage() {
-  const football = getCardsByCategory("football");
+  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const football = cards.filter((c) => c.category === "football");
 
   return (
     <PageShell>

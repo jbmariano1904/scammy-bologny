@@ -1,13 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, ShieldCheck, Truck, Heart } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { getCard, getRelated, VINTED_URL } from "@/lib/data";
+import { cardsQueryOptions, cardLink, resolveImage, VINTED_URL } from "@/lib/cards";
 
 export const Route = createFileRoute("/card/$slug")({
-  loader: ({ params }) => {
-    const card = getCard(params.slug);
+  loader: async ({ context: { queryClient }, params }) => {
+    const cards = await queryClient.ensureQueryData(cardsQueryOptions());
+    const card = cards.find((c) => c.slug === params.slug);
     if (!card) throw notFound();
     return { card };
   },
@@ -18,8 +20,8 @@ export const Route = createFileRoute("/card/$slug")({
           { name: "description", content: loaderData.card.description },
           { property: "og:title", content: loaderData.card.title },
           { property: "og:description", content: loaderData.card.description },
-          { property: "og:image", content: loaderData.card.image },
-          { name: "twitter:image", content: loaderData.card.image },
+          { property: "og:image", content: loaderData.card.image_url },
+          { name: "twitter:image", content: loaderData.card.image_url },
         ]
       : [],
   }),
@@ -46,8 +48,15 @@ export const Route = createFileRoute("/card/$slug")({
 });
 
 function CardPage() {
-  const { card } = Route.useLoaderData();
-  const related = getRelated(card);
+  const { slug } = Route.useParams();
+  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const card = cards.find((c) => c.slug === slug)!;
+  const related = cards
+    .filter((c) => c.id !== card.id && c.category === card.category)
+    .slice(0, 3);
+
+  const buyUrl = cardLink(card);
+  const usingVintedFallback = !card.vinted_url || card.vinted_url.trim() === "";
 
   return (
     <PageShell>
@@ -65,7 +74,7 @@ function CardPage() {
               <div className="absolute -inset-8 bg-[oklch(0.58_0.24_25/0.25)] blur-3xl rounded-full" />
               <div className="relative surface-card rounded-2xl overflow-hidden scan-line">
                 <img
-                  src={card.image}
+                  src={resolveImage(card.image_url)}
                   alt={card.title}
                   width={768}
                   height={1024}
@@ -96,19 +105,19 @@ function CardPage() {
                   Price
                 </p>
                 <p className="display-font text-5xl font-black text-neon">€{card.price}</p>
-                <p className="text-xs text-muted-foreground mt-2">{"\n"}</p>
               </div>
 
               <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
-                  href={VINTED_URL}
+                  href={buyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md font-bold btn-neon"
                 >
-                  Buy on Vinted <ExternalLink className="h-4 w-4" />
+                  {usingVintedFallback ? "Browse on Vinted" : "Buy on Vinted"}
+                  <ExternalLink className="h-4 w-4" />
                 </a>
                 <button
                   className="inline-flex items-center justify-center h-14 w-14 rounded-md border border-border hover:border-[var(--neon)] hover:text-neon transition-colors"
@@ -128,6 +137,12 @@ function CardPage() {
                   <span className="text-xs">Ships in 24h</span>
                 </div>
               </div>
+
+              {usingVintedFallback && (
+                <p className="mt-4 text-[11px] text-muted-foreground">
+                  No direct listing link set yet — opens our full Vinted store: {VINTED_URL}
+                </p>
+              )}
             </div>
           </div>
         </div>

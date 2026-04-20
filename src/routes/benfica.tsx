@@ -1,17 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
-import { getCardsByCategory } from "@/lib/data";
+import { cardsQueryOptions } from "@/lib/cards";
 
 export const Route = createFileRoute("/benfica")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
       { title: "Benfica Cards & Collectibles — Scammy Collectors" },
       {
         name: "description",
-        content: "Premium Benfica trading cards: legends, current squad, rookies, rare autos and numbered.",
+        content:
+          "Premium Benfica trading cards: legends, current squad, rookies, rare autos and numbered.",
       },
       { property: "og:title", content: "Benfica Cards — Scammy Collectors" },
       { property: "og:description", content: "The deepest Benfica card vault in Portugal." },
@@ -23,7 +26,8 @@ export const Route = createFileRoute("/benfica")({
 const subcategories = ["All", "Legends", "Current Squad", "Rookies", "Rare / Autos"] as const;
 
 function BenficaPage() {
-  const benfica = getCardsByCategory("benfica");
+  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const benfica = cards.filter((c) => c.category === "benfica");
 
   return (
     <PageShell>
