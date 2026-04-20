@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, ShieldCheck, Truck, Tag, Sparkles, ExternalLink } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
 import { LogoMark } from "@/components/Logo";
-import { cards, getFeatured, getLatest, getCardsByCategory, VINTED_URL } from "@/lib/data";
+import { cardsQueryOptions, resolveImage, VINTED_URL } from "@/lib/cards";
 import heroBg from "@/assets/hero-bg.png";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
       { title: "Scammy Collectors — Premium Sports Cards Portugal" },
@@ -23,9 +25,10 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const featured = getFeatured();
-  const latest = getLatest();
-  const benficaCards = getCardsByCategory("benfica").slice(0, 3);
+  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const featured = cards.filter((c) => c.featured);
+  const latest = cards.filter((c) => c.is_new);
+  const benficaCards = cards.filter((c) => c.category === "benfica").slice(0, 3);
 
   return (
     <PageShell>
@@ -177,7 +180,7 @@ function HomePage() {
                     style={{ animationDelay: `${i * 0.5}s` }}
                   >
                     <img
-                      src={c.image}
+                      src={resolveImage(c.image_url)}
                       alt={c.title}
                       loading="lazy"
                       width={768}

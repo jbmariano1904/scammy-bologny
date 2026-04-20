@@ -1,18 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ExternalLink, Star, Package, MessageCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
-import { cards, VINTED_URL } from "@/lib/data";
+import { cardsQueryOptions, VINTED_URL } from "@/lib/cards";
 
 export const Route = createFileRoute("/vinted")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
       { title: "Vinted Store — Scammy Collectors" },
       {
         name: "description",
-        content: "Browse our full inventory of sports cards and TCG on Vinted. Trusted Portuguese seller.",
+        content:
+          "Browse our full inventory of sports cards and TCG on Vinted. Trusted Portuguese seller.",
       },
       { property: "og:title", content: "Scammy Collectors on Vinted" },
       { property: "og:description", content: "Full inventory live on Vinted." },
@@ -22,6 +25,8 @@ export const Route = createFileRoute("/vinted")({
 });
 
 function VintedPage() {
+  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+
   return (
     <PageShell>
       <section className="relative py-20 px-4 md:px-6 overflow-hidden">
@@ -54,7 +59,7 @@ function VintedPage() {
           <div className="mt-12 grid grid-cols-3 gap-4 max-w-2xl mx-auto">
             {[
               { icon: Star, label: "5.0", sub: "Seller rating" },
-              { icon: Package, label: "500+", sub: "Cards listed" },
+              { icon: Package, label: "100+", sub: "Cards listed" },
               { icon: MessageCircle, label: "100%", sub: "Response rate" },
             ].map((s) => (
               <div key={s.sub} className="surface-glass rounded-xl p-5 text-center">

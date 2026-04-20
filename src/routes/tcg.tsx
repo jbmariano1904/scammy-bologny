@@ -1,16 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { getCardsByCategory } from "@/lib/data";
+import { cardsQueryOptions } from "@/lib/cards";
 
 export const Route = createFileRoute("/tcg")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
       { title: "TCG — Pokémon & Lorcana — Scammy Collectors" },
       {
         name: "description",
-        content: "Premium TCG: Pokémon and Disney Lorcana. Holos, enchanted rares and sealed product.",
+        content:
+          "Premium TCG: Pokémon and Disney Lorcana. Holos, enchanted rares and sealed product.",
       },
       { property: "og:title", content: "TCG — Scammy Collectors" },
       { property: "og:description", content: "Pokémon and Lorcana cards, curated for collectors." },
@@ -22,7 +25,8 @@ export const Route = createFileRoute("/tcg")({
 const filters = ["All", "Pokémon", "Lorcana", "Sealed"];
 
 function TcgPage() {
-  const tcg = getCardsByCategory("tcg");
+  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const tcg = cards.filter((c) => c.category === "tcg");
 
   return (
     <PageShell>
