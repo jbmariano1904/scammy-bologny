@@ -424,14 +424,10 @@ function CardEditor({
             </Field>
           </div>
 
-          <Field label="Image URL" required>
-            <input
-              required
-              type="url"
-              placeholder="https://..."
+          <Field label="Card image" required>
+            <ImageUploader
               value={form.image_url}
-              onChange={(e) => set("image_url", e.target.value)}
-              className={inputCls}
+              onChange={(url) => set("image_url", url)}
             />
           </Field>
 
