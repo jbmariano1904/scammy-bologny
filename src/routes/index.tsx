@@ -6,6 +6,7 @@ import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
 import { LogoMark } from "@/components/Logo";
+import { ShopSearch } from "@/components/ShopSearch";
 import { cardsQueryOptions, resolveImage, VINTED_URL } from "@/lib/cards";
 import heroBg from "@/assets/hero-bg.png";
 
@@ -210,6 +211,9 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* SHOP / SEARCH */}
+      <ShopSearch cards={cards} />
 
       {/* WHY US */}
       <section className="relative py-24 px-4 md:px-6">
