@@ -1,12 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
 import { cardsQueryOptions } from "@/lib/cards";
 
+const subcategories = ["All", "Legends", "Current Squad", "Rookies", "Rare / Autos"] as const;
+type Sub = (typeof subcategories)[number];
+
+const searchSchema = z.object({
+  filter: fallback(z.enum(subcategories), "All").default("All"),
+});
+
 export const Route = createFileRoute("/benfica")({
+  validateSearch: zodValidator(searchSchema),
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
@@ -23,11 +33,12 @@ export const Route = createFileRoute("/benfica")({
   component: BenficaPage,
 });
 
-const subcategories = ["All", "Legends", "Current Squad", "Rookies", "Rare / Autos"] as const;
-
 function BenficaPage() {
   const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { filter } = Route.useSearch();
   const benfica = cards.filter((c) => c.category === "benfica");
+  const visible =
+    filter === "All" ? benfica : benfica.filter((c) => c.subcategory === filter);
 
   return (
     <PageShell>
@@ -48,12 +59,19 @@ function BenficaPage() {
 
           <div className="mt-10 flex flex-wrap gap-2">
             {subcategories.map((cat) => (
-              <button
+              <Link
                 key={cat}
-                className="px-4 py-2 rounded-full text-sm font-medium border border-border hover:border-[var(--neon)] hover:text-neon transition-colors first:badge-neon"
+                to="/benfica"
+                search={{ filter: cat as Sub }}
+                replace
+                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                  filter === cat
+                    ? "badge-neon border-transparent"
+                    : "border-border hover:border-[var(--neon)] hover:text-neon"
+                }`}
               >
                 {cat}
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -61,14 +79,46 @@ function BenficaPage() {
 
       <section className="px-4 md:px-6 pb-24">
         <div className="mx-auto max-w-7xl">
-          <SectionHeader title="The Collection" eyebrow={`${benfica.length} cards in stock`} />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {benfica.map((c) => (
-              <CardItem key={c.id} card={c} />
-            ))}
-          </div>
+          <SectionHeader
+            title="The Collection"
+            eyebrow={
+              filter === "All"
+                ? `${benfica.length} cards in stock`
+                : `${visible.length} of ${benfica.length} — ${filter}`
+            }
+          />
+          {visible.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((c) => (
+                <CardItem key={c.id} card={c} />
+              ))}
+            </div>
+          ) : (
+            <EmptyFilter filter={filter} />
+          )}
         </div>
       </section>
     </PageShell>
+  );
+}
+
+function EmptyFilter({ filter }: { filter: string }) {
+  return (
+    <div className="surface-glass rounded-xl p-12 text-center border-dashed">
+      <p className="display-font text-xl text-chrome-bright">
+        No cards in <span className="text-neon">{filter}</span> right now.
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Check back soon, or browse another category.
+      </p>
+      <Link
+        to="/benfica"
+        search={{ filter: "All" }}
+        replace
+        className="mt-5 inline-flex btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+      >
+        Show all
+      </Link>
+    </div>
   );
 }

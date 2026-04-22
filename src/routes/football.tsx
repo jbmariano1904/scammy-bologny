@@ -1,11 +1,28 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { cardsQueryOptions } from "@/lib/cards";
 
+const filters = [
+  "All",
+  "Premier League",
+  "La Liga",
+  "Serie A",
+  "Champions League",
+  "International",
+] as const;
+type Filter = (typeof filters)[number];
+
+const searchSchema = z.object({
+  filter: fallback(z.enum(filters), "All").default("All"),
+});
+
 export const Route = createFileRoute("/football")({
+  validateSearch: zodValidator(searchSchema),
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
@@ -22,11 +39,14 @@ export const Route = createFileRoute("/football")({
   component: FootballPage,
 });
 
-const filters = ["All", "Premier League", "La Liga", "Serie A", "Champions League", "International"];
-
 function FootballPage() {
   const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { filter } = Route.useSearch();
   const football = cards.filter((c) => c.category === "football");
+  const visible =
+    filter === "All"
+      ? football
+      : football.filter((c) => c.subcategory === filter || c.team === filter);
 
   return (
     <PageShell>
@@ -44,12 +64,19 @@ function FootballPage() {
           </p>
           <div className="mt-10 flex flex-wrap gap-2">
             {filters.map((cat) => (
-              <button
+              <Link
                 key={cat}
-                className="px-4 py-2 rounded-full text-sm font-medium border border-border hover:border-[var(--neon)] hover:text-neon transition-colors first:badge-neon"
+                to="/football"
+                search={{ filter: cat as Filter }}
+                replace
+                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                  filter === cat
+                    ? "badge-neon border-transparent"
+                    : "border-border hover:border-[var(--neon)] hover:text-neon"
+                }`}
               >
                 {cat}
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -57,12 +84,35 @@ function FootballPage() {
 
       <section className="px-4 md:px-6 pb-24">
         <div className="mx-auto max-w-7xl">
-          <SectionHeader title="Football Inventory" eyebrow={`${football.length} cards available`} />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {football.map((c) => (
-              <CardItem key={c.id} card={c} />
-            ))}
-          </div>
+          <SectionHeader
+            title="Football Inventory"
+            eyebrow={
+              filter === "All"
+                ? `${football.length} cards available`
+                : `${visible.length} of ${football.length} — ${filter}`
+            }
+          />
+          {visible.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((c) => (
+                <CardItem key={c.id} card={c} />
+              ))}
+            </div>
+          ) : (
+            <div className="surface-glass rounded-xl p-12 text-center border-dashed">
+              <p className="display-font text-xl text-chrome-bright">
+                No cards in <span className="text-neon">{filter}</span> right now.
+              </p>
+              <Link
+                to="/football"
+                search={{ filter: "All" }}
+                replace
+                className="mt-5 inline-flex btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+              >
+                Show all
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </PageShell>
