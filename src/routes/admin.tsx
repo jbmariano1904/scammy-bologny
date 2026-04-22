@@ -311,6 +311,10 @@ function CardEditor({
   const set = <K extends keyof CardForm>(k: K, v: CardForm[K]) => onChange({ ...form, [k]: v });
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!form.image_url.trim()) {
+      toast.error("Please attach a card image first.");
+      return;
+    }
     onSubmit();
   };
 
