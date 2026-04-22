@@ -270,7 +270,7 @@ function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-br from-[oklch(0.58_0.24_25/0.15)] via-transparent to-transparent" />
             <Particles count={10} />
             <div className="relative">
-              <LogoMark className="h-16 w-16 mx-auto mb-6 pulse-neon rounded-full" />
+              <LogoMark glow={false} className="h-16 w-16 mx-auto mb-6" />
               <h2 className="display-font text-3xl md:text-5xl font-black text-chrome">
                 Ready to start your collection?
               </h2>
