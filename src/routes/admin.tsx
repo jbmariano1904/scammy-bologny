@@ -4,6 +4,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { toast } from "sonner";
 import { Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { type Card, type CardCategory, cardsQueryOptions, resolveImage } from "@/lib/cards";
@@ -310,6 +311,10 @@ function CardEditor({
   const set = <K extends keyof CardForm>(k: K, v: CardForm[K]) => onChange({ ...form, [k]: v });
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!form.image_url.trim()) {
+      toast.error("Please attach a card image first.");
+      return;
+    }
     onSubmit();
   };
 
@@ -423,14 +428,10 @@ function CardEditor({
             </Field>
           </div>
 
-          <Field label="Image URL" required>
-            <input
-              required
-              type="url"
-              placeholder="https://..."
+          <Field label="Card image" required>
+            <ImageUploader
               value={form.image_url}
-              onChange={(e) => set("image_url", e.target.value)}
-              className={inputCls}
+              onChange={(url) => set("image_url", url)}
             />
           </Field>
 
