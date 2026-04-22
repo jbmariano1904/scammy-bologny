@@ -10,7 +10,7 @@ import tcg1 from "@/assets/card-tcg-1.jpg";
 import tcg2 from "@/assets/card-tcg-2.jpg";
 import tcgLorcana from "@/assets/card-tcg-lorcana.jpg";
 
-export const VINTED_URL = "https://www.vinted.pt/member/scammycollectors";
+export const VINTED_URL = "https://www.vinted.pt/member/281605045";
 
 export type CardCategory = "benfica" | "football" | "tcg";
 
