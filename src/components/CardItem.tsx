@@ -1,12 +1,12 @@
+import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
-import { type Card, cardLink, resolveImage } from "@/lib/cards";
+import { type Card, resolveImage } from "@/lib/cards";
 
 export function CardItem({ card }: { card: Card }) {
   return (
-    <a
-      href={cardLink(card)}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to="/card/$slug"
+      params={{ slug: card.slug }}
       className="group block surface-card rounded-xl overflow-hidden scan-line"
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-[oklch(0.05_0.005_20)]">
@@ -45,6 +45,6 @@ export function CardItem({ card }: { card: Card }) {
         </h3>
         <p className="text-xs text-muted-foreground mt-1">{card.condition}</p>
       </div>
-    </a>
+    </Link>
   );
 }
