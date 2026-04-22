@@ -4,6 +4,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { toast } from "sonner";
 import { Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { type Card, type CardCategory, cardsQueryOptions, resolveImage } from "@/lib/cards";
