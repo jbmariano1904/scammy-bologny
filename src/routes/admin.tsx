@@ -265,9 +265,15 @@ function AdminDashboard({ email }: { email: string }) {
 
           <div className="surface-card rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <table className="w-full text-sm">
                 <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
                   <tr>
+                    <th className="w-8 px-2 py-3"></th>
                     <th className="text-left px-4 py-3">Card</th>
                     <th className="text-left px-4 py-3">Category</th>
                     <th className="text-left px-4 py-3">Price</th>
@@ -275,74 +281,39 @@ function AdminDashboard({ email }: { email: string }) {
                     <th className="text-right px-4 py-3">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {filtered.map((c) => (
-                    <tr key={c.id} className="border-t border-border">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={resolveImage(c.image_url)}
-                            alt=""
-                            className="h-12 w-9 object-cover rounded"
-                          />
-                          <div>
-                            <p className="font-medium">{c.title}</p>
-                            <p className="text-xs text-muted-foreground">{c.slug}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
-                          {c.category}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-neon font-bold">€{c.price}</td>
-                      <td className="px-4 py-3">
-                        {c.vinted_url ? (
-                          <a
-                            href={c.vinted_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-neon hover:text-neon-bright"
-                          >
-                            View <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">— fallback</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex gap-1">
-                          <button
-                            onClick={() => setEditing({ ...c })}
-                            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-[var(--neon)] hover:text-neon"
-                            aria-label="Edit"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
-                            }}
-                            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-destructive hover:text-destructive"
-                            aria-label="Delete"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {filtered.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">
-                        No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                <SortableContext
+                  items={filtered.map((c) => c.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <tbody>
+                    {filtered.map((c) => (
+                      <SortableRow
+                        key={c.id}
+                        card={c}
+                        onEdit={() => setEditing({ ...c })}
+                        onDelete={() => {
+                          if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
+                        }}
+                        onSavePrice={(price) => priceMutation.mutate({ id: c.id, price })}
+                      />
+                    ))}
+                    {filtered.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
+                          No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </SortableContext>
+                </table>
+              </DndContext>
             </div>
+            {filter !== "all" && (
+              <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
+                Tip: drag the handle to reorder. Sort order applies globally across the site.
+              </p>
+            )}
           </div>
         </div>
       </section>
