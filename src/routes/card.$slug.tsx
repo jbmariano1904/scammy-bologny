@@ -6,6 +6,13 @@ import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { cardsQueryOptions, cardLink, resolveImage, VINTED_URL } from "@/lib/cards";
 
+function absUrl(url: string): string {
+  if (!url) return "";
+  if (url.startsWith("http")) return url;
+  if (typeof window !== "undefined") return new URL(url, window.location.origin).toString();
+  return url;
+}
+
 export const Route = createFileRoute("/card/$slug")({
   loader: async ({ context: { queryClient }, params }) => {
     const cards = await queryClient.ensureQueryData(cardsQueryOptions());
@@ -20,8 +27,36 @@ export const Route = createFileRoute("/card/$slug")({
           { name: "description", content: loaderData.card.description },
           { property: "og:title", content: loaderData.card.title },
           { property: "og:description", content: loaderData.card.description },
-          { property: "og:image", content: loaderData.card.image_url },
-          { name: "twitter:image", content: loaderData.card.image_url },
+          { property: "og:type", content: "product" },
+          { property: "og:image", content: absUrl(loaderData.card.image_url) },
+          { property: "product:price:amount", content: String(loaderData.card.price) },
+          { property: "product:price:currency", content: "EUR" },
+          { name: "twitter:card", content: "summary_large_image" },
+          { name: "twitter:image", content: absUrl(loaderData.card.image_url) },
+        ]
+      : [],
+    scripts: loaderData
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Product",
+              name: loaderData.card.title,
+              description: loaderData.card.description,
+              image: absUrl(loaderData.card.image_url),
+              brand: { "@type": "Brand", name: loaderData.card.team || "Scammy Collectors" },
+              category: loaderData.card.category,
+              offers: {
+                "@type": "Offer",
+                price: loaderData.card.price,
+                priceCurrency: "EUR",
+                availability: "https://schema.org/InStock",
+                url: loaderData.card.vinted_url || VINTED_URL,
+                seller: { "@type": "Organization", name: "Scammy Collectors" },
+              },
+            }),
+          },
         ]
       : [],
   }),
