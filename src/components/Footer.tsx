@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Mail, ExternalLink } from "lucide-react";
+import { Instagram, Mail, ExternalLink, Star, Package, MapPin, ShieldCheck, Truck, MessageCircle } from "lucide-react";
 import { LogoMark, LogoText } from "./Logo";
 import { VINTED_URL } from "@/lib/data";
 
@@ -7,8 +7,51 @@ export function Footer() {
   return (
     <footer className="relative mt-32 border-t border-border bg-[oklch(0.06_0.005_20)]">
       <div className="divider-neon absolute top-0 left-0 right-0" />
+
+      {/* Trust strip */}
+      <div className="border-b border-border/60">
+        <div className="mx-auto max-w-7xl px-4 md:px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--neon)]/40 text-neon">
+              <Star className="h-5 w-5 fill-current" />
+            </div>
+            <div>
+              <div className="display-font text-sm font-bold text-chrome">5.0 ★ Vinted</div>
+              <div className="text-xs text-muted-foreground">Top-rated seller, 100% positive reviews</div>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--neon)]/40 text-neon">
+              <Package className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="display-font text-sm font-bold text-chrome">500+ Orders Shipped</div>
+              <div className="text-xs text-muted-foreground">Tracked &amp; protected, every time</div>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--neon)]/40 text-neon">
+              <MapPin className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="display-font text-sm font-bold text-chrome">Based in Portugal 🇵🇹</div>
+              <div className="text-xs text-muted-foreground">Ships nationwide &amp; across the EU</div>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--neon)]/40 text-neon">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="display-font text-sm font-bold text-chrome">Buyer Protection</div>
+              <div className="text-xs text-muted-foreground">Secure checkout via Vinted guarantee</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-7xl px-4 md:px-6 py-16">
-        <div className="grid gap-12 md:grid-cols-4">
+        <div className="grid gap-12 md:grid-cols-5">
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
               <LogoMark className="h-14 w-14" />
@@ -18,6 +61,20 @@ export function Footer() {
               Portugal's premium destination for sports cards, Benfica collectibles and curated TCG.
               The only thing we're ripping off is card packs.
             </p>
+            <div className="mt-6 space-y-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <Truck className="h-3.5 w-3.5 text-neon" />
+                <span>CTT tracked shipping — 1-3 business days in PT</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-3.5 w-3.5 text-neon" />
+                <span>Every card sleeved, top-loadered &amp; bubble-wrapped</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MessageCircle className="h-3.5 w-3.5 text-neon" />
+                <span>DM us anytime — we usually reply within an hour</span>
+              </div>
+            </div>
             <div className="flex gap-3 mt-6">
               <a
                 href={VINTED_URL}
@@ -69,11 +126,23 @@ export function Footer() {
               <li><a href={VINTED_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-neon transition-colors">Sell to Us</a></li>
             </ul>
           </div>
+
+          <div>
+            <h4 className="display-font text-sm font-bold uppercase tracking-widest text-chrome mb-4">
+              Help
+            </h4>
+            <ul className="space-y-2 text-sm">
+              <li><a href={VINTED_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-neon transition-colors">Shipping &amp; Returns</a></li>
+              <li><a href={VINTED_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-neon transition-colors">Buyer Protection</a></li>
+              <li><Link to="/contact" className="text-muted-foreground hover:text-neon transition-colors">Authenticity</Link></li>
+              <li><Link to="/contact" className="text-muted-foreground hover:text-neon transition-colors">FAQ</Link></li>
+            </ul>
+          </div>
         </div>
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Scammy Collectors. Made in Portugal 🇵🇹
+            © {new Date().getFullYear()} Scammy Collectors · Lisboa, Portugal 🇵🇹 · All trademarks belong to their respective owners.
           </p>
           <p className="text-xs text-muted-foreground display-font tracking-widest uppercase">
             The only thing we rip off — is packs.
