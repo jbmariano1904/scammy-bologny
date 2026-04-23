@@ -294,7 +294,7 @@ function AdminDashboard({ email }: { email: string }) {
                         onDelete={() => {
                           if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
                         }}
-                        onSavePrice={(price) => priceMutation.mutate({ id: c.id, price })}
+                        onSavePrice={(price: number) => priceMutation.mutate({ id: c.id, price })}
                       />
                     ))}
                     {filtered.length === 0 && (
