@@ -2,7 +2,24 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X, GripVertical, Check } from "lucide-react";
+import {
+  DndContext,
+  PointerSensor,
+  KeyboardSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
@@ -145,6 +162,54 @@ function AdminDashboard({ email }: { email: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const reorderMutation = useMutation({
+    mutationFn: async (updates: { id: string; sort_order: number }[]) => {
+      await Promise.all(
+        updates.map((u) =>
+          supabase.from("cards").update({ sort_order: u.sort_order }).eq("id", u.id),
+        ),
+      );
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["cards"] }),
+    onError: (e: Error) => toast.error(`Reorder failed: ${e.message}`),
+  });
+
+  const priceMutation = useMutation({
+    mutationFn: async ({ id, price }: { id: string; price: number }) => {
+      const { error } = await supabase.from("cards").update({ price }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cards"] });
+      toast.success("Price updated");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = filtered.findIndex((c) => c.id === active.id);
+    const newIndex = filtered.findIndex((c) => c.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+    const reordered = arrayMove(filtered, oldIndex, newIndex);
+    const updates = reordered.map((c, i) => ({ id: c.id, sort_order: i * 10 }));
+    // Optimistic update
+    qc.setQueryData<Card[]>(["cards"], (prev) => {
+      if (!prev) return prev;
+      const map = new Map(updates.map((u) => [u.id, u.sort_order]));
+      return [...prev]
+        .map((c) => (map.has(c.id) ? { ...c, sort_order: map.get(c.id)! } : c))
+        .sort((a, b) => a.sort_order - b.sort_order);
+    });
+    reorderMutation.mutate(updates);
+  };
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate({ to: "/" });
@@ -200,9 +265,15 @@ function AdminDashboard({ email }: { email: string }) {
 
           <div className="surface-card rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <table className="w-full text-sm">
                 <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
                   <tr>
+                    <th className="w-8 px-2 py-3"></th>
                     <th className="text-left px-4 py-3">Card</th>
                     <th className="text-left px-4 py-3">Category</th>
                     <th className="text-left px-4 py-3">Price</th>
@@ -210,74 +281,39 @@ function AdminDashboard({ email }: { email: string }) {
                     <th className="text-right px-4 py-3">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {filtered.map((c) => (
-                    <tr key={c.id} className="border-t border-border">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={resolveImage(c.image_url)}
-                            alt=""
-                            className="h-12 w-9 object-cover rounded"
-                          />
-                          <div>
-                            <p className="font-medium">{c.title}</p>
-                            <p className="text-xs text-muted-foreground">{c.slug}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
-                          {c.category}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-neon font-bold">€{c.price}</td>
-                      <td className="px-4 py-3">
-                        {c.vinted_url ? (
-                          <a
-                            href={c.vinted_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-neon hover:text-neon-bright"
-                          >
-                            View <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">— fallback</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex gap-1">
-                          <button
-                            onClick={() => setEditing({ ...c })}
-                            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-[var(--neon)] hover:text-neon"
-                            aria-label="Edit"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
-                            }}
-                            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-destructive hover:text-destructive"
-                            aria-label="Delete"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {filtered.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">
-                        No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                <SortableContext
+                  items={filtered.map((c) => c.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <tbody>
+                    {filtered.map((c) => (
+                      <SortableRow
+                        key={c.id}
+                        card={c}
+                        onEdit={() => setEditing({ ...c })}
+                        onDelete={() => {
+                          if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
+                        }}
+                        onSavePrice={(price: number) => priceMutation.mutate({ id: c.id, price })}
+                      />
+                    ))}
+                    {filtered.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
+                          No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </SortableContext>
+                </table>
+              </DndContext>
             </div>
+            {filter !== "all" && (
+              <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
+                Tip: drag the handle to reorder. Sort order applies globally across the site.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -519,5 +555,143 @@ function Field({
       {children}
       {hint && <span className="block text-[11px] text-muted-foreground mt-1">{hint}</span>}
     </label>
+  );
+}
+
+function SortableRow({
+  card,
+  onEdit,
+  onDelete,
+  onSavePrice,
+}: {
+  card: Card;
+  onEdit: () => void;
+  onDelete: () => void;
+  onSavePrice: (price: number) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: card.id,
+  });
+  const [editingPrice, setEditingPrice] = useState(false);
+  const [priceDraft, setPriceDraft] = useState(String(card.price));
+
+  useEffect(() => {
+    setPriceDraft(String(card.price));
+  }, [card.price]);
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    background: isDragging ? "oklch(0.58 0.24 25 / 0.05)" : undefined,
+  };
+
+  const commitPrice = () => {
+    const n = Number(priceDraft);
+    if (!Number.isFinite(n) || n < 0) {
+      setPriceDraft(String(card.price));
+      setEditingPrice(false);
+      return;
+    }
+    setEditingPrice(false);
+    if (n !== card.price) onSavePrice(n);
+  };
+
+  return (
+    <tr ref={setNodeRef} style={style} className="border-t border-border">
+      <td className="px-2 py-3">
+        <button
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-neon p-1"
+          aria-label="Drag to reorder"
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+      </td>
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-3">
+          <img
+            src={resolveImage(card.image_url)}
+            alt=""
+            className="h-12 w-9 object-cover rounded"
+          />
+          <div>
+            <p className="font-medium">{card.title}</p>
+            <p className="text-xs text-muted-foreground">{card.slug}</p>
+          </div>
+        </div>
+      </td>
+      <td className="px-4 py-3">
+        <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
+          {card.category}
+        </span>
+      </td>
+      <td className="px-4 py-3">
+        {editingPrice ? (
+          <div className="inline-flex items-center gap-1">
+            <span className="text-neon font-bold">€</span>
+            <input
+              autoFocus
+              type="number"
+              min={0}
+              step="0.01"
+              value={priceDraft}
+              onChange={(e) => setPriceDraft(e.target.value)}
+              onBlur={commitPrice}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commitPrice();
+                if (e.key === "Escape") {
+                  setPriceDraft(String(card.price));
+                  setEditingPrice(false);
+                }
+              }}
+              className="w-20 rounded bg-background border border-[var(--neon)] px-2 py-1 text-sm text-neon font-bold focus:outline-none"
+            />
+            <Check className="h-3 w-3 text-neon" />
+          </div>
+        ) : (
+          <button
+            onClick={() => setEditingPrice(true)}
+            className="text-neon font-bold hover:underline"
+            title="Click to edit price"
+          >
+            €{card.price}
+          </button>
+        )}
+      </td>
+      <td className="px-4 py-3">
+        {card.vinted_url ? (
+          <a
+            href={card.vinted_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-neon hover:text-neon-bright"
+          >
+            View <ExternalLink className="h-3 w-3" />
+          </a>
+        ) : (
+          <span className="text-xs text-muted-foreground">— fallback</span>
+        )}
+      </td>
+      <td className="px-4 py-3 text-right">
+        <div className="inline-flex gap-1">
+          <button
+            onClick={onEdit}
+            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-[var(--neon)] hover:text-neon"
+            aria-label="Edit"
+          >
+            <Pencil className="h-4 w-4" />
+          </button>
+          <button
+            onClick={onDelete}
+            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:border-destructive hover:text-destructive"
+            aria-label="Delete"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      </td>
+    </tr>
   );
 }
