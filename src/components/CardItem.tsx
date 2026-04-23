@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Sparkles } from "lucide-react";
 import { type Card, resolveImage } from "@/lib/cards";
 
 export function CardItem({ card }: { card: Card }) {
@@ -20,6 +20,11 @@ export function CardItem({ card }: { card: Card }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.05_0.005_20)] via-transparent to-transparent opacity-80" />
         <div className="absolute top-3 left-3 flex gap-2">
+          {card.featured && (
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[oklch(0.58_0.24_25)] text-white shadow-[0_0_12px_oklch(0.58_0.24_25/0.7)]">
+              <Sparkles className="h-2.5 w-2.5" /> Featured
+            </span>
+          )}
           {card.is_new && (
             <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
               New
