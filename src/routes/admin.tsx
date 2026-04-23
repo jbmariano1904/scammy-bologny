@@ -162,6 +162,54 @@ function AdminDashboard({ email }: { email: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const reorderMutation = useMutation({
+    mutationFn: async (updates: { id: string; sort_order: number }[]) => {
+      await Promise.all(
+        updates.map((u) =>
+          supabase.from("cards").update({ sort_order: u.sort_order }).eq("id", u.id),
+        ),
+      );
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["cards"] }),
+    onError: (e: Error) => toast.error(`Reorder failed: ${e.message}`),
+  });
+
+  const priceMutation = useMutation({
+    mutationFn: async ({ id, price }: { id: string; price: number }) => {
+      const { error } = await supabase.from("cards").update({ price }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cards"] });
+      toast.success("Price updated");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = filtered.findIndex((c) => c.id === active.id);
+    const newIndex = filtered.findIndex((c) => c.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+    const reordered = arrayMove(filtered, oldIndex, newIndex);
+    const updates = reordered.map((c, i) => ({ id: c.id, sort_order: i * 10 }));
+    // Optimistic update
+    qc.setQueryData<Card[]>(["cards"], (prev) => {
+      if (!prev) return prev;
+      const map = new Map(updates.map((u) => [u.id, u.sort_order]));
+      return [...prev]
+        .map((c) => (map.has(c.id) ? { ...c, sort_order: map.get(c.id)! } : c))
+        .sort((a, b) => a.sort_order - b.sort_order);
+    });
+    reorderMutation.mutate(updates);
+  };
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate({ to: "/" });
