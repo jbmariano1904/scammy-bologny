@@ -68,7 +68,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-neon" />
-                <span>Every card sleeved, top-loadered &amp; bubble-wrapped</span>
+                 <span>Every card sleeved, top-loaded &amp; bubble-wrapped</span>
               </div>
               <div className="flex items-center gap-2">
                 <MessageCircle className="h-3.5 w-3.5 text-neon" />
