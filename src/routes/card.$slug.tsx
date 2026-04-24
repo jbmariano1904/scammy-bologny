@@ -1,16 +1,25 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { ArrowLeft, ExternalLink, ShieldCheck, Truck, Heart } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { cardsQueryOptions, cardLink, resolveImage, VINTED_URL } from "@/lib/cards";
+import { availableCards, cardsQueryOptions, cardLink, resolveImage, VINTED_URL } from "@/lib/cards";
+import { trackCardView, trackVintedClick } from "@/lib/tracking";
+
+const SITE_ORIGIN = "https://scammycollectors.lovable.app";
 
 function absUrl(url: string): string {
   if (!url) return "";
   if (url.startsWith("http")) return url;
   if (typeof window !== "undefined") return new URL(url, window.location.origin).toString();
-  return url;
+  return `${SITE_ORIGIN}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
+function ogImageUrl(slug: string): string {
+  const base = typeof window !== "undefined" ? window.location.origin : SITE_ORIGIN;
+  return `${base}/og/card/${slug}.png`;
 }
 
 export const Route = createFileRoute("/card/$slug")({
@@ -28,11 +37,13 @@ export const Route = createFileRoute("/card/$slug")({
           { property: "og:title", content: loaderData.card.title },
           { property: "og:description", content: loaderData.card.description },
           { property: "og:type", content: "product" },
-          { property: "og:image", content: absUrl(loaderData.card.image_url) },
+          { property: "og:image", content: ogImageUrl(loaderData.card.slug) },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
           { property: "product:price:amount", content: String(loaderData.card.price) },
           { property: "product:price:currency", content: "EUR" },
           { name: "twitter:card", content: "summary_large_image" },
-          { name: "twitter:image", content: absUrl(loaderData.card.image_url) },
+          { name: "twitter:image", content: ogImageUrl(loaderData.card.slug) },
         ]
       : [],
     scripts: loaderData
@@ -84,7 +95,8 @@ export const Route = createFileRoute("/card/$slug")({
 
 function CardPage() {
   const { slug } = Route.useParams();
-  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
+  const cards = availableCards(allCards);
   const card = cards.find((c) => c.slug === slug)!;
   const related = cards
     .filter((c) => c.id !== card.id && c.category === card.category)
@@ -92,6 +104,10 @@ function CardPage() {
 
   const buyUrl = cardLink(card);
   const usingVintedFallback = !card.vinted_url || card.vinted_url.trim() === "";
+
+  useEffect(() => {
+    trackCardView(card.id);
+  }, [card.id]);
 
   return (
     <PageShell>
@@ -149,6 +165,7 @@ function CardPage() {
                   href={buyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackVintedClick(card.id)}
                   className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md font-bold btn-neon"
                 >
                   {usingVintedFallback ? "Browse on Vinted" : "Buy on Vinted"}
