@@ -21,7 +21,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CardSlugRouteImport } from './routes/card.$slug'
-import { Route as OgCardSlugDotpngRouteImport } from './routes/og.card.$slug[.]png'
+import { Route as OgCardSlugRouteImport } from './routes/og.card.$slug'
 
 const VintedRoute = VintedRouteImport.update({
   id: '/vinted',
@@ -83,9 +83,9 @@ const CardSlugRoute = CardSlugRouteImport.update({
   path: '/card/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OgCardSlugDotpngRoute = OgCardSlugDotpngRouteImport.update({
-  id: '/og/card/$slug.png',
-  path: '/og/card/$slug.png',
+const OgCardSlugRoute = OgCardSlugRouteImport.update({
+  id: '/og/card/$slug',
+  path: '/og/card/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -102,7 +102,7 @@ export interface FileRoutesByFullPath {
   '/tcg': typeof TcgRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
-  '/og/card/$slug.png': typeof OgCardSlugDotpngRoute
+  '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -117,7 +117,7 @@ export interface FileRoutesByTo {
   '/tcg': typeof TcgRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
-  '/og/card/$slug.png': typeof OgCardSlugDotpngRoute
+  '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,7 +133,7 @@ export interface FileRoutesById {
   '/tcg': typeof TcgRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
-  '/og/card/$slug.png': typeof OgCardSlugDotpngRoute
+  '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,7 +150,7 @@ export interface FileRouteTypes {
     | '/tcg'
     | '/vinted'
     | '/card/$slug'
-    | '/og/card/$slug.png'
+    | '/og/card/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -165,7 +165,7 @@ export interface FileRouteTypes {
     | '/tcg'
     | '/vinted'
     | '/card/$slug'
-    | '/og/card/$slug.png'
+    | '/og/card/$slug'
   id:
     | '__root__'
     | '/'
@@ -180,7 +180,7 @@ export interface FileRouteTypes {
     | '/tcg'
     | '/vinted'
     | '/card/$slug'
-    | '/og/card/$slug.png'
+    | '/og/card/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -196,7 +196,7 @@ export interface RootRouteChildren {
   TcgRoute: typeof TcgRoute
   VintedRoute: typeof VintedRoute
   CardSlugRoute: typeof CardSlugRoute
-  OgCardSlugDotpngRoute: typeof OgCardSlugDotpngRoute
+  OgCardSlugRoute: typeof OgCardSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -285,11 +285,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/og/card/$slug.png': {
-      id: '/og/card/$slug.png'
-      path: '/og/card/$slug.png'
-      fullPath: '/og/card/$slug.png'
-      preLoaderRoute: typeof OgCardSlugDotpngRouteImport
+    '/og/card/$slug': {
+      id: '/og/card/$slug'
+      path: '/og/card/$slug'
+      fullPath: '/og/card/$slug'
+      preLoaderRoute: typeof OgCardSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -308,7 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   TcgRoute: TcgRoute,
   VintedRoute: VintedRoute,
   CardSlugRoute: CardSlugRoute,
-  OgCardSlugDotpngRoute: OgCardSlugDotpngRoute,
+  OgCardSlugRoute: OgCardSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

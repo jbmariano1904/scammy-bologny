@@ -19,7 +19,7 @@ function absUrl(url: string): string {
 
 function ogImageUrl(slug: string): string {
   const base = typeof window !== "undefined" ? window.location.origin : SITE_ORIGIN;
-  return `${base}/og/card/${slug}.png`;
+  return `${base}/og/card/${slug}`;
 }
 
 export const Route = createFileRoute("/card/$slug")({
