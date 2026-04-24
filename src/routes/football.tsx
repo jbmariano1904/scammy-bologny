@@ -5,7 +5,7 @@ import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { cardsQueryOptions } from "@/lib/cards";
+import { availableCards, cardsQueryOptions } from "@/lib/cards";
 
 const filters = [
   "All",
@@ -40,7 +40,8 @@ export const Route = createFileRoute("/football")({
 });
 
 function FootballPage() {
-  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
+  const cards = availableCards(allCards);
   const { filter } = Route.useSearch();
   const football = cards.filter((c) => c.category === "football");
   const visible =

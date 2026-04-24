@@ -7,11 +7,23 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
 import { LogoMark } from "@/components/Logo";
 import { ShopSearch } from "@/components/ShopSearch";
-import { cardsQueryOptions, resolveImage, VINTED_URL } from "@/lib/cards";
+import { SoldTicker } from "@/components/SoldTicker";
+import { TestimonialsStrip } from "@/components/TestimonialsStrip";
+import {
+  availableCards,
+  cardsQueryOptions,
+  recentlySold,
+  resolveImage,
+  VINTED_URL,
+} from "@/lib/cards";
+import { testimonialsQueryOptions } from "@/lib/testimonials";
 import heroBg from "@/assets/hero-bg.png";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
+  loader: ({ context: { queryClient } }) => {
+    void queryClient.ensureQueryData(testimonialsQueryOptions());
+    return queryClient.ensureQueryData(cardsQueryOptions());
+  },
   head: () => ({
     meta: [
       { title: "Scammy Collectors — Premium Sports Cards Portugal" },
@@ -26,7 +38,10 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
+  const { data: testimonials } = useSuspenseQuery(testimonialsQueryOptions());
+  const cards = availableCards(allCards);
+  const sold = recentlySold(allCards, 12);
   const featured = cards.filter((c) => c.featured);
   const latest = cards.filter((c) => c.is_new);
   const benficaCards = cards.filter((c) => c.category === "benfica").slice(0, 3);
@@ -214,6 +229,12 @@ function HomePage() {
 
       {/* SHOP / SEARCH */}
       <ShopSearch cards={cards} />
+
+      {/* RECENTLY SOLD TICKER */}
+      <SoldTicker cards={sold} />
+
+      {/* TESTIMONIALS */}
+      <TestimonialsStrip items={testimonials.filter((t) => t.is_visible)} />
 
       {/* WHY US */}
       <section className="relative py-24 px-4 md:px-6">

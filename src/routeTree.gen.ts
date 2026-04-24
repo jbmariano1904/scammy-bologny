@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as VintedRouteImport } from './routes/vinted'
 import { Route as TcgRouteImport } from './routes/tcg'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as FootballRouteImport } from './routes/football'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BenficaRouteImport } from './routes/benfica'
@@ -20,6 +21,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CardSlugRouteImport } from './routes/card.$slug'
+import { Route as OgCardSlugRouteImport } from './routes/og.card.$slug'
 
 const VintedRoute = VintedRouteImport.update({
   id: '/vinted',
@@ -34,6 +36,11 @@ const TcgRoute = TcgRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FootballRoute = FootballRouteImport.update({
@@ -76,6 +83,11 @@ const CardSlugRoute = CardSlugRouteImport.update({
   path: '/card/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgCardSlugRoute = OgCardSlugRouteImport.update({
+  id: '/og/card/$slug',
+  path: '/og/card/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -85,10 +97,12 @@ export interface FileRoutesByFullPath {
   '/benfica': typeof BenficaRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
+  '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,10 +112,12 @@ export interface FileRoutesByTo {
   '/benfica': typeof BenficaRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
+  '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,10 +128,12 @@ export interface FileRoutesById {
   '/benfica': typeof BenficaRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
+  '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,10 +145,12 @@ export interface FileRouteTypes {
     | '/benfica'
     | '/contact'
     | '/football'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
     | '/vinted'
     | '/card/$slug'
+    | '/og/card/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -140,10 +160,12 @@ export interface FileRouteTypes {
     | '/benfica'
     | '/contact'
     | '/football'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
     | '/vinted'
     | '/card/$slug'
+    | '/og/card/$slug'
   id:
     | '__root__'
     | '/'
@@ -153,10 +175,12 @@ export interface FileRouteTypes {
     | '/benfica'
     | '/contact'
     | '/football'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
     | '/vinted'
     | '/card/$slug'
+    | '/og/card/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -167,10 +191,12 @@ export interface RootRouteChildren {
   BenficaRoute: typeof BenficaRoute
   ContactRoute: typeof ContactRoute
   FootballRoute: typeof FootballRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TcgRoute: typeof TcgRoute
   VintedRoute: typeof VintedRoute
   CardSlugRoute: typeof CardSlugRoute
+  OgCardSlugRoute: typeof OgCardSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -194,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/football': {
@@ -252,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/card/$slug': {
+      id: '/og/card/$slug'
+      path: '/og/card/$slug'
+      fullPath: '/og/card/$slug'
+      preLoaderRoute: typeof OgCardSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -263,10 +303,12 @@ const rootRouteChildren: RootRouteChildren = {
   BenficaRoute: BenficaRoute,
   ContactRoute: ContactRoute,
   FootballRoute: FootballRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TcgRoute: TcgRoute,
   VintedRoute: VintedRoute,
   CardSlugRoute: CardSlugRoute,
+  OgCardSlugRoute: OgCardSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -6,7 +6,7 @@ import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
-import { cardsQueryOptions } from "@/lib/cards";
+import { availableCards, cardsQueryOptions } from "@/lib/cards";
 
 const subcategories = ["All", "Legends", "Current Squad", "Rookies", "Rare / Autos"] as const;
 type Sub = (typeof subcategories)[number];
@@ -34,7 +34,8 @@ export const Route = createFileRoute("/benfica")({
 });
 
 function BenficaPage() {
-  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
+  const cards = availableCards(allCards);
   const { filter } = Route.useSearch();
   const benfica = cards.filter((c) => c.category === "benfica");
   const visible =

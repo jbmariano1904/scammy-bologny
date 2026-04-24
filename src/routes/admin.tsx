@@ -1,8 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X, GripVertical, Check } from "lucide-react";
+import {
+  Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X, GripVertical, Check,
+  CheckCircle2, EyeOff, RotateCcw, BarChart3, MessageSquare, LayoutGrid,
+} from "lucide-react";
 import {
   DndContext,
   PointerSensor,
@@ -24,10 +27,18 @@ import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { type Card, type CardCategory, cardsQueryOptions, resolveImage } from "@/lib/cards";
+import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
+import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
+import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
+import { analyticsQueryOptions } from "@/lib/admin-stats";
+import { testimonialsQueryOptions } from "@/lib/testimonials";
 
 export const Route = createFileRoute("/admin")({
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
+  loader: ({ context: { queryClient } }) => {
+    void queryClient.ensureQueryData(testimonialsQueryOptions());
+    void queryClient.ensureQueryData(analyticsQueryOptions());
+    return queryClient.ensureQueryData(cardsQueryOptions());
+  },
   head: () => ({
     meta: [
       { title: "Admin — Scammy Collectors" },
@@ -109,6 +120,8 @@ const emptyForm: CardForm = {
   featured: false,
   is_new: false,
   sort_order: 0,
+  status: "available",
+  sold_at: null,
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -117,11 +130,21 @@ function AdminDashboard({ email }: { email: string }) {
   const { data: cards } = useSuspenseQuery(cardsQueryOptions());
   const [editing, setEditing] = useState<CardForm | null>(null);
   const [filter, setFilter] = useState<"all" | CardCategory>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | CardStatus>("available");
+  const [tab, setTab] = useState<"cards" | "analytics" | "testimonials">("cards");
 
-  const filtered = useMemo(
-    () => (filter === "all" ? cards : cards.filter((c) => c.category === filter)),
-    [cards, filter],
-  );
+  const filtered = useMemo(() => {
+    let list = cards;
+    if (filter !== "all") list = list.filter((c) => c.category === filter);
+    if (statusFilter !== "all") list = list.filter((c) => c.status === statusFilter);
+    return list;
+  }, [cards, filter, statusFilter]);
+
+  const counts = useMemo(() => ({
+    available: cards.filter((c) => c.status === "available").length,
+    sold: cards.filter((c) => c.status === "sold").length,
+    hidden: cards.filter((c) => c.status === "hidden").length,
+  }), [cards]);
 
   const upsertMutation = useMutation({
     mutationFn: async (form: CardForm) => {
@@ -158,6 +181,23 @@ function AdminDashboard({ email }: { email: string }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["cards"] });
       toast.success("Card deleted");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: CardStatus }) => {
+      const payload: { status: CardStatus; sold_at: string | null } = {
+        status,
+        sold_at: status === "sold" ? new Date().toISOString() : null,
+      };
+      const { error } = await supabase.from("cards").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["cards"] });
+      const msg = vars.status === "sold" ? "Marked as sold 🎉" : vars.status === "hidden" ? "Hidden from site" : "Restored to available";
+      toast.success(msg);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -225,19 +265,21 @@ function AdminDashboard({ email }: { email: string }) {
                 Admin
               </p>
               <h1 className="display-font text-4xl md:text-5xl font-black text-chrome">
-                Card Manager
+                Mission Control
               </h1>
               <p className="text-sm text-muted-foreground mt-2">
                 Signed in as <span className="text-foreground">{email}</span>
               </p>
             </div>
             <div className="flex gap-2">
-              <button
-                onClick={() => setEditing({ ...emptyForm })}
-                className="inline-flex items-center gap-2 btn-neon px-5 py-2.5 rounded-md font-semibold text-sm"
-              >
-                <Plus className="h-4 w-4" /> New card
-              </button>
+              {tab === "cards" && (
+                <button
+                  onClick={() => setEditing({ ...emptyForm })}
+                  className="inline-flex items-center gap-2 btn-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+                >
+                  <Plus className="h-4 w-4" /> New card
+                </button>
+              )}
               <button
                 onClick={handleSignOut}
                 className="inline-flex items-center gap-2 btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
@@ -247,7 +289,34 @@ function AdminDashboard({ email }: { email: string }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-6">
+          {/* Tabs */}
+          <div className="flex gap-1 mb-8 surface-card rounded-xl p-1 w-fit">
+            <TabBtn active={tab === "cards"} onClick={() => setTab("cards")} icon={LayoutGrid}>
+              Cards
+            </TabBtn>
+            <TabBtn active={tab === "analytics"} onClick={() => setTab("analytics")} icon={BarChart3}>
+              Analytics
+            </TabBtn>
+            <TabBtn active={tab === "testimonials"} onClick={() => setTab("testimonials")} icon={MessageSquare}>
+              Testimonials
+            </TabBtn>
+          </div>
+
+          {tab === "analytics" && (
+            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+              <AnalyticsPanel cards={cards} />
+            </Suspense>
+          )}
+
+          {tab === "testimonials" && (
+            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+              <TestimonialsPanel />
+            </Suspense>
+          )}
+
+          {tab === "cards" && (
+          <>
+          <div className="flex flex-wrap gap-2 mb-4">
             {(["all", "benfica", "football", "tcg"] as const).map((f) => (
               <button
                 key={f}
@@ -259,6 +328,27 @@ function AdminDashboard({ email }: { email: string }) {
                 }`}
               >
                 {f.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-6 text-xs">
+            {([
+              { k: "available", label: `Available (${counts.available})` },
+              { k: "sold", label: `Sold (${counts.sold})` },
+              { k: "hidden", label: `Hidden (${counts.hidden})` },
+              { k: "all", label: `All (${cards.length})` },
+            ] as const).map((s) => (
+              <button
+                key={s.k}
+                onClick={() => setStatusFilter(s.k as "all" | CardStatus)}
+                className={`px-3 py-1.5 rounded-md border transition-colors uppercase tracking-wider display-font font-bold ${
+                  statusFilter === s.k
+                    ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
+                    : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                }`}
+              >
+                {s.label}
               </button>
             ))}
           </div>
@@ -275,6 +365,7 @@ function AdminDashboard({ email }: { email: string }) {
                   <tr>
                     <th className="w-8 px-2 py-3"></th>
                     <th className="text-left px-4 py-3">Card</th>
+                    <th className="text-left px-4 py-3">Status</th>
                     <th className="text-left px-4 py-3">Category</th>
                     <th className="text-left px-4 py-3">Price</th>
                     <th className="text-left px-4 py-3">Vinted</th>
@@ -292,14 +383,15 @@ function AdminDashboard({ email }: { email: string }) {
                         card={c}
                         onEdit={() => setEditing({ ...c })}
                         onDelete={() => {
-                          if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
+                          if (confirm(`Permanently delete "${c.title}"? Use Hide or Sold instead to keep history.`)) deleteMutation.mutate(c.id);
                         }}
                         onSavePrice={(price: number) => priceMutation.mutate({ id: c.id, price })}
+                        onSetStatus={(status: CardStatus) => statusMutation.mutate({ id: c.id, status })}
                       />
                     ))}
                     {filtered.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
+                        <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
                           No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
                         </td>
                       </tr>
@@ -309,12 +401,12 @@ function AdminDashboard({ email }: { email: string }) {
                 </table>
               </DndContext>
             </div>
-            {filter !== "all" && (
-              <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
-                Tip: drag the handle to reorder. Sort order applies globally across the site.
-              </p>
-            )}
+            <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
+              Tip: drag to reorder · click price to edit · use status badge to mark sold/hidden
+            </p>
           </div>
+          </>
+          )}
         </div>
       </section>
 
@@ -535,6 +627,32 @@ function CardEditor({
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
 
+function TabBtn({
+  active,
+  onClick,
+  icon: Icon,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: typeof BarChart3;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+        active
+          ? "bg-[oklch(0.58_0.24_25/0.15)] text-neon border border-[oklch(0.58_0.24_25/0.4)]"
+          : "text-muted-foreground hover:text-foreground border border-transparent"
+      }`}
+    >
+      <Icon className="h-4 w-4" />
+      {children}
+    </button>
+  );
+}
+
 function Field({
   label,
   hint,
@@ -563,11 +681,13 @@ function SortableRow({
   onEdit,
   onDelete,
   onSavePrice,
+  onSetStatus,
 }: {
   card: Card;
   onEdit: () => void;
   onDelete: () => void;
   onSavePrice: (price: number) => void;
+  onSetStatus: (status: CardStatus) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
@@ -621,6 +741,9 @@ function SortableRow({
             <p className="text-xs text-muted-foreground">{card.slug}</p>
           </div>
         </div>
+      </td>
+      <td className="px-4 py-3">
+        <StatusControl status={card.status} onSetStatus={onSetStatus} />
       </td>
       <td className="px-4 py-3">
         <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
@@ -693,5 +816,74 @@ function SortableRow({
         </div>
       </td>
     </tr>
+  );
+}
+
+function StatusControl({
+  status,
+  onSetStatus,
+}: {
+  status: CardStatus;
+  onSetStatus: (s: CardStatus) => void;
+}) {
+  if (status === "available") {
+    return (
+      <div className="inline-flex gap-1">
+        <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[oklch(0.6_0.18_145/0.15)] border border-[oklch(0.6_0.18_145/0.4)] text-[oklch(0.78_0.18_145)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[oklch(0.78_0.18_145)]" />
+          Available
+        </span>
+        <button
+          onClick={() => {
+            if (confirm("Mark this card as sold?")) onSetStatus("sold");
+          }}
+          className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+          title="Mark as sold"
+        >
+          <CheckCircle2 className="h-3 w-3" />
+        </button>
+        <button
+          onClick={() => onSetStatus("hidden")}
+          className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+          title="Hide from site"
+        >
+          <EyeOff className="h-3 w-3" />
+        </button>
+      </div>
+    );
+  }
+
+  if (status === "sold") {
+    return (
+      <div className="inline-flex gap-1">
+        <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[oklch(0.58_0.24_25/0.15)] border border-[oklch(0.58_0.24_25/0.4)] text-neon">
+          <CheckCircle2 className="h-3 w-3" />
+          Sold
+        </span>
+        <button
+          onClick={() => onSetStatus("available")}
+          className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+          title="Restore to available"
+        >
+          <RotateCcw className="h-3 w-3" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="inline-flex gap-1">
+      <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-card border border-border text-muted-foreground">
+        <EyeOff className="h-3 w-3" />
+        Hidden
+      </span>
+      <button
+        onClick={() => onSetStatus("available")}
+        className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+        title="Restore to available"
+      >
+        <RotateCcw className="h-3 w-3" />
+      </button>
+    </div>
   );
 }

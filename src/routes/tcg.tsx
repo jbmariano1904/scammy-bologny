@@ -5,7 +5,7 @@ import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { cardsQueryOptions } from "@/lib/cards";
+import { availableCards, cardsQueryOptions } from "@/lib/cards";
 
 const filters = ["All", "Pokémon", "Lorcana", "Sealed"] as const;
 type Filter = (typeof filters)[number];
@@ -33,7 +33,8 @@ export const Route = createFileRoute("/tcg")({
 });
 
 function TcgPage() {
-  const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
+  const cards = availableCards(allCards);
   const { filter } = Route.useSearch();
   const tcg = cards.filter((c) => c.category === "tcg");
   const visible =
