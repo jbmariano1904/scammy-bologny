@@ -265,19 +265,21 @@ function AdminDashboard({ email }: { email: string }) {
                 Admin
               </p>
               <h1 className="display-font text-4xl md:text-5xl font-black text-chrome">
-                Card Manager
+                Mission Control
               </h1>
               <p className="text-sm text-muted-foreground mt-2">
                 Signed in as <span className="text-foreground">{email}</span>
               </p>
             </div>
             <div className="flex gap-2">
-              <button
-                onClick={() => setEditing({ ...emptyForm })}
-                className="inline-flex items-center gap-2 btn-neon px-5 py-2.5 rounded-md font-semibold text-sm"
-              >
-                <Plus className="h-4 w-4" /> New card
-              </button>
+              {tab === "cards" && (
+                <button
+                  onClick={() => setEditing({ ...emptyForm })}
+                  className="inline-flex items-center gap-2 btn-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+                >
+                  <Plus className="h-4 w-4" /> New card
+                </button>
+              )}
               <button
                 onClick={handleSignOut}
                 className="inline-flex items-center gap-2 btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
@@ -287,7 +289,34 @@ function AdminDashboard({ email }: { email: string }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-6">
+          {/* Tabs */}
+          <div className="flex gap-1 mb-8 surface-card rounded-xl p-1 w-fit">
+            <TabBtn active={tab === "cards"} onClick={() => setTab("cards")} icon={LayoutGrid}>
+              Cards
+            </TabBtn>
+            <TabBtn active={tab === "analytics"} onClick={() => setTab("analytics")} icon={BarChart3}>
+              Analytics
+            </TabBtn>
+            <TabBtn active={tab === "testimonials"} onClick={() => setTab("testimonials")} icon={MessageSquare}>
+              Testimonials
+            </TabBtn>
+          </div>
+
+          {tab === "analytics" && (
+            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+              <AnalyticsPanel cards={cards} />
+            </Suspense>
+          )}
+
+          {tab === "testimonials" && (
+            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+              <TestimonialsPanel />
+            </Suspense>
+          )}
+
+          {tab === "cards" && (
+          <>
+          <div className="flex flex-wrap gap-2 mb-4">
             {(["all", "benfica", "football", "tcg"] as const).map((f) => (
               <button
                 key={f}
@@ -299,6 +328,27 @@ function AdminDashboard({ email }: { email: string }) {
                 }`}
               >
                 {f.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-6 text-xs">
+            {([
+              { k: "available", label: `Available (${counts.available})` },
+              { k: "sold", label: `Sold (${counts.sold})` },
+              { k: "hidden", label: `Hidden (${counts.hidden})` },
+              { k: "all", label: `All (${cards.length})` },
+            ] as const).map((s) => (
+              <button
+                key={s.k}
+                onClick={() => setStatusFilter(s.k as "all" | CardStatus)}
+                className={`px-3 py-1.5 rounded-md border transition-colors uppercase tracking-wider display-font font-bold ${
+                  statusFilter === s.k
+                    ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
+                    : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                }`}
+              >
+                {s.label}
               </button>
             ))}
           </div>
@@ -315,6 +365,7 @@ function AdminDashboard({ email }: { email: string }) {
                   <tr>
                     <th className="w-8 px-2 py-3"></th>
                     <th className="text-left px-4 py-3">Card</th>
+                    <th className="text-left px-4 py-3">Status</th>
                     <th className="text-left px-4 py-3">Category</th>
                     <th className="text-left px-4 py-3">Price</th>
                     <th className="text-left px-4 py-3">Vinted</th>
@@ -332,14 +383,15 @@ function AdminDashboard({ email }: { email: string }) {
                         card={c}
                         onEdit={() => setEditing({ ...c })}
                         onDelete={() => {
-                          if (confirm(`Delete "${c.title}"?`)) deleteMutation.mutate(c.id);
+                          if (confirm(`Permanently delete "${c.title}"? Use Hide or Sold instead to keep history.`)) deleteMutation.mutate(c.id);
                         }}
                         onSavePrice={(price: number) => priceMutation.mutate({ id: c.id, price })}
+                        onSetStatus={(status: CardStatus) => statusMutation.mutate({ id: c.id, status })}
                       />
                     ))}
                     {filtered.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
+                        <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
                           No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
                         </td>
                       </tr>
@@ -349,12 +401,12 @@ function AdminDashboard({ email }: { email: string }) {
                 </table>
               </DndContext>
             </div>
-            {filter !== "all" && (
-              <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
-                Tip: drag the handle to reorder. Sort order applies globally across the site.
-              </p>
-            )}
+            <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
+              Tip: drag to reorder · click price to edit · use status badge to mark sold/hidden
+            </p>
           </div>
+          </>
+          )}
         </div>
       </section>
 
