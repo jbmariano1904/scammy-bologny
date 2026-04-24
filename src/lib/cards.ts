@@ -14,6 +14,8 @@ export const VINTED_URL = "https://www.vinted.pt/member/281605045";
 
 export type CardCategory = "benfica" | "football" | "tcg";
 
+export type CardStatus = "available" | "sold" | "hidden";
+
 export type Card = {
   id: string;
   slug: string;
@@ -31,6 +33,8 @@ export type Card = {
   featured: boolean;
   is_new: boolean;
   sort_order: number;
+  status: CardStatus;
+  sold_at: string | null;
 };
 
 // Map seeded local asset paths back to imported URLs so existing cards still display.
@@ -68,3 +72,14 @@ export const cardsQueryOptions = () =>
     queryKey: ["cards"],
     queryFn: fetchAllCards,
   });
+
+/** Cards visible to public (excludes sold + hidden) */
+export const availableCards = (cards: Card[]) =>
+  cards.filter((c) => c.status === "available");
+
+/** Recently sold cards, newest first */
+export const recentlySold = (cards: Card[], limit = 12) =>
+  cards
+    .filter((c) => c.status === "sold" && c.sold_at)
+    .sort((a, b) => (b.sold_at ?? "").localeCompare(a.sold_at ?? ""))
+    .slice(0, limit);
