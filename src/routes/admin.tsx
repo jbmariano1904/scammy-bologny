@@ -109,6 +109,8 @@ const emptyForm: CardForm = {
   featured: false,
   is_new: false,
   sort_order: 0,
+  status: "available",
+  sold_at: null,
 };
 
 function AdminDashboard({ email }: { email: string }) {
