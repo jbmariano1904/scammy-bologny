@@ -1,8 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X, GripVertical, Check } from "lucide-react";
+import {
+  Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X, GripVertical, Check,
+  CheckCircle2, EyeOff, RotateCcw, BarChart3, MessageSquare, LayoutGrid,
+} from "lucide-react";
 import {
   DndContext,
   PointerSensor,
@@ -24,10 +27,18 @@ import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { type Card, type CardCategory, cardsQueryOptions, resolveImage } from "@/lib/cards";
+import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
+import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
+import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
+import { analyticsQueryOptions } from "@/lib/admin-stats";
+import { testimonialsQueryOptions } from "@/lib/testimonials";
 
 export const Route = createFileRoute("/admin")({
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
+  loader: ({ context: { queryClient } }) => {
+    void queryClient.ensureQueryData(testimonialsQueryOptions());
+    void queryClient.ensureQueryData(analyticsQueryOptions());
+    return queryClient.ensureQueryData(cardsQueryOptions());
+  },
   head: () => ({
     meta: [
       { title: "Admin — Scammy Collectors" },
@@ -119,11 +130,21 @@ function AdminDashboard({ email }: { email: string }) {
   const { data: cards } = useSuspenseQuery(cardsQueryOptions());
   const [editing, setEditing] = useState<CardForm | null>(null);
   const [filter, setFilter] = useState<"all" | CardCategory>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | CardStatus>("available");
+  const [tab, setTab] = useState<"cards" | "analytics" | "testimonials">("cards");
 
-  const filtered = useMemo(
-    () => (filter === "all" ? cards : cards.filter((c) => c.category === filter)),
-    [cards, filter],
-  );
+  const filtered = useMemo(() => {
+    let list = cards;
+    if (filter !== "all") list = list.filter((c) => c.category === filter);
+    if (statusFilter !== "all") list = list.filter((c) => c.status === statusFilter);
+    return list;
+  }, [cards, filter, statusFilter]);
+
+  const counts = useMemo(() => ({
+    available: cards.filter((c) => c.status === "available").length,
+    sold: cards.filter((c) => c.status === "sold").length,
+    hidden: cards.filter((c) => c.status === "hidden").length,
+  }), [cards]);
 
   const upsertMutation = useMutation({
     mutationFn: async (form: CardForm) => {
@@ -160,6 +181,23 @@ function AdminDashboard({ email }: { email: string }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["cards"] });
       toast.success("Card deleted");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: CardStatus }) => {
+      const payload: { status: CardStatus; sold_at: string | null } = {
+        status,
+        sold_at: status === "sold" ? new Date().toISOString() : null,
+      };
+      const { error } = await supabase.from("cards").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["cards"] });
+      const msg = vars.status === "sold" ? "Marked as sold 🎉" : vars.status === "hidden" ? "Hidden from site" : "Restored to available";
+      toast.success(msg);
     },
     onError: (e: Error) => toast.error(e.message),
   });
