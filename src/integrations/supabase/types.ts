@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      card_clicks: {
+        Row: {
+          card_id: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          card_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_clicks_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_views: {
+        Row: {
+          card_id: string
+          created_at: string
+          id: string
+          referrer: string | null
+        }
+        Insert: {
+          card_id: string
+          created_at?: string
+          id?: string
+          referrer?: string | null
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          id?: string
+          referrer?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_views_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           category: string
@@ -28,7 +83,9 @@ export type Database = {
           price: number
           rarity: string
           slug: string
+          sold_at: string | null
           sort_order: number
+          status: string
           subcategory: string
           team: string
           title: string
@@ -48,7 +105,9 @@ export type Database = {
           price?: number
           rarity: string
           slug: string
+          sold_at?: string | null
           sort_order?: number
+          status?: string
           subcategory: string
           team: string
           title: string
@@ -68,12 +127,50 @@ export type Database = {
           price?: number
           rarity?: string
           slug?: string
+          sold_at?: string | null
           sort_order?: number
+          status?: string
           subcategory?: string
           team?: string
           title?: string
           updated_at?: string
           vinted_url?: string | null
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          author_name: string
+          content: string
+          created_at: string
+          id: string
+          image_url: string | null
+          is_visible: boolean
+          rating: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          author_name: string
+          content: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_visible?: boolean
+          rating?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string
+          content?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_visible?: boolean
+          rating?: number
+          sort_order?: number
+          updated_at?: string
         }
         Relationships: []
       }
