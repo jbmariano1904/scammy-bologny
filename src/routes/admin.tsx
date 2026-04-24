@@ -627,6 +627,32 @@ function CardEditor({
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
 
+function TabBtn({
+  active,
+  onClick,
+  icon: Icon,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: typeof BarChart3;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+        active
+          ? "bg-[oklch(0.58_0.24_25/0.15)] text-neon border border-[oklch(0.58_0.24_25/0.4)]"
+          : "text-muted-foreground hover:text-foreground border border-transparent"
+      }`}
+    >
+      <Icon className="h-4 w-4" />
+      {children}
+    </button>
+  );
+}
+
 function Field({
   label,
   hint,
@@ -655,11 +681,13 @@ function SortableRow({
   onEdit,
   onDelete,
   onSavePrice,
+  onSetStatus,
 }: {
   card: Card;
   onEdit: () => void;
   onDelete: () => void;
   onSavePrice: (price: number) => void;
+  onSetStatus: (status: CardStatus) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
@@ -713,6 +741,9 @@ function SortableRow({
             <p className="text-xs text-muted-foreground">{card.slug}</p>
           </div>
         </div>
+      </td>
+      <td className="px-4 py-3">
+        <StatusControl status={card.status} onSetStatus={onSetStatus} />
       </td>
       <td className="px-4 py-3">
         <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
@@ -785,5 +816,74 @@ function SortableRow({
         </div>
       </td>
     </tr>
+  );
+}
+
+function StatusControl({
+  status,
+  onSetStatus,
+}: {
+  status: CardStatus;
+  onSetStatus: (s: CardStatus) => void;
+}) {
+  if (status === "available") {
+    return (
+      <div className="inline-flex gap-1">
+        <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[oklch(0.6_0.18_145/0.15)] border border-[oklch(0.6_0.18_145/0.4)] text-[oklch(0.78_0.18_145)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[oklch(0.78_0.18_145)]" />
+          Available
+        </span>
+        <button
+          onClick={() => {
+            if (confirm("Mark this card as sold?")) onSetStatus("sold");
+          }}
+          className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+          title="Mark as sold"
+        >
+          <CheckCircle2 className="h-3 w-3" />
+        </button>
+        <button
+          onClick={() => onSetStatus("hidden")}
+          className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+          title="Hide from site"
+        >
+          <EyeOff className="h-3 w-3" />
+        </button>
+      </div>
+    );
+  }
+
+  if (status === "sold") {
+    return (
+      <div className="inline-flex gap-1">
+        <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[oklch(0.58_0.24_25/0.15)] border border-[oklch(0.58_0.24_25/0.4)] text-neon">
+          <CheckCircle2 className="h-3 w-3" />
+          Sold
+        </span>
+        <button
+          onClick={() => onSetStatus("available")}
+          className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+          title="Restore to available"
+        >
+          <RotateCcw className="h-3 w-3" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="inline-flex gap-1">
+      <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-card border border-border text-muted-foreground">
+        <EyeOff className="h-3 w-3" />
+        Hidden
+      </span>
+      <button
+        onClick={() => onSetStatus("available")}
+        className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
+        title="Restore to available"
+      >
+        <RotateCcw className="h-3 w-3" />
+      </button>
+    </div>
   );
 }
