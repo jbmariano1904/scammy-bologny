@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
-// Returns an SVG (as image/svg+xml) that renders the card image with a price + title overlay.
-// SVG is used instead of PNG so we don't need a native image library in the Worker runtime.
-// All major social platforms (WhatsApp, Twitter, FB, LinkedIn, Slack) accept SVG OG images.
+// Returns an SVG (image/svg+xml) with the card image + price + title overlay.
+// Used for Open Graph / Twitter Card previews on /card/:slug pages.
+// SVG keeps us off native image libraries which aren't available in the Worker runtime.
 
-export const Route = createFileRoute("/og/card/$slug.png")({
+export const Route = createFileRoute("/og/card/$slug")({
   server: {
     handlers: {
       GET: async ({ params }) => {
@@ -17,11 +17,14 @@ export const Route = createFileRoute("/og/card/$slug.png")({
           return new Response("Config error", { status: 500 });
         }
 
+        // strip optional trailing .png so /og/card/foo and /og/card/foo.png both work
+        const slug = params.slug.replace(/\.png$/i, "").replace(/\.svg$/i, "");
+
         const sb = createClient(supabaseUrl, supabaseKey);
         const { data: card } = await sb
           .from("cards")
           .select("title, price, image_url, team, rarity")
-          .eq("slug", params.slug)
+          .eq("slug", slug)
           .maybeSingle();
 
         if (!card) return new Response("Not found", { status: 404 });
@@ -39,11 +42,6 @@ export const Route = createFileRoute("/og/card/$slug.png")({
       <stop offset="0%" stop-color="#0a0505"/>
       <stop offset="100%" stop-color="#1a0a0a"/>
     </linearGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0a0505" stop-opacity="0"/>
-      <stop offset="60%" stop-color="#0a0505" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#0a0505" stop-opacity="1"/>
-    </linearGradient>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ff2a3a" stroke-opacity="0.08" stroke-width="1"/>
     </pattern>
@@ -60,8 +58,8 @@ export const Route = createFileRoute("/og/card/$slug.png")({
   <text x="490" y="155" font-family="Inter, Arial, sans-serif" font-size="20" fill="#999" letter-spacing="2">${team.toUpperCase()}</text>
 
   <text x="490" y="240" font-family="Orbitron, Arial Black, sans-serif" font-size="56" font-weight="900" fill="#fff">
-    <tspan x="490" dy="0">${wrapLine(title, 22, 0)}</tspan>
-    <tspan x="490" dy="64">${wrapLine(title, 22, 1)}</tspan>
+    <tspan x="490" dy="0">${escapeXml(wrapLine(card.title, 22, 0))}</tspan>
+    <tspan x="490" dy="64">${escapeXml(wrapLine(card.title, 22, 1))}</tspan>
   </text>
 
   <rect x="490" y="395" width="320" height="80" rx="12" fill="none" stroke="#ff2a3a" stroke-width="2"/>
