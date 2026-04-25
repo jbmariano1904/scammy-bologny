@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, ShieldCheck, Truck, Heart } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
@@ -105,6 +105,9 @@ function CardPage() {
   const buyUrl = cardLink(card);
   const usingVintedFallback = !card.vinted_url || card.vinted_url.trim() === "";
 
+  const gallery = [card.image_url, ...(card.extra_images ?? []).filter(Boolean)];
+  const [activeImg, setActiveImg] = useState(0);
+
   useEffect(() => {
     trackCardView(card.id);
   }, [card.id]);
@@ -125,22 +128,45 @@ function CardPage() {
               <div className="absolute -inset-8 bg-[oklch(0.58_0.24_25/0.25)] blur-3xl rounded-full" />
               <div className="relative surface-card rounded-2xl overflow-hidden scan-line">
                 <img
-                  src={resolveImage(card.image_url)}
+                  src={resolveImage(gallery[activeImg] ?? card.image_url)}
                   alt={card.title}
                   width={768}
                   height={1024}
                   className="w-full h-auto"
                 />
               </div>
+              {gallery.length > 1 && (
+                <div className="relative mt-4 grid grid-cols-5 gap-2">
+                  {gallery.map((src, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setActiveImg(i)}
+                      className={`aspect-[3/4] rounded-md overflow-hidden border-2 transition-colors ${
+                        i === activeImg
+                          ? "border-[var(--neon)]"
+                          : "border-border hover:border-[oklch(0.58_0.24_25/0.5)]"
+                      }`}
+                      aria-label={`View photo ${i + 1}`}
+                    >
+                      <img src={resolveImage(src)} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
               <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-3">
-                {card.team} · {card.subcategory}
+                {[card.team, card.subcategory, card.collection].filter(Boolean).join(" · ")}
               </p>
               <h1 className="display-font text-3xl md:text-5xl font-black text-chrome leading-tight">
                 {card.title}
               </h1>
+              {card.card_number && (
+                <p className="mt-2 text-sm text-muted-foreground display-font tracking-wider">
+                  № <span className="text-chrome-bright">{card.card_number}</span>
+                </p>
+              )}
 
               <div className="mt-6 flex flex-wrap gap-2">
                 <span className="badge-neon px-3 py-1 rounded text-xs font-bold uppercase tracking-widest">
@@ -149,6 +175,11 @@ function CardPage() {
                 <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
                   {card.condition}
                 </span>
+                {card.collection && (
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
+                    {card.collection}
+                  </span>
+                )}
               </div>
 
               <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
