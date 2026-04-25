@@ -71,10 +71,13 @@ export type Database = {
       }
       cards: {
         Row: {
+          card_number: string | null
           category: string
+          collection: string | null
           condition: string
           created_at: string
           description: string
+          extra_images: string[]
           featured: boolean
           id: string
           image_url: string
@@ -93,10 +96,13 @@ export type Database = {
           vinted_url: string | null
         }
         Insert: {
+          card_number?: string | null
           category: string
+          collection?: string | null
           condition: string
           created_at?: string
           description?: string
+          extra_images?: string[]
           featured?: boolean
           id?: string
           image_url: string
@@ -115,10 +121,13 @@ export type Database = {
           vinted_url?: string | null
         }
         Update: {
+          card_number?: string | null
           category?: string
+          collection?: string | null
           condition?: string
           created_at?: string
           description?: string
+          extra_images?: string[]
           featured?: boolean
           id?: string
           image_url?: string
