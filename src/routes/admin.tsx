@@ -28,6 +28,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
+import { SUBCATEGORIES, COLLECTIONS, MANUAL_CONDITIONS, GRADED_CONDITIONS } from "@/lib/card-options";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
@@ -115,6 +116,9 @@ const emptyForm: CardForm = {
   condition: "Mint",
   price: 0,
   image_url: "",
+  extra_images: [],
+  card_number: "",
+  collection: "",
   vinted_url: "",
   description: "",
   featured: false,
