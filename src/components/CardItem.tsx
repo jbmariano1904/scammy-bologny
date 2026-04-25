@@ -30,9 +30,16 @@ export function CardItem({ card }: { card: Card }) {
               New
             </span>
           )}
-          <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur border border-border text-chrome-bright">
-            {card.rarity}
-          </span>
+          {card.is_rookie && (
+            <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/90 text-black">
+              RC
+            </span>
+          )}
+          {card.is_autograph_or_hit && (
+            <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-fuchsia-500/90 text-white">
+              Auto / Hit
+            </span>
+          )}
         </div>
         <div className="absolute top-3 right-3 px-2 py-1 rounded bg-black/60 backdrop-blur border border-border opacity-0 group-hover:opacity-100 transition-opacity">
           <ExternalLink className="h-3 w-3 text-neon" />
@@ -48,7 +55,9 @@ export function CardItem({ card }: { card: Card }) {
         <h3 className="font-semibold text-foreground group-hover:text-neon transition-colors line-clamp-1">
           {card.title}
         </h3>
-        <p className="text-xs text-muted-foreground mt-1">{card.condition}</p>
+        {card.collection && (
+          <p className="text-xs text-muted-foreground mt-1">{card.collection}</p>
+        )}
       </div>
     </Link>
   );
