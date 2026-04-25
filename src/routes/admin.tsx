@@ -156,6 +156,9 @@ function AdminDashboard({ email }: { email: string }) {
         ...form,
         slug: form.slug || slugify(form.title),
         vinted_url: form.vinted_url?.trim() || null,
+        card_number: form.card_number?.trim() || null,
+        collection: form.collection?.trim() || null,
+        extra_images: (form.extra_images ?? []).filter((u) => u && u.trim() !== ""),
         price: Number(form.price) || 0,
         sort_order: Number(form.sort_order) || 0,
       };
