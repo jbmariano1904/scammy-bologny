@@ -674,6 +674,149 @@ function CardEditor({
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
 
+function ConditionField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  // Determine starting mode from value
+  const isGraded = (GRADED_CONDITIONS as readonly string[]).includes(value);
+  const isManual = (MANUAL_CONDITIONS as readonly string[]).includes(value);
+  const initialMode: "manual" | "graded" | "custom" =
+    isGraded ? "graded" : isManual ? "manual" : value ? "custom" : "manual";
+  const [mode, setMode] = useState<"manual" | "graded" | "custom">(initialMode);
+
+  return (
+    <div>
+      <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+        Condition
+      </span>
+      <div className="flex gap-1 mb-2 surface-card rounded-md p-1 w-fit">
+        {(["manual", "graded", "custom"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => {
+              setMode(m);
+              if (m === "manual") onChange("Mint");
+              else if (m === "graded") onChange("PSA 10");
+              else onChange("");
+            }}
+            className={`px-3 py-1 rounded text-[11px] font-bold uppercase tracking-wider transition-colors ${
+              mode === m
+                ? "bg-[oklch(0.58_0.24_25/0.18)] text-neon border border-[oklch(0.58_0.24_25/0.4)]"
+                : "text-muted-foreground hover:text-foreground border border-transparent"
+            }`}
+          >
+            {m === "manual" ? "Manual" : m === "graded" ? "Graded (auto)" : "Custom"}
+          </button>
+        ))}
+      </div>
+      {mode === "custom" ? (
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="e.g. Sealed, Played-Light…"
+          className={inputCls}
+        />
+      ) : (
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={inputCls}
+        >
+          {(mode === "graded" ? GRADED_CONDITIONS : MANUAL_CONDITIONS).map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+}
+
+function ExtraImagesEditor({
+  images,
+  onChange,
+}: {
+  images: string[];
+  onChange: (imgs: string[]) => void;
+}) {
+  const MAX = 6;
+  const setAt = (i: number, url: string) => {
+    const next = [...images];
+    next[i] = url;
+    onChange(next);
+  };
+  const removeAt = (i: number) => onChange(images.filter((_, idx) => idx !== i));
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= images.length) return;
+    const next = [...images];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  const addSlot = () => {
+    if (images.length >= MAX) {
+      toast.error(`Max ${MAX} extra photos`);
+      return;
+    }
+    onChange([...images, ""]);
+  };
+
+  return (
+    <div className="space-y-3">
+      {images.length === 0 && (
+        <p className="text-xs text-muted-foreground">No extra photos yet.</p>
+      )}
+      {images.map((url, i) => (
+        <div key={i} className="surface-card rounded-lg p-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] display-font uppercase tracking-wider text-muted-foreground">
+              Photo {i + 2}
+            </span>
+            <div className="flex gap-1">
+              <button
+                type="button"
+                onClick={() => move(i, -1)}
+                disabled={i === 0}
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
+                title="Move up"
+              >↑</button>
+              <button
+                type="button"
+                onClick={() => move(i, 1)}
+                disabled={i === images.length - 1}
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
+                title="Move down"
+              >↓</button>
+              <button
+                type="button"
+                onClick={() => removeAt(i)}
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-border hover:border-destructive hover:text-destructive"
+                title="Remove"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+          <ImageUploader value={url} onChange={(v) => setAt(i, v)} />
+        </div>
+      ))}
+      {images.length < MAX && (
+        <button
+          type="button"
+          onClick={addSlot}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-dashed border-border hover:border-[var(--neon)] hover:text-neon text-sm"
+        >
+          <Plus className="h-4 w-4" /> Add another photo
+        </button>
+      )}
+    </div>
+  );
+}
+
 function TabBtn({
   active,
   onClick,
