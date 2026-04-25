@@ -613,7 +613,7 @@ function CardEditor({
             />
           </Field>
 
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-6">
             <label className="inline-flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -629,6 +629,22 @@ function CardEditor({
                 onChange={(e) => set("is_new", e.target.checked)}
               />
               New
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.is_rookie}
+                onChange={(e) => set("is_rookie", e.target.checked)}
+              />
+              Rookie (RC)
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.is_autograph_or_hit}
+                onChange={(e) => set("is_autograph_or_hit", e.target.checked)}
+              />
+              Auto / Case hit
             </label>
           </div>
 
@@ -657,68 +673,6 @@ function CardEditor({
 
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
-
-function ConditionField({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  // Determine starting mode from value
-  const isGraded = (GRADED_CONDITIONS as readonly string[]).includes(value);
-  const isManual = (MANUAL_CONDITIONS as readonly string[]).includes(value);
-  const initialMode: "manual" | "graded" | "custom" =
-    isGraded ? "graded" : isManual ? "manual" : value ? "custom" : "manual";
-  const [mode, setMode] = useState<"manual" | "graded" | "custom">(initialMode);
-
-  return (
-    <div>
-      <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">
-        Condition
-      </span>
-      <div className="flex gap-1 mb-2 surface-card rounded-md p-1 w-fit">
-        {(["manual", "graded", "custom"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => {
-              setMode(m);
-              if (m === "manual") onChange("Mint");
-              else if (m === "graded") onChange("PSA 10");
-              else onChange("");
-            }}
-            className={`px-3 py-1 rounded text-[11px] font-bold uppercase tracking-wider transition-colors ${
-              mode === m
-                ? "bg-[oklch(0.58_0.24_25/0.18)] text-neon border border-[oklch(0.58_0.24_25/0.4)]"
-                : "text-muted-foreground hover:text-foreground border border-transparent"
-            }`}
-          >
-            {m === "manual" ? "Manual" : m === "graded" ? "Graded (auto)" : "Custom"}
-          </button>
-        ))}
-      </div>
-      {mode === "custom" ? (
-        <input
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="e.g. Sealed, Played-Light…"
-          className={inputCls}
-        />
-      ) : (
-        <select
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={inputCls}
-        >
-          {(mode === "graded" ? GRADED_CONDITIONS : MANUAL_CONDITIONS).map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
-      )}
-    </div>
-  );
-}
 
 function ExtraImagesEditor({
   images,
