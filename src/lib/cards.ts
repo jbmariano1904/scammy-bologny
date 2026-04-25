@@ -28,6 +28,9 @@ export type Card = {
   condition: string;
   price: number;
   image_url: string;
+  extra_images: string[];
+  card_number: string | null;
+  collection: string | null;
   vinted_url: string | null;
   description: string;
   featured: boolean;
