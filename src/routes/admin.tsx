@@ -519,7 +519,11 @@ function CardEditor({
             <Field label="Category" required>
               <select
                 value={form.category}
-                onChange={(e) => set("category", e.target.value as CardCategory)}
+                onChange={(e) => {
+                  const cat = e.target.value as CardCategory;
+                  // Reset subcategory/collection when switching category
+                  onChange({ ...form, category: cat, subcategory: "", collection: "" });
+                }}
                 className={inputCls}
               >
                 <option value="benfica">Benfica</option>
@@ -527,12 +531,19 @@ function CardEditor({
                 <option value="tcg">TCG</option>
               </select>
             </Field>
-            <Field label="Subcategory">
+            <Field label="Subcategory" hint="pick from list or type your own">
               <input
+                list={`subcat-${form.category}`}
                 value={form.subcategory}
                 onChange={(e) => set("subcategory", e.target.value)}
+                placeholder="Select or type…"
                 className={inputCls}
               />
+              <datalist id={`subcat-${form.category}`}>
+                {SUBCATEGORIES[form.category].map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
             </Field>
             <Field label="Price (€)">
               <input
@@ -547,6 +558,31 @@ function CardEditor({
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Collection / Set" hint="e.g. Topps Chrome, Panini Select">
+              <input
+                list={`collection-${form.category}`}
+                value={form.collection ?? ""}
+                onChange={(e) => set("collection", e.target.value)}
+                placeholder="Select or type…"
+                className={inputCls}
+              />
+              <datalist id={`collection-${form.category}`}>
+                {COLLECTIONS[form.category].map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
+            </Field>
+            <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
+              <input
+                value={form.card_number ?? ""}
+                onChange={(e) => set("card_number", e.target.value)}
+                placeholder="—"
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Rarity">
               <input
                 value={form.rarity}
@@ -554,19 +590,23 @@ function CardEditor({
                 className={inputCls}
               />
             </Field>
-            <Field label="Condition">
-              <input
-                value={form.condition}
-                onChange={(e) => set("condition", e.target.value)}
-                className={inputCls}
-              />
-            </Field>
+            <ConditionField
+              value={form.condition}
+              onChange={(v) => set("condition", v)}
+            />
           </div>
 
           <Field label="Card image" required>
             <ImageUploader
               value={form.image_url}
               onChange={(url) => set("image_url", url)}
+            />
+          </Field>
+
+          <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
+            <ExtraImagesEditor
+              images={form.extra_images ?? []}
+              onChange={(imgs) => set("extra_images", imgs)}
             />
           </Field>
 
