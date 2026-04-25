@@ -74,17 +74,19 @@ export type Database = {
           card_number: string | null
           category: string
           collection: string | null
-          condition: string
+          condition: string | null
           created_at: string
           description: string
           extra_images: string[]
           featured: boolean
           id: string
           image_url: string
+          is_autograph_or_hit: boolean
           is_new: boolean
+          is_rookie: boolean
           player: string
           price: number
-          rarity: string
+          rarity: string | null
           slug: string
           sold_at: string | null
           sort_order: number
@@ -99,17 +101,19 @@ export type Database = {
           card_number?: string | null
           category: string
           collection?: string | null
-          condition: string
+          condition?: string | null
           created_at?: string
           description?: string
           extra_images?: string[]
           featured?: boolean
           id?: string
           image_url: string
+          is_autograph_or_hit?: boolean
           is_new?: boolean
+          is_rookie?: boolean
           player: string
           price?: number
-          rarity: string
+          rarity?: string | null
           slug: string
           sold_at?: string | null
           sort_order?: number
@@ -124,17 +128,19 @@ export type Database = {
           card_number?: string | null
           category?: string
           collection?: string | null
-          condition?: string
+          condition?: string | null
           created_at?: string
           description?: string
           extra_images?: string[]
           featured?: boolean
           id?: string
           image_url?: string
+          is_autograph_or_hit?: boolean
           is_new?: boolean
+          is_rookie?: boolean
           player?: string
           price?: number
-          rarity?: string
+          rarity?: string | null
           slug?: string
           sold_at?: string | null
           sort_order?: number
