@@ -28,7 +28,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
-import { SUBCATEGORIES, COLLECTIONS, MANUAL_CONDITIONS, GRADED_CONDITIONS } from "@/lib/card-options";
+import { SUBCATEGORIES, COLLECTIONS } from "@/lib/card-options";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
@@ -112,8 +112,10 @@ const emptyForm: CardForm = {
   team: "",
   category: "benfica",
   subcategory: "",
-  rarity: "Holo",
-  condition: "Mint",
+  rarity: null,
+  condition: null,
+  is_rookie: false,
+  is_autograph_or_hit: false,
   price: 0,
   image_url: "",
   extra_images: [],
