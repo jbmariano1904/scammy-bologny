@@ -169,12 +169,21 @@ function CardPage() {
               )}
 
               <div className="mt-6 flex flex-wrap gap-2">
-                <span className="badge-neon px-3 py-1 rounded text-xs font-bold uppercase tracking-widest">
-                  {card.rarity}
-                </span>
-                <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
-                  {card.condition}
-                </span>
+                {card.is_rookie && (
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-amber-500 text-black">
+                    Rookie
+                  </span>
+                )}
+                {card.is_autograph_or_hit && (
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-fuchsia-500 text-white">
+                    Auto / Case Hit
+                  </span>
+                )}
+                {card.subcategory && (
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
+                    {card.subcategory}
+                  </span>
+                )}
                 {card.collection && (
                   <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
                     {card.collection}
