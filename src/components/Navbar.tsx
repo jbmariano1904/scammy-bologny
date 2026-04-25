@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { LogoMark, LogoText } from "./Logo";
 import { VINTED_URL } from "@/lib/cards";
 import { useAuth } from "@/hooks/useAuth";
+import { useNavigate, useLocation } from "@tanstack/react-router";
 
 const navItems = [
   { to: "/", label: "Home" },
@@ -19,6 +20,25 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { isAdmin } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleSearchClick = async () => {
+    if (location.pathname !== "/") {
+      await navigate({ to: "/" });
+    }
+    // Wait a tick for navigation/render, then scroll + focus
+    requestAnimationFrame(() => {
+      const shop = document.getElementById("shop");
+      if (shop) shop.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        const input = document.querySelector<HTMLInputElement>(
+          '#shop input[type="search"]'
+        );
+        input?.focus();
+      }, 400);
+    });
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -57,6 +77,7 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <button
             aria-label="Search"
+            onClick={handleSearchClick}
             className="hidden md:inline-flex h-10 w-10 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-[var(--neon)] transition-colors"
           >
             <Search className="h-4 w-4" />
