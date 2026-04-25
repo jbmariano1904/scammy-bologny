@@ -28,6 +28,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
+import { SUBCATEGORIES, COLLECTIONS, MANUAL_CONDITIONS, GRADED_CONDITIONS } from "@/lib/card-options";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
@@ -115,6 +116,9 @@ const emptyForm: CardForm = {
   condition: "Mint",
   price: 0,
   image_url: "",
+  extra_images: [],
+  card_number: "",
+  collection: "",
   vinted_url: "",
   description: "",
   featured: false,
@@ -152,6 +156,9 @@ function AdminDashboard({ email }: { email: string }) {
         ...form,
         slug: form.slug || slugify(form.title),
         vinted_url: form.vinted_url?.trim() || null,
+        card_number: form.card_number?.trim() || null,
+        collection: form.collection?.trim() || null,
+        extra_images: (form.extra_images ?? []).filter((u) => u && u.trim() !== ""),
         price: Number(form.price) || 0,
         sort_order: Number(form.sort_order) || 0,
       };
@@ -512,7 +519,11 @@ function CardEditor({
             <Field label="Category" required>
               <select
                 value={form.category}
-                onChange={(e) => set("category", e.target.value as CardCategory)}
+                onChange={(e) => {
+                  const cat = e.target.value as CardCategory;
+                  // Reset subcategory/collection when switching category
+                  onChange({ ...form, category: cat, subcategory: "", collection: "" });
+                }}
                 className={inputCls}
               >
                 <option value="benfica">Benfica</option>
@@ -520,12 +531,19 @@ function CardEditor({
                 <option value="tcg">TCG</option>
               </select>
             </Field>
-            <Field label="Subcategory">
+            <Field label="Subcategory" hint="pick from list or type your own">
               <input
+                list={`subcat-${form.category}`}
                 value={form.subcategory}
                 onChange={(e) => set("subcategory", e.target.value)}
+                placeholder="Select or type…"
                 className={inputCls}
               />
+              <datalist id={`subcat-${form.category}`}>
+                {SUBCATEGORIES[form.category].map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
             </Field>
             <Field label="Price (€)">
               <input
@@ -540,6 +558,31 @@ function CardEditor({
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Collection / Set" hint="e.g. Topps Chrome, Panini Select">
+              <input
+                list={`collection-${form.category}`}
+                value={form.collection ?? ""}
+                onChange={(e) => set("collection", e.target.value)}
+                placeholder="Select or type…"
+                className={inputCls}
+              />
+              <datalist id={`collection-${form.category}`}>
+                {COLLECTIONS[form.category].map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
+            </Field>
+            <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
+              <input
+                value={form.card_number ?? ""}
+                onChange={(e) => set("card_number", e.target.value)}
+                placeholder="—"
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Rarity">
               <input
                 value={form.rarity}
@@ -547,19 +590,23 @@ function CardEditor({
                 className={inputCls}
               />
             </Field>
-            <Field label="Condition">
-              <input
-                value={form.condition}
-                onChange={(e) => set("condition", e.target.value)}
-                className={inputCls}
-              />
-            </Field>
+            <ConditionField
+              value={form.condition}
+              onChange={(v) => set("condition", v)}
+            />
           </div>
 
           <Field label="Card image" required>
             <ImageUploader
               value={form.image_url}
               onChange={(url) => set("image_url", url)}
+            />
+          </Field>
+
+          <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
+            <ExtraImagesEditor
+              images={form.extra_images ?? []}
+              onChange={(imgs) => set("extra_images", imgs)}
             />
           </Field>
 
@@ -626,6 +673,149 @@ function CardEditor({
 
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
+
+function ConditionField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  // Determine starting mode from value
+  const isGraded = (GRADED_CONDITIONS as readonly string[]).includes(value);
+  const isManual = (MANUAL_CONDITIONS as readonly string[]).includes(value);
+  const initialMode: "manual" | "graded" | "custom" =
+    isGraded ? "graded" : isManual ? "manual" : value ? "custom" : "manual";
+  const [mode, setMode] = useState<"manual" | "graded" | "custom">(initialMode);
+
+  return (
+    <div>
+      <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+        Condition
+      </span>
+      <div className="flex gap-1 mb-2 surface-card rounded-md p-1 w-fit">
+        {(["manual", "graded", "custom"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => {
+              setMode(m);
+              if (m === "manual") onChange("Mint");
+              else if (m === "graded") onChange("PSA 10");
+              else onChange("");
+            }}
+            className={`px-3 py-1 rounded text-[11px] font-bold uppercase tracking-wider transition-colors ${
+              mode === m
+                ? "bg-[oklch(0.58_0.24_25/0.18)] text-neon border border-[oklch(0.58_0.24_25/0.4)]"
+                : "text-muted-foreground hover:text-foreground border border-transparent"
+            }`}
+          >
+            {m === "manual" ? "Manual" : m === "graded" ? "Graded (auto)" : "Custom"}
+          </button>
+        ))}
+      </div>
+      {mode === "custom" ? (
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="e.g. Sealed, Played-Light…"
+          className={inputCls}
+        />
+      ) : (
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={inputCls}
+        >
+          {(mode === "graded" ? GRADED_CONDITIONS : MANUAL_CONDITIONS).map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+}
+
+function ExtraImagesEditor({
+  images,
+  onChange,
+}: {
+  images: string[];
+  onChange: (imgs: string[]) => void;
+}) {
+  const MAX = 6;
+  const setAt = (i: number, url: string) => {
+    const next = [...images];
+    next[i] = url;
+    onChange(next);
+  };
+  const removeAt = (i: number) => onChange(images.filter((_, idx) => idx !== i));
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= images.length) return;
+    const next = [...images];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  const addSlot = () => {
+    if (images.length >= MAX) {
+      toast.error(`Max ${MAX} extra photos`);
+      return;
+    }
+    onChange([...images, ""]);
+  };
+
+  return (
+    <div className="space-y-3">
+      {images.length === 0 && (
+        <p className="text-xs text-muted-foreground">No extra photos yet.</p>
+      )}
+      {images.map((url, i) => (
+        <div key={i} className="surface-card rounded-lg p-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] display-font uppercase tracking-wider text-muted-foreground">
+              Photo {i + 2}
+            </span>
+            <div className="flex gap-1">
+              <button
+                type="button"
+                onClick={() => move(i, -1)}
+                disabled={i === 0}
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
+                title="Move up"
+              >↑</button>
+              <button
+                type="button"
+                onClick={() => move(i, 1)}
+                disabled={i === images.length - 1}
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
+                title="Move down"
+              >↓</button>
+              <button
+                type="button"
+                onClick={() => removeAt(i)}
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-border hover:border-destructive hover:text-destructive"
+                title="Remove"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+          <ImageUploader value={url} onChange={(v) => setAt(i, v)} />
+        </div>
+      ))}
+      {images.length < MAX && (
+        <button
+          type="button"
+          onClick={addSlot}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-dashed border-border hover:border-[var(--neon)] hover:text-neon text-sm"
+        >
+          <Plus className="h-4 w-4" /> Add another photo
+        </button>
+      )}
+    </div>
+  );
+}
 
 function TabBtn({
   active,
