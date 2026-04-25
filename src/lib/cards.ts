@@ -24,8 +24,10 @@ export type Card = {
   team: string;
   category: CardCategory;
   subcategory: string;
-  rarity: string;
-  condition: string;
+  rarity: string | null;
+  condition: string | null;
+  is_rookie: boolean;
+  is_autograph_or_hit: boolean;
   price: number;
   image_url: string;
   extra_images: string[];
