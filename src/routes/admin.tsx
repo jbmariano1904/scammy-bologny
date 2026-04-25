@@ -533,19 +533,17 @@ function CardEditor({
                 <option value="tcg">TCG</option>
               </select>
             </Field>
-            <Field label="Subcategory" hint="pick from list or type your own">
-              <input
-                list={`subcat-${form.category}`}
+            <Field label="Subcategory" required>
+              <select
                 value={form.subcategory}
                 onChange={(e) => set("subcategory", e.target.value)}
-                placeholder="Select or type…"
                 className={inputCls}
-              />
-              <datalist id={`subcat-${form.category}`}>
+              >
+                <option value="">Select…</option>
                 {SUBCATEGORIES[form.category].map((s) => (
-                  <option key={s} value={s} />
+                  <option key={s} value={s}>{s}</option>
                 ))}
-              </datalist>
+              </select>
             </Field>
             <Field label="Price (€)">
               <input
@@ -560,19 +558,17 @@ function CardEditor({
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Collection / Set" hint="e.g. Topps Chrome, Panini Select">
-              <input
-                list={`collection-${form.category}`}
+            <Field label="Collection / Set">
+              <select
                 value={form.collection ?? ""}
-                onChange={(e) => set("collection", e.target.value)}
-                placeholder="Select or type…"
+                onChange={(e) => set("collection", e.target.value || null)}
                 className={inputCls}
-              />
-              <datalist id={`collection-${form.category}`}>
+              >
+                <option value="">—</option>
                 {COLLECTIONS[form.category].map((s) => (
-                  <option key={s} value={s} />
+                  <option key={s} value={s}>{s}</option>
                 ))}
-              </datalist>
+              </select>
             </Field>
             <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
               <input
@@ -582,20 +578,6 @@ function CardEditor({
                 className={inputCls}
               />
             </Field>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Rarity">
-              <input
-                value={form.rarity}
-                onChange={(e) => set("rarity", e.target.value)}
-                className={inputCls}
-              />
-            </Field>
-            <ConditionField
-              value={form.condition}
-              onChange={(v) => set("condition", v)}
-            />
           </div>
 
           <Field label="Card image" required>
