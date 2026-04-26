@@ -176,7 +176,12 @@ function CardPage() {
                 )}
                 {card.is_autograph_or_hit && (
                   <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-fuchsia-500 text-white">
-                    Auto / Case Hit
+                    Autograph
+                  </span>
+                )}
+                {card.is_case_hit && (
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-cyan-500 text-black">
+                    Case Hit
                   </span>
                 )}
                 {card.subcategory && (
