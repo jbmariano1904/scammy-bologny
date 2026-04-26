@@ -82,6 +82,7 @@ export type Database = {
           id: string
           image_url: string
           is_autograph_or_hit: boolean
+          is_case_hit: boolean
           is_new: boolean
           is_rookie: boolean
           player: string
@@ -109,6 +110,7 @@ export type Database = {
           id?: string
           image_url: string
           is_autograph_or_hit?: boolean
+          is_case_hit?: boolean
           is_new?: boolean
           is_rookie?: boolean
           player: string
@@ -136,6 +138,7 @@ export type Database = {
           id?: string
           image_url?: string
           is_autograph_or_hit?: boolean
+          is_case_hit?: boolean
           is_new?: boolean
           is_rookie?: boolean
           player?: string
