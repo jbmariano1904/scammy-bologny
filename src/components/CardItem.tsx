@@ -37,7 +37,12 @@ export function CardItem({ card }: { card: Card }) {
           )}
           {card.is_autograph_or_hit && (
             <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-fuchsia-500/90 text-white">
-              Auto / Hit
+              Auto
+            </span>
+          )}
+          {card.is_case_hit && (
+            <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-cyan-500/90 text-black">
+              Case Hit
             </span>
           )}
         </div>
