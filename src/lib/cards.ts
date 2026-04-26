@@ -28,6 +28,7 @@ export type Card = {
   condition: string | null;
   is_rookie: boolean;
   is_autograph_or_hit: boolean;
+  is_case_hit: boolean;
   price: number;
   image_url: string;
   extra_images: string[];
