@@ -116,6 +116,7 @@ const emptyForm: CardForm = {
   condition: null,
   is_rookie: false,
   is_autograph_or_hit: false,
+  is_case_hit: false,
   price: 0,
   image_url: "",
   extra_images: [],
@@ -534,16 +535,19 @@ function CardEditor({
               </select>
             </Field>
             <Field label="Subcategory" required>
-              <select
+              <input
+                required
+                list={`subcat-${form.category}`}
                 value={form.subcategory}
                 onChange={(e) => set("subcategory", e.target.value)}
+                placeholder="Type or pick…"
                 className={inputCls}
-              >
-                <option value="">Select…</option>
+              />
+              <datalist id={`subcat-${form.category}`}>
                 {SUBCATEGORIES[form.category].map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s} />
                 ))}
-              </select>
+              </datalist>
             </Field>
             <Field label="Price (€)">
               <input
@@ -559,16 +563,18 @@ function CardEditor({
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Collection / Set">
-              <select
+              <input
+                list={`coll-${form.category}`}
                 value={form.collection ?? ""}
-                onChange={(e) => set("collection", e.target.value || null)}
+                onChange={(e) => set("collection", e.target.value)}
+                placeholder="Type or pick…"
                 className={inputCls}
-              >
-                <option value="">—</option>
+              />
+              <datalist id={`coll-${form.category}`}>
                 {COLLECTIONS[form.category].map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s} />
                 ))}
-              </select>
+              </datalist>
             </Field>
             <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
               <input
@@ -644,7 +650,15 @@ function CardEditor({
                 checked={form.is_autograph_or_hit}
                 onChange={(e) => set("is_autograph_or_hit", e.target.checked)}
               />
-              Auto / Case hit
+              Autograph
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.is_case_hit}
+                onChange={(e) => set("is_case_hit", e.target.checked)}
+              />
+              Case hit
             </label>
           </div>
 
