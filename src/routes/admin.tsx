@@ -28,7 +28,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
-import { SUBCATEGORIES, COLLECTIONS } from "@/lib/card-options";
+import { CATEGORIES, SUBCATEGORIES, COLLECTIONS } from "@/lib/card-options";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
@@ -520,19 +520,19 @@ function CardEditor({
 
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="Category" required>
-              <select
+              <input
+                required
+                list="card-categories"
                 value={form.category}
-                onChange={(e) => {
-                  const cat = e.target.value as CardCategory;
-                  // Reset subcategory/collection when switching category
-                  onChange({ ...form, category: cat, subcategory: "", collection: "" });
-                }}
+                onChange={(e) => set("category", e.target.value)}
+                placeholder="Type or pick…"
                 className={inputCls}
-              >
-                <option value="benfica">Benfica</option>
-                <option value="football">Football</option>
-                <option value="tcg">TCG</option>
-              </select>
+              />
+              <datalist id="card-categories">
+                {CATEGORIES.map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
             </Field>
             <Field label="Subcategory" required>
               <input
@@ -544,7 +544,7 @@ function CardEditor({
                 className={inputCls}
               />
               <datalist id={`subcat-${form.category}`}>
-                {SUBCATEGORIES[form.category].map((s) => (
+                {(SUBCATEGORIES[form.category] ?? []).map((s) => (
                   <option key={s} value={s} />
                 ))}
               </datalist>
@@ -571,7 +571,7 @@ function CardEditor({
                 className={inputCls}
               />
               <datalist id={`coll-${form.category}`}>
-                {COLLECTIONS[form.category].map((s) => (
+                {(COLLECTIONS[form.category] ?? []).map((s) => (
                   <option key={s} value={s} />
                 ))}
               </datalist>
