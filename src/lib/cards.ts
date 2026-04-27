@@ -12,7 +12,7 @@ import tcgLorcana from "@/assets/card-tcg-lorcana.jpg";
 
 export const VINTED_URL = "https://www.vinted.pt/member/281605045";
 
-export type CardCategory = "benfica" | "football" | "tcg";
+export type CardCategory = string;
 
 export type CardStatus = "available" | "sold" | "hidden";
 
