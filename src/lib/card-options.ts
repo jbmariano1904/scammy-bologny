@@ -1,16 +1,14 @@
 export const CATEGORIES = ["benfica", "football", "tcg"] as const;
 
-export type SuggestedCardCategory = (typeof CATEGORIES)[number];
-
 /** Suggested subcategories per main category (admin can still type custom) */
-export const SUBCATEGORIES: Record<SuggestedCardCategory, string[]> = {
+export const SUBCATEGORIES: Record<string, string[]> = {
   benfica: ["Players", "Legends", "Stadium", "Champions League", "Liga Portugal", "Special Edition"],
   football: ["Premier League", "La Liga", "Serie A", "Bundesliga", "Ligue 1", "World Cup", "UEFA EURO", "Champions League", "International"],
   tcg: ["Pokémon", "Magic the Gathering", "Yu-Gi-Oh!", "Lorcana", "One Piece", "Dragon Ball"],
 };
 
 /** Common collections / product lines per category */
-export const COLLECTIONS: Record<SuggestedCardCategory, string[]> = {
+export const COLLECTIONS: Record<string, string[]> = {
   benfica: ["Panini SLB Official", "Topps SLB", "Futera Unique", "Other"],
   football: [
     "Topps Chrome",
