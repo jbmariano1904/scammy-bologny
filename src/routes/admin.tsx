@@ -360,7 +360,7 @@ function AdminDashboard({ email }: { email: string }) {
           {tab === "cards" && (
           <>
           <div className="flex flex-wrap gap-2 mb-4">
-            {(["all", "benfica", "football", "tcg"] as const).map((f) => (
+            {(["all", ...CATEGORIES] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
