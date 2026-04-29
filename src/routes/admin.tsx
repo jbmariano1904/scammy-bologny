@@ -479,6 +479,20 @@ function CardEditor({
   submitting: boolean;
 }) {
   const set = <K extends keyof CardForm>(k: K, v: CardForm[K]) => onChange({ ...form, [k]: v });
+  const toggleTag = (tag: string) => {
+    const tags = form.tags ?? [];
+    const next = tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag];
+    onChange({
+      ...form,
+      tags: next,
+      is_rookie: next.includes("Rookie"),
+      is_autograph_or_hit: next.includes("Autograph"),
+      is_hand_signed: next.includes("Hand Signed"),
+      is_numbered: next.includes("Numbered"),
+      is_graded: next.includes("Graded"),
+      patch_type: next.includes("Patch") ? form.patch_type || "Unknown" : null,
+    });
+  };
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!form.image_url.trim()) {
@@ -550,6 +564,19 @@ function CardEditor({
             </Field>
           </div>
 
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Additional players" hint="Use one chip per player">
+              <MultiValueEditor values={form.players ?? []} onChange={(values) => set("players", values)} placeholder="Add player" />
+            </Field>
+            <Field label="Additional teams/clubs">
+              <MultiValueEditor values={form.teams ?? []} onChange={(values) => set("teams", values)} placeholder="Add club" />
+            </Field>
+          </div>
+
+          <Field label="Competitions">
+            <MultiValueEditor values={form.competitions ?? []} onChange={(values) => set("competitions", values)} placeholder="Add competition" />
+          </Field>
+
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="Category" required>
               <input
@@ -607,6 +634,16 @@ function CardEditor({
                   <option key={s} value={s} />
                 ))}
               </datalist>
+            </Field>
+            <Field label="Condition">
+              <select
+                value={form.condition ?? ""}
+                onChange={(e) => set("condition", e.target.value || null)}
+                className={inputCls}
+              >
+                <option value="">Not set</option>
+                {MANUAL_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
             </Field>
             <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
               <input
