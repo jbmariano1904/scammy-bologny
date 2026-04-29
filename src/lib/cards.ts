@@ -15,6 +15,7 @@ export const VINTED_URL = "https://www.vinted.pt/member/281605045";
 export type CardCategory = string;
 
 export type CardStatus = "available" | "sold" | "hidden";
+export type CardSort = "recommended" | "price-asc" | "price-desc" | "alpha";
 
 export type Card = {
   id: string;
@@ -114,4 +115,22 @@ export function cardTeams(card: Pick<Card, "team" | "teams">): string[] {
 
 export function cardParallel(card: Pick<Card, "card_type" | "card_type_other">): string | null {
   return card.card_type === "Other" ? card.card_type_other || "Other" : card.card_type;
+}
+
+export function hasCardTag(card: Pick<Card, "tags" | "is_rookie" | "is_autograph_or_hit" | "is_hand_signed" | "is_numbered" | "is_graded">, tag: string) {
+  return (card.tags ?? []).includes(tag)
+    || (tag === "Rookie" && card.is_rookie)
+    || (tag === "Autograph" && card.is_autograph_or_hit)
+    || (tag === "Hand Signed" && card.is_hand_signed)
+    || (tag === "Numbered" && card.is_numbered)
+    || (tag === "Graded" && card.is_graded);
+}
+
+export function sortCards(cards: Card[], sort: CardSort): Card[] {
+  return [...cards].sort((a, b) => {
+    if (sort === "price-asc") return a.price - b.price;
+    if (sort === "price-desc") return b.price - a.price;
+    if (sort === "alpha") return a.title.localeCompare(b.title);
+    return (b.recommendation_score ?? 0) - (a.recommendation_score ?? 0) || a.sort_order - b.sort_order;
+  });
 }
