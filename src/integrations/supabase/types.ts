@@ -72,20 +72,31 @@ export type Database = {
       cards: {
         Row: {
           card_number: string | null
+          card_type: string | null
+          card_type_other: string | null
           category: string
+          certification_number: string | null
           collection: string | null
+          competitions: string[]
           condition: string | null
           created_at: string
           description: string
           extra_images: string[]
           featured: boolean
+          grade_value: string | null
+          grading_company: string | null
           id: string
           image_url: string
           is_autograph_or_hit: boolean
           is_case_hit: boolean
+          is_graded: boolean
+          is_hand_signed: boolean
           is_new: boolean
+          is_numbered: boolean
           is_rookie: boolean
+          patch_type: string | null
           player: string
+          players: string[]
           price: number
           rarity: string | null
           slug: string
@@ -93,27 +104,40 @@ export type Database = {
           sort_order: number
           status: string
           subcategory: string
+          tags: string[]
           team: string
+          teams: string[]
           title: string
           updated_at: string
           vinted_url: string | null
         }
         Insert: {
           card_number?: string | null
+          card_type?: string | null
+          card_type_other?: string | null
           category: string
+          certification_number?: string | null
           collection?: string | null
+          competitions?: string[]
           condition?: string | null
           created_at?: string
           description?: string
           extra_images?: string[]
           featured?: boolean
+          grade_value?: string | null
+          grading_company?: string | null
           id?: string
           image_url: string
           is_autograph_or_hit?: boolean
           is_case_hit?: boolean
+          is_graded?: boolean
+          is_hand_signed?: boolean
           is_new?: boolean
+          is_numbered?: boolean
           is_rookie?: boolean
+          patch_type?: string | null
           player: string
+          players?: string[]
           price?: number
           rarity?: string | null
           slug: string
@@ -121,27 +145,40 @@ export type Database = {
           sort_order?: number
           status?: string
           subcategory: string
+          tags?: string[]
           team: string
+          teams?: string[]
           title: string
           updated_at?: string
           vinted_url?: string | null
         }
         Update: {
           card_number?: string | null
+          card_type?: string | null
+          card_type_other?: string | null
           category?: string
+          certification_number?: string | null
           collection?: string | null
+          competitions?: string[]
           condition?: string | null
           created_at?: string
           description?: string
           extra_images?: string[]
           featured?: boolean
+          grade_value?: string | null
+          grading_company?: string | null
           id?: string
           image_url?: string
           is_autograph_or_hit?: boolean
           is_case_hit?: boolean
+          is_graded?: boolean
+          is_hand_signed?: boolean
           is_new?: boolean
+          is_numbered?: boolean
           is_rookie?: boolean
+          patch_type?: string | null
           player?: string
+          players?: string[]
           price?: number
           rarity?: string | null
           slug?: string
@@ -149,7 +186,9 @@ export type Database = {
           sort_order?: number
           status?: string
           subcategory?: string
+          tags?: string[]
           team?: string
+          teams?: string[]
           title?: string
           updated_at?: string
           vinted_url?: string | null
