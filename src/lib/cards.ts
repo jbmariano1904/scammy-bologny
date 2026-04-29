@@ -52,6 +52,7 @@ export type Card = {
   featured: boolean;
   is_new: boolean;
   sort_order: number;
+  recommendation_score: number;
   status: CardStatus;
   sold_at: string | null;
 };
