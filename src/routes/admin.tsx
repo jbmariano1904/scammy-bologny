@@ -28,7 +28,16 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
-import { CATEGORIES, SUBCATEGORIES, COLLECTIONS } from "@/lib/card-options";
+import {
+  CARD_TAGS,
+  CARD_TYPES,
+  CATEGORIES,
+  COLLECTIONS,
+  GRADING_COMPANIES,
+  MANUAL_CONDITIONS,
+  PATCH_TYPES,
+  SUBCATEGORIES,
+} from "@/lib/card-options";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
@@ -114,6 +123,19 @@ const emptyForm: CardForm = {
   subcategory: "",
   rarity: null,
   condition: null,
+  tags: [],
+  patch_type: null,
+  is_graded: false,
+  grading_company: null,
+  grade_value: null,
+  certification_number: null,
+  is_hand_signed: false,
+  is_numbered: false,
+  players: [],
+  teams: [],
+  competitions: [],
+  card_type: null,
+  card_type_other: null,
   is_rookie: false,
   is_autograph_or_hit: false,
   is_case_hit: false,
