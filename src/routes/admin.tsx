@@ -688,6 +688,71 @@ function CardEditor({
             />
           </Field>
 
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Card tags">
+              <div className="flex flex-wrap gap-2">
+                {CARD_TAGS.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => toggleTag(tag)}
+                    className={`px-3 py-1.5 rounded-md border text-xs font-bold uppercase tracking-wider transition-colors ${
+                      form.tags?.includes(tag)
+                        ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
+                        : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label="Card type / parallel">
+              <select value={form.card_type ?? ""} onChange={(e) => set("card_type", e.target.value || null)} className={inputCls}>
+                <option value="">Not set</option>
+                {CARD_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+              </select>
+              {form.card_type === "Other" && (
+                <input
+                  value={form.card_type_other ?? ""}
+                  onChange={(e) => set("card_type_other", e.target.value)}
+                  placeholder="Custom parallel"
+                  className={`${inputCls} mt-2`}
+                />
+              )}
+            </Field>
+          </div>
+
+          {(form.tags?.includes("Patch") || form.is_graded) && (
+            <div className="grid sm:grid-cols-2 gap-4">
+              {form.tags?.includes("Patch") && (
+                <Field label="Patch type">
+                  <select value={form.patch_type ?? "Unknown"} onChange={(e) => set("patch_type", e.target.value)} className={inputCls}>
+                    {PATCH_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                  </select>
+                </Field>
+              )}
+              {form.is_graded && (
+                <div className="grid gap-3">
+                  <Field label="Grading company">
+                    <select value={form.grading_company ?? ""} onChange={(e) => set("grading_company", e.target.value || null)} className={inputCls}>
+                      <option value="">Select…</option>
+                      {GRADING_COMPANIES.map((company) => <option key={company} value={company}>{company}</option>)}
+                    </select>
+                  </Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Grade value">
+                      <input value={form.grade_value ?? ""} onChange={(e) => set("grade_value", e.target.value)} className={inputCls} />
+                    </Field>
+                    <Field label="Certification #">
+                      <input value={form.certification_number ?? ""} onChange={(e) => set("certification_number", e.target.value)} className={inputCls} />
+                    </Field>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-6">
             <label className="inline-flex items-center gap-2 text-sm">
               <input
