@@ -3,7 +3,15 @@ export const CATEGORIES = ["benfica", "football", "tcg", "patches", "other leagu
 /** Suggested subcategories per main category (admin can still type custom) */
 export const SUBCATEGORIES: Record<string, string[]> = {
   benfica: ["Players", "Former Players", "Legends", "Stadium", "Liga Portugal", "Special Edition"],
-  football: ["Premier League", "La Liga", "Serie A", "Bundesliga", "Ligue 1", "International", "Other Leagues"],
+  football: [
+    "Premier League",
+    "La Liga",
+    "Serie A",
+    "Bundesliga",
+    "Ligue 1",
+    "International",
+    "Other Leagues",
+  ],
   tcg: ["Pokémon", "Magic the Gathering", "Yu-Gi-Oh!", "Lorcana", "One Piece", "Dragon Ball"],
   patches: ["Match Worn", "Player Worn", "Event Worn", "Not Match Worn", "Unknown"],
   "other leagues": ["Sporting", "Porto", "Foreign Clubs", "Other Leagues"],
@@ -61,7 +69,13 @@ export const CARD_TAGS = [
   "Insert",
 ] as const;
 
-export const PATCH_TYPES = ["Match Worn", "Player Worn", "Event Worn", "Not Match Worn", "Unknown"] as const;
+export const PATCH_TYPES = [
+  "Match Worn",
+  "Player Worn",
+  "Event Worn",
+  "Not Match Worn",
+  "Unknown",
+] as const;
 
 export const GRADING_COMPANIES = ["PSA", "BGS", "SGC", "CGC", "Other"] as const;
 

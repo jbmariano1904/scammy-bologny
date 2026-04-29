@@ -3,8 +3,21 @@ import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X, GripVertical, Check,
-  CheckCircle2, EyeOff, RotateCcw, BarChart3, MessageSquare, LayoutGrid,
+  Loader2,
+  Plus,
+  Pencil,
+  Trash2,
+  LogOut,
+  ExternalLink,
+  X,
+  GripVertical,
+  Check,
+  CheckCircle2,
+  EyeOff,
+  RotateCcw,
+  BarChart3,
+  MessageSquare,
+  LayoutGrid,
 } from "lucide-react";
 import {
   DndContext,
@@ -27,7 +40,13 @@ import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
+import {
+  type Card,
+  type CardCategory,
+  type CardStatus,
+  cardsQueryOptions,
+  resolveImage,
+} from "@/lib/cards";
 import {
   CARD_TAGS,
   CARD_TYPES,
@@ -50,10 +69,7 @@ export const Route = createFileRoute("/admin")({
     return queryClient.ensureQueryData(cardsQueryOptions());
   },
   head: () => ({
-    meta: [
-      { title: "Admin — Scammy Collectors" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Admin — Scammy Collectors" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminPage,
 });
@@ -170,11 +186,14 @@ function AdminDashboard({ email }: { email: string }) {
     return list;
   }, [cards, filter, statusFilter]);
 
-  const counts = useMemo(() => ({
-    available: cards.filter((c) => c.status === "available").length,
-    sold: cards.filter((c) => c.status === "sold").length,
-    hidden: cards.filter((c) => c.status === "hidden").length,
-  }), [cards]);
+  const counts = useMemo(
+    () => ({
+      available: cards.filter((c) => c.status === "available").length,
+      sold: cards.filter((c) => c.status === "sold").length,
+      hidden: cards.filter((c) => c.status === "hidden").length,
+    }),
+    [cards],
+  );
 
   const upsertMutation = useMutation({
     mutationFn: async (form: CardForm) => {
@@ -199,7 +218,10 @@ function AdminDashboard({ email }: { email: string }) {
         sort_order: Number(form.sort_order) || 0,
       };
       if (form.id) {
-        const { error } = await supabase.from("cards").update(payload as never).eq("id", form.id);
+        const { error } = await supabase
+          .from("cards")
+          .update(payload as never)
+          .eq("id", form.id);
         if (error) throw error;
       } else {
         const { id: _ignore, ...insertPayload } = payload;
@@ -239,7 +261,12 @@ function AdminDashboard({ email }: { email: string }) {
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ["cards"] });
-      const msg = vars.status === "sold" ? "Marked as sold 🎉" : vars.status === "hidden" ? "Hidden from site" : "Restored to available";
+      const msg =
+        vars.status === "sold"
+          ? "Marked as sold 🎉"
+          : vars.status === "hidden"
+            ? "Hidden from site"
+            : "Restored to available";
       toast.success(msg);
     },
     onError: (e: Error) => toast.error(e.message),
@@ -337,118 +364,155 @@ function AdminDashboard({ email }: { email: string }) {
             <TabBtn active={tab === "cards"} onClick={() => setTab("cards")} icon={LayoutGrid}>
               Cards
             </TabBtn>
-            <TabBtn active={tab === "analytics"} onClick={() => setTab("analytics")} icon={BarChart3}>
+            <TabBtn
+              active={tab === "analytics"}
+              onClick={() => setTab("analytics")}
+              icon={BarChart3}
+            >
               Analytics
             </TabBtn>
-            <TabBtn active={tab === "testimonials"} onClick={() => setTab("testimonials")} icon={MessageSquare}>
+            <TabBtn
+              active={tab === "testimonials"}
+              onClick={() => setTab("testimonials")}
+              icon={MessageSquare}
+            >
               Testimonials
             </TabBtn>
           </div>
 
           {tab === "analytics" && (
-            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
               <AnalyticsPanel cards={cards} />
             </Suspense>
           )}
 
           {tab === "testimonials" && (
-            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
               <TestimonialsPanel />
             </Suspense>
           )}
 
           {tab === "cards" && (
-          <>
-          <div className="flex flex-wrap gap-2 mb-4">
-            {(["all", ...CATEGORIES] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                  filter === f
-                    ? "badge-neon border-transparent"
-                    : "border-border hover:border-[var(--neon)] hover:text-neon"
-                }`}
-              >
-                {f.toUpperCase()}
-              </button>
-            ))}
-          </div>
+            <>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {(["all", ...CATEGORIES] as const).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                      filter === f
+                        ? "badge-neon border-transparent"
+                        : "border-border hover:border-[var(--neon)] hover:text-neon"
+                    }`}
+                  >
+                    {f.toUpperCase()}
+                  </button>
+                ))}
+              </div>
 
-          <div className="flex flex-wrap gap-2 mb-6 text-xs">
-            {([
-              { k: "available", label: `Available (${counts.available})` },
-              { k: "sold", label: `Sold (${counts.sold})` },
-              { k: "hidden", label: `Hidden (${counts.hidden})` },
-              { k: "all", label: `All (${cards.length})` },
-            ] as const).map((s) => (
-              <button
-                key={s.k}
-                onClick={() => setStatusFilter(s.k as "all" | CardStatus)}
-                className={`px-3 py-1.5 rounded-md border transition-colors uppercase tracking-wider display-font font-bold ${
-                  statusFilter === s.k
-                    ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
-                    : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+              <div className="flex flex-wrap gap-2 mb-6 text-xs">
+                {(
+                  [
+                    { k: "available", label: `Available (${counts.available})` },
+                    { k: "sold", label: `Sold (${counts.sold})` },
+                    { k: "hidden", label: `Hidden (${counts.hidden})` },
+                    { k: "all", label: `All (${cards.length})` },
+                  ] as const
+                ).map((s) => (
+                  <button
+                    key={s.k}
+                    onClick={() => setStatusFilter(s.k as "all" | CardStatus)}
+                    className={`px-3 py-1.5 rounded-md border transition-colors uppercase tracking-wider display-font font-bold ${
+                      statusFilter === s.k
+                        ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
+                        : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
 
-          <div className="surface-card rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <table className="w-full text-sm">
-                <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
-                  <tr>
-                    <th className="w-8 px-2 py-3"></th>
-                    <th className="text-left px-4 py-3">Card</th>
-                    <th className="text-left px-4 py-3">Status</th>
-                    <th className="text-left px-4 py-3">Category</th>
-                    <th className="text-left px-4 py-3">Price</th>
-                    <th className="text-left px-4 py-3">Vinted</th>
-                    <th className="text-right px-4 py-3">Actions</th>
-                  </tr>
-                </thead>
-                <SortableContext
-                  items={filtered.map((c) => c.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  <tbody>
-                    {filtered.map((c) => (
-                      <SortableRow
-                        key={c.id}
-                        card={c}
-                        onEdit={() => setEditing({ ...c })}
-                        onDelete={() => {
-                          if (confirm(`Permanently delete "${c.title}"? Use Hide or Sold instead to keep history.`)) deleteMutation.mutate(c.id);
-                        }}
-                        onSavePrice={(price: number) => priceMutation.mutate({ id: c.id, price })}
-                        onSetStatus={(status: CardStatus) => statusMutation.mutate({ id: c.id, status })}
-                      />
-                    ))}
-                    {filtered.length === 0 && (
-                      <tr>
-                        <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
-                          No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </SortableContext>
-                </table>
-              </DndContext>
-            </div>
-            <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
-              Tip: drag to reorder · click price to edit · use status badge to mark sold/hidden
-            </p>
-          </div>
-          </>
+              <div className="surface-card rounded-xl overflow-hidden">
+                <div className="overflow-x-auto">
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                  >
+                    <table className="w-full text-sm">
+                      <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
+                        <tr>
+                          <th className="w-8 px-2 py-3"></th>
+                          <th className="text-left px-4 py-3">Card</th>
+                          <th className="text-left px-4 py-3">Status</th>
+                          <th className="text-left px-4 py-3">Category</th>
+                          <th className="text-left px-4 py-3">Price</th>
+                          <th className="text-left px-4 py-3">Vinted</th>
+                          <th className="text-right px-4 py-3">Actions</th>
+                        </tr>
+                      </thead>
+                      <SortableContext
+                        items={filtered.map((c) => c.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        <tbody>
+                          {filtered.map((c) => (
+                            <SortableRow
+                              key={c.id}
+                              card={c}
+                              onEdit={() => setEditing({ ...c })}
+                              onDelete={() => {
+                                if (
+                                  confirm(
+                                    `Permanently delete "${c.title}"? Use Hide or Sold instead to keep history.`,
+                                  )
+                                )
+                                  deleteMutation.mutate(c.id);
+                              }}
+                              onSavePrice={(price: number) =>
+                                priceMutation.mutate({ id: c.id, price })
+                              }
+                              onSetStatus={(status: CardStatus) =>
+                                statusMutation.mutate({ id: c.id, status })
+                              }
+                            />
+                          ))}
+                          {filtered.length === 0 && (
+                            <tr>
+                              <td
+                                colSpan={7}
+                                className="px-4 py-12 text-center text-muted-foreground"
+                              >
+                                No cards yet.{" "}
+                                <Link to="/" className="text-neon underline">
+                                  Back home
+                                </Link>
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </SortableContext>
+                    </table>
+                  </DndContext>
+                </div>
+                <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
+                  Tip: drag to reorder · click price to edit · use status badge to mark sold/hidden
+                </p>
+              </div>
+            </>
           )}
         </div>
       </section>
@@ -567,15 +631,27 @@ function CardEditor({
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Additional players" hint="Use one chip per player">
-              <MultiValueEditor values={form.players ?? []} onChange={(values) => set("players", values)} placeholder="Add player" />
+              <MultiValueEditor
+                values={form.players ?? []}
+                onChange={(values) => set("players", values)}
+                placeholder="Add player"
+              />
             </Field>
             <Field label="Additional teams/clubs">
-              <MultiValueEditor values={form.teams ?? []} onChange={(values) => set("teams", values)} placeholder="Add club" />
+              <MultiValueEditor
+                values={form.teams ?? []}
+                onChange={(values) => set("teams", values)}
+                placeholder="Add club"
+              />
             </Field>
           </div>
 
           <Field label="Competitions">
-            <MultiValueEditor values={form.competitions ?? []} onChange={(values) => set("competitions", values)} placeholder="Add competition" />
+            <MultiValueEditor
+              values={form.competitions ?? []}
+              onChange={(values) => set("competitions", values)}
+              placeholder="Add competition"
+            />
           </Field>
 
           <div className="grid sm:grid-cols-3 gap-4">
@@ -643,7 +719,11 @@ function CardEditor({
                 className={inputCls}
               >
                 <option value="">Not set</option>
-                {MANUAL_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                {MANUAL_CONDITIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
               </select>
             </Field>
             <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
@@ -657,10 +737,7 @@ function CardEditor({
           </div>
 
           <Field label="Card image" required>
-            <ImageUploader
-              value={form.image_url}
-              onChange={(url) => set("image_url", url)}
-            />
+            <ImageUploader value={form.image_url} onChange={(url) => set("image_url", url)} />
           </Field>
 
           <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
@@ -709,9 +786,17 @@ function CardEditor({
               </div>
             </Field>
             <Field label="Card type / parallel">
-              <select value={form.card_type ?? ""} onChange={(e) => set("card_type", e.target.value || null)} className={inputCls}>
+              <select
+                value={form.card_type ?? ""}
+                onChange={(e) => set("card_type", e.target.value || null)}
+                className={inputCls}
+              >
                 <option value="">Not set</option>
-                {CARD_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                {CARD_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
               </select>
               {form.card_type === "Other" && (
                 <input
@@ -728,25 +813,49 @@ function CardEditor({
             <div className="grid sm:grid-cols-2 gap-4">
               {form.tags?.includes("Patch") && (
                 <Field label="Patch type">
-                  <select value={form.patch_type ?? "Unknown"} onChange={(e) => set("patch_type", e.target.value)} className={inputCls}>
-                    {PATCH_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                  <select
+                    value={form.patch_type ?? "Unknown"}
+                    onChange={(e) => set("patch_type", e.target.value)}
+                    className={inputCls}
+                  >
+                    {PATCH_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
                   </select>
                 </Field>
               )}
               {form.is_graded && (
                 <div className="grid gap-3">
                   <Field label="Grading company">
-                    <select value={form.grading_company ?? ""} onChange={(e) => set("grading_company", e.target.value || null)} className={inputCls}>
+                    <select
+                      value={form.grading_company ?? ""}
+                      onChange={(e) => set("grading_company", e.target.value || null)}
+                      className={inputCls}
+                    >
                       <option value="">Select…</option>
-                      {GRADING_COMPANIES.map((company) => <option key={company} value={company}>{company}</option>)}
+                      {GRADING_COMPANIES.map((company) => (
+                        <option key={company} value={company}>
+                          {company}
+                        </option>
+                      ))}
                     </select>
                   </Field>
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="Grade value">
-                      <input value={form.grade_value ?? ""} onChange={(e) => set("grade_value", e.target.value)} className={inputCls} />
+                      <input
+                        value={form.grade_value ?? ""}
+                        onChange={(e) => set("grade_value", e.target.value)}
+                        className={inputCls}
+                      />
                     </Field>
                     <Field label="Certification #">
-                      <input value={form.certification_number ?? ""} onChange={(e) => set("certification_number", e.target.value)} className={inputCls} />
+                      <input
+                        value={form.certification_number ?? ""}
+                        onChange={(e) => set("certification_number", e.target.value)}
+                        className={inputCls}
+                      />
                     </Field>
                   </div>
                 </div>
@@ -913,9 +1022,7 @@ function ExtraImagesEditor({
 
   return (
     <div className="space-y-3">
-      {images.length === 0 && (
-        <p className="text-xs text-muted-foreground">No extra photos yet.</p>
-      )}
+      {images.length === 0 && <p className="text-xs text-muted-foreground">No extra photos yet.</p>}
       {images.map((url, i) => (
         <div key={i} className="surface-card rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
@@ -929,14 +1036,18 @@ function ExtraImagesEditor({
                 disabled={i === 0}
                 className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
                 title="Move up"
-              >↑</button>
+              >
+                ↑
+              </button>
               <button
                 type="button"
                 onClick={() => move(i, 1)}
                 disabled={i === images.length - 1}
                 className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
                 title="Move down"
-              >↓</button>
+              >
+                ↓
+              </button>
               <button
                 type="button"
                 onClick={() => removeAt(i)}

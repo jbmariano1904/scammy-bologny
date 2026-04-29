@@ -8,7 +8,14 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
 import { availableCards, cardsQueryOptions, hasCardTag, sortCards } from "@/lib/cards";
 
-const subcategories = ["All", "Players", "Former Players", "Legends", "Rookies", "Rare / Autos"] as const;
+const subcategories = [
+  "All",
+  "Players",
+  "Former Players",
+  "Legends",
+  "Rookies",
+  "Rare / Autos",
+] as const;
 type Sub = (typeof subcategories)[number];
 const sorts = ["recommended", "price-asc", "price-desc", "alpha"] as const;
 
@@ -44,10 +51,12 @@ function BenficaPage() {
   const visible = sortCards(
     filter === "All"
       ? benfica
-      : benfica.filter((c) =>
-          c.subcategory === filter
-          || (filter === "Rookies" && hasCardTag(c, "Rookie"))
-          || (filter === "Rare / Autos" && (hasCardTag(c, "Autograph") || hasCardTag(c, "Numbered")))
+      : benfica.filter(
+          (c) =>
+            c.subcategory === filter ||
+            (filter === "Rookies" && hasCardTag(c, "Rookie")) ||
+            (filter === "Rare / Autos" &&
+              (hasCardTag(c, "Autograph") || hasCardTag(c, "Numbered"))),
         ),
     sort,
   );
@@ -87,7 +96,13 @@ function BenficaPage() {
             ))}
           </div>
           <div className="mt-5 max-w-xs">
-            <select value={sort} onChange={(e) => navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })} className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none">
+            <select
+              value={sort}
+              onChange={(e) =>
+                navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })
+              }
+              className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
+            >
               <option value="recommended">Recommended</option>
               <option value="price-asc">Price: lowest to highest</option>
               <option value="price-desc">Price: highest to lowest</option>

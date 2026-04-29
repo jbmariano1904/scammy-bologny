@@ -65,9 +65,7 @@ export function CardItem({ card }: { card: Card }) {
         <h3 className="font-semibold text-foreground group-hover:text-neon transition-colors line-clamp-1">
           {card.title}
         </h3>
-        {card.collection && (
-          <p className="text-xs text-muted-foreground mt-1">{card.collection}</p>
-        )}
+        {card.collection && <p className="text-xs text-muted-foreground mt-1">{card.collection}</p>}
       </div>
     </Link>
   );

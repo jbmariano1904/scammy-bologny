@@ -3,7 +3,15 @@ import { Search, X } from "lucide-react";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CARD_TAGS, CARD_TYPES, MANUAL_CONDITIONS } from "@/lib/card-options";
-import { cardParallel, cardPlayers, cardTeams, hasCardTag, sortCards, type Card, type CardSort } from "@/lib/cards";
+import {
+  cardParallel,
+  cardPlayers,
+  cardTeams,
+  hasCardTag,
+  sortCards,
+  type Card,
+  type CardSort,
+} from "@/lib/cards";
 
 export function ShopSearch({ cards }: { cards: Card[] }) {
   const [query, setQuery] = useState("");
@@ -15,15 +23,15 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = cards.filter((c) => {
-      const matchesQuery = !q || (
+      const matchesQuery =
+        !q ||
         c.title.toLowerCase().includes(q) ||
         c.player.toLowerCase().includes(q) ||
         c.team.toLowerCase().includes(q) ||
         c.subcategory.toLowerCase().includes(q) ||
         cardPlayers(c).some((p) => p.toLowerCase().includes(q)) ||
         cardTeams(c).some((t) => t.toLowerCase().includes(q)) ||
-        (c.competitions ?? []).some((comp) => comp.toLowerCase().includes(q))
-      );
+        (c.competitions ?? []).some((comp) => comp.toLowerCase().includes(q));
       const matchesTag = tag === "All" || hasCardTag(c, tag);
       const matchesCondition = condition === "All" || c.condition === condition;
       const matchesParallel = parallel === "All" || cardParallel(c) === parallel;
@@ -67,7 +75,8 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
             {results.length} {results.length === 1 ? "result" : "results"}
             {query && (
               <>
-                {" "}for <span className="text-neon">"{query}"</span>
+                {" "}
+                for <span className="text-neon">"{query}"</span>
               </>
             )}
           </p>
@@ -75,11 +84,27 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <FilterSelect label="Tag" value={tag} onChange={setTag} options={["All", ...CARD_TAGS]} />
-          <FilterSelect label="Condition" value={condition} onChange={setCondition} options={["All", ...MANUAL_CONDITIONS]} />
-          <FilterSelect label="Parallel" value={parallel} onChange={setParallel} options={["All", ...CARD_TYPES]} />
+          <FilterSelect
+            label="Condition"
+            value={condition}
+            onChange={setCondition}
+            options={["All", ...MANUAL_CONDITIONS]}
+          />
+          <FilterSelect
+            label="Parallel"
+            value={parallel}
+            onChange={setParallel}
+            options={["All", ...CARD_TYPES]}
+          />
           <label className="block">
-            <span className="block text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1.5">Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as CardSort)} className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none">
+            <span className="block text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+              Sort
+            </span>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as CardSort)}
+              className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
+            >
               <option value="recommended">Recommended</option>
               <option value="price-asc">Price: lowest to highest</option>
               <option value="price-desc">Price: highest to lowest</option>
@@ -109,12 +134,32 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
   );
 }
 
-function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: readonly string[] }) {
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly string[];
+}) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1.5">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none">
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      <span className="block text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+        {label}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
       </select>
     </label>
   );

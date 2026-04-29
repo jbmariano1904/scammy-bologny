@@ -31,8 +31,7 @@ export const Route = createFileRoute("/football")({
       { title: "World Football Cards — Scammy Collectors" },
       {
         name: "description",
-        content:
-          "Premium football trading cards from leagues and clubs around the world.",
+        content: "Premium football trading cards from leagues and clubs around the world.",
       },
       { property: "og:title", content: "World Football Cards — Scammy Collectors" },
       { property: "og:description", content: "Football cards from around the world." },
@@ -50,7 +49,9 @@ function FootballPage() {
   const visible = sortCards(
     filter === "All"
       ? football
-      : football.filter((c) => c.subcategory === filter || c.team === filter || cardTeams(c).includes(filter)),
+      : football.filter(
+          (c) => c.subcategory === filter || c.team === filter || cardTeams(c).includes(filter),
+        ),
     sort,
   );
 
@@ -86,7 +87,13 @@ function FootballPage() {
             ))}
           </div>
           <div className="mt-5 max-w-xs">
-            <select value={sort} onChange={(e) => navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })} className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none">
+            <select
+              value={sort}
+              onChange={(e) =>
+                navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })
+              }
+              className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
+            >
               <option value="recommended">Recommended</option>
               <option value="price-asc">Price: lowest to highest</option>
               <option value="price-desc">Price: highest to lowest</option>

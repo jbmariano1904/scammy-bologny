@@ -95,8 +95,7 @@ export const cardsQueryOptions = () =>
   });
 
 /** Cards visible to public (excludes sold + hidden) */
-export const availableCards = (cards: Card[]) =>
-  cards.filter((c) => c.status === "available");
+export const availableCards = (cards: Card[]) => cards.filter((c) => c.status === "available");
 
 /** Recently sold cards, newest first */
 export const recentlySold = (cards: Card[], limit = 12) =>
@@ -117,13 +116,21 @@ export function cardParallel(card: Pick<Card, "card_type" | "card_type_other">):
   return card.card_type === "Other" ? card.card_type_other || "Other" : card.card_type;
 }
 
-export function hasCardTag(card: Pick<Card, "tags" | "is_rookie" | "is_autograph_or_hit" | "is_hand_signed" | "is_numbered" | "is_graded">, tag: string) {
-  return (card.tags ?? []).includes(tag)
-    || (tag === "Rookie" && card.is_rookie)
-    || (tag === "Autograph" && card.is_autograph_or_hit)
-    || (tag === "Hand Signed" && card.is_hand_signed)
-    || (tag === "Numbered" && card.is_numbered)
-    || (tag === "Graded" && card.is_graded);
+export function hasCardTag(
+  card: Pick<
+    Card,
+    "tags" | "is_rookie" | "is_autograph_or_hit" | "is_hand_signed" | "is_numbered" | "is_graded"
+  >,
+  tag: string,
+) {
+  return (
+    (card.tags ?? []).includes(tag) ||
+    (tag === "Rookie" && card.is_rookie) ||
+    (tag === "Autograph" && card.is_autograph_or_hit) ||
+    (tag === "Hand Signed" && card.is_hand_signed) ||
+    (tag === "Numbered" && card.is_numbered) ||
+    (tag === "Graded" && card.is_graded)
+  );
 }
 
 export function sortCards(cards: Card[], sort: CardSort): Card[] {
@@ -131,6 +138,8 @@ export function sortCards(cards: Card[], sort: CardSort): Card[] {
     if (sort === "price-asc") return a.price - b.price;
     if (sort === "price-desc") return b.price - a.price;
     if (sort === "alpha") return a.title.localeCompare(b.title);
-    return (b.recommendation_score ?? 0) - (a.recommendation_score ?? 0) || a.sort_order - b.sort_order;
+    return (
+      (b.recommendation_score ?? 0) - (a.recommendation_score ?? 0) || a.sort_order - b.sort_order
+    );
   });
 }

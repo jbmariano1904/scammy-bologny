@@ -5,7 +5,17 @@ import { ArrowLeft, ExternalLink, ShieldCheck, Truck } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { availableCards, cardParallel, cardPlayers, cardsQueryOptions, cardLink, cardTeams, hasCardTag, resolveImage, VINTED_URL } from "@/lib/cards";
+import {
+  availableCards,
+  cardParallel,
+  cardPlayers,
+  cardsQueryOptions,
+  cardLink,
+  cardTeams,
+  hasCardTag,
+  resolveImage,
+  VINTED_URL,
+} from "@/lib/cards";
 import { trackCardView, trackVintedClick } from "@/lib/tracking";
 
 const SITE_ORIGIN = "https://scammycollectors.lovable.app";
@@ -110,16 +120,23 @@ function CardPage() {
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const cards = availableCards(allCards);
   const card = cards.find((c) => c.slug === slug)!;
-  const related = cards
-    .filter((c) => c.id !== card.id && c.category === card.category)
-    .slice(0, 3);
+  const related = cards.filter((c) => c.id !== card.id && c.category === card.category).slice(0, 3);
 
   const buyUrl = cardLink(card);
   const usingVintedFallback = !card.vinted_url || card.vinted_url.trim() === "";
 
   const gallery = [card.image_url, ...(card.extra_images ?? []).filter(Boolean)];
   const [activeImg, setActiveImg] = useState(0);
-  const tagLabels = ["Rookie", "Autograph", "Patch", "Numbered", "Graded", "Hand Signed", "Special Parallel", "Insert"].filter((tag) => hasCardTag(card, tag));
+  const tagLabels = [
+    "Rookie",
+    "Autograph",
+    "Patch",
+    "Numbered",
+    "Graded",
+    "Hand Signed",
+    "Special Parallel",
+    "Insert",
+  ].filter((tag) => hasCardTag(card, tag));
   const parallel = cardParallel(card);
 
   useEffect(() => {
@@ -132,7 +149,7 @@ function CardPage() {
         <div className="mx-auto max-w-7xl">
           <button
             type="button"
-              onClick={() => window.history.back()}
+            onClick={() => window.history.back()}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-neon mb-8 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> Back
@@ -172,7 +189,9 @@ function CardPage() {
 
             <div>
               <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-3">
-                {[cardTeams(card).join(", ") || card.team, card.subcategory, card.collection].filter(Boolean).join(" · ")}
+                {[cardTeams(card).join(", ") || card.team, card.subcategory, card.collection]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               <h1 className="display-font text-3xl md:text-5xl font-black text-chrome leading-tight">
                 {card.title}
@@ -185,7 +204,10 @@ function CardPage() {
 
               <div className="mt-6 flex flex-wrap gap-2">
                 {tagLabels.map((tag) => (
-                  <span key={tag} className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-[oklch(0.58_0.24_25/0.35)] bg-[oklch(0.58_0.24_25/0.12)] text-neon">
+                  <span
+                    key={tag}
+                    className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-[oklch(0.58_0.24_25/0.35)] bg-[oklch(0.58_0.24_25/0.12)] text-neon"
+                  >
                     {tag}
                   </span>
                 ))}
@@ -216,14 +238,33 @@ function CardPage() {
               <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
 
               <div className="mt-8 grid sm:grid-cols-2 gap-3">
-                {cardPlayers(card).length > 0 && <InfoTile label="Players" value={cardPlayers(card).join(", ")} />}
-                {cardTeams(card).length > 0 && <InfoTile label="Clubs" value={cardTeams(card).join(", ")} />}
-                {card.competitions?.length > 0 && <InfoTile label="Competitions" value={card.competitions.join(", ")} />}
+                {cardPlayers(card).length > 0 && (
+                  <InfoTile label="Players" value={cardPlayers(card).join(", ")} />
+                )}
+                {cardTeams(card).length > 0 && (
+                  <InfoTile label="Clubs" value={cardTeams(card).join(", ")} />
+                )}
+                {card.competitions?.length > 0 && (
+                  <InfoTile label="Competitions" value={card.competitions.join(", ")} />
+                )}
                 {card.condition && <InfoTile label="Condition" value={card.condition} />}
                 {parallel && <InfoTile label="Card type / parallel" value={parallel} />}
                 {card.patch_type && <InfoTile label="Patch" value={card.patch_type} />}
-                {card.is_numbered && <InfoTile label="Numbered" value={card.card_number || "Numbered card"} />}
-                {card.is_graded && <InfoTile label="Grading" value={[card.grading_company, card.grade_value, card.certification_number && `Cert ${card.certification_number}`].filter(Boolean).join(" · ")} />}
+                {card.is_numbered && (
+                  <InfoTile label="Numbered" value={card.card_number || "Numbered card"} />
+                )}
+                {card.is_graded && (
+                  <InfoTile
+                    label="Grading"
+                    value={[
+                      card.grading_company,
+                      card.grade_value,
+                      card.certification_number && `Cert ${card.certification_number}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  />
+                )}
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">

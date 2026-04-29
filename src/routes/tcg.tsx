@@ -77,7 +77,13 @@ function TcgPage() {
             ))}
           </div>
           <div className="mt-5 max-w-xs">
-            <select value={sort} onChange={(e) => navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })} className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none">
+            <select
+              value={sort}
+              onChange={(e) =>
+                navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })
+              }
+              className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
+            >
               <option value="recommended">Recommended</option>
               <option value="price-asc">Price: lowest to highest</option>
               <option value="price-desc">Price: highest to lowest</option>
