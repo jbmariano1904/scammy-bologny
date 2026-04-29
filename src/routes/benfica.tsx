@@ -6,7 +6,7 @@ import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
-import { availableCards, cardsQueryOptions, sortCards } from "@/lib/cards";
+import { availableCards, cardsQueryOptions, hasCardTag, sortCards } from "@/lib/cards";
 
 const subcategories = ["All", "Players", "Former Players", "Legends", "Rookies", "Rare / Autos"] as const;
 type Sub = (typeof subcategories)[number];
@@ -42,7 +42,13 @@ function BenficaPage() {
   const { filter, sort } = Route.useSearch();
   const benfica = cards.filter((c) => c.category === "benfica");
   const visible = sortCards(
-    filter === "All" ? benfica : benfica.filter((c) => c.subcategory === filter),
+    filter === "All"
+      ? benfica
+      : benfica.filter((c) =>
+          c.subcategory === filter
+          || (filter === "Rookies" && hasCardTag(c, "Rookie"))
+          || (filter === "Rare / Autos" && (hasCardTag(c, "Autograph") || hasCardTag(c, "Numbered")))
+        ),
     sort,
   );
 
