@@ -180,6 +180,16 @@ function AdminDashboard({ email }: { email: string }) {
       const payload = {
         ...form,
         slug: form.slug || slugify(form.title),
+        tags: Array.from(new Set((form.tags ?? []).filter(Boolean))),
+        patch_type: form.tags?.includes("Patch") ? form.patch_type || "Unknown" : null,
+        grading_company: form.is_graded ? form.grading_company?.trim() || null : null,
+        grade_value: form.is_graded ? form.grade_value?.trim() || null : null,
+        certification_number: form.is_graded ? form.certification_number?.trim() || null : null,
+        players: (form.players ?? []).map((v) => v.trim()).filter(Boolean),
+        teams: (form.teams ?? []).map((v) => v.trim()).filter(Boolean),
+        competitions: (form.competitions ?? []).map((v) => v.trim()).filter(Boolean),
+        card_type: form.card_type?.trim() || null,
+        card_type_other: form.card_type === "Other" ? form.card_type_other?.trim() || null : null,
         vinted_url: form.vinted_url?.trim() || null,
         card_number: form.card_number?.trim() || null,
         collection: form.collection?.trim() || null,
@@ -188,12 +198,12 @@ function AdminDashboard({ email }: { email: string }) {
         sort_order: Number(form.sort_order) || 0,
       };
       if (form.id) {
-        const { error } = await supabase.from("cards").update(payload).eq("id", form.id);
+        const { error } = await supabase.from("cards").update(payload as never).eq("id", form.id);
         if (error) throw error;
       } else {
         const { id: _ignore, ...insertPayload } = payload;
         void _ignore;
-        const { error } = await supabase.from("cards").insert(insertPayload);
+        const { error } = await supabase.from("cards").insert(insertPayload as never);
         if (error) throw error;
       }
     },
