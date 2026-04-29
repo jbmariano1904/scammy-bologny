@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, ShieldCheck, Truck } from "lucide-react";
@@ -106,7 +106,6 @@ function InfoTile({ label, value }: { label: string; value: string }) {
 }
 
 function CardPage() {
-  const router = useRouter();
   const { slug } = Route.useParams();
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const cards = availableCards(allCards);
@@ -133,7 +132,7 @@ function CardPage() {
         <div className="mx-auto max-w-7xl">
           <button
             type="button"
-            onClick={() => router.history.back()}
+              onClick={() => window.history.back()}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-neon mb-8 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> Back
