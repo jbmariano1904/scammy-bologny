@@ -775,7 +775,7 @@ function CardEditor({
               <input
                 type="checkbox"
                 checked={form.is_rookie}
-                onChange={(e) => set("is_rookie", e.target.checked)}
+                onChange={() => toggleTag("Rookie")}
               />
               Rookie (RC)
             </label>
@@ -783,7 +783,7 @@ function CardEditor({
               <input
                 type="checkbox"
                 checked={form.is_autograph_or_hit}
-                onChange={(e) => set("is_autograph_or_hit", e.target.checked)}
+                onChange={() => toggleTag("Autograph")}
               />
               Autograph
             </label>
