@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
@@ -36,12 +36,13 @@ export const Route = createFileRoute("/benfica")({
 });
 
 function BenficaPage() {
+  const navigate = useNavigate({ from: "/benfica" });
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const cards = availableCards(allCards);
   const { filter, sort } = Route.useSearch();
   const benfica = cards.filter((c) => c.category === "benfica");
   const visible = sortCards(
-    filter === "All" ? benfica : benfica.filter((c) => c.subcategory === filter);
+    filter === "All" ? benfica : benfica.filter((c) => c.subcategory === filter),
     sort,
   );
 
@@ -80,7 +81,7 @@ function BenficaPage() {
             ))}
           </div>
           <div className="mt-5 max-w-xs">
-            <select value={sort} onChange={(e) => window.history.replaceState(null, "", `/benfica?filter=${encodeURIComponent(filter)}&sort=${e.target.value}`)} className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none">
+            <select value={sort} onChange={(e) => navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })} className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none">
               <option value="recommended">Recommended</option>
               <option value="price-asc">Price: lowest to highest</option>
               <option value="price-desc">Price: highest to lowest</option>
