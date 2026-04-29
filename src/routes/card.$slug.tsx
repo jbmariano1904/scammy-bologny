@@ -93,6 +93,18 @@ export const Route = createFileRoute("/card/$slug")({
   component: CardPage,
 });
 
+function InfoTile({ label, value }: { label: string; value: string }) {
+  if (!value) return null;
+  return (
+    <div className="surface-glass rounded-md p-3">
+      <p className="text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1">
+        {label}
+      </p>
+      <p className="text-sm text-chrome-bright">{value}</p>
+    </div>
+  );
+}
+
 function CardPage() {
   const router = useRouter();
   const { slug } = Route.useParams();
