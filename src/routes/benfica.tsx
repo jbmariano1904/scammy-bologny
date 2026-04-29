@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
@@ -6,13 +6,22 @@ import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
-import { availableCards, cardsQueryOptions } from "@/lib/cards";
+import { availableCards, cardsQueryOptions, hasCardTag, sortCards } from "@/lib/cards";
 
-const subcategories = ["All", "Legends", "Current Squad", "Rookies", "Rare / Autos"] as const;
+const subcategories = [
+  "All",
+  "Players",
+  "Former Players",
+  "Legends",
+  "Rookies",
+  "Rare / Autos",
+] as const;
 type Sub = (typeof subcategories)[number];
+const sorts = ["recommended", "price-asc", "price-desc", "alpha"] as const;
 
 const searchSchema = z.object({
   filter: fallback(z.enum(subcategories), "All").default("All"),
+  sort: fallback(z.enum(sorts), "recommended").default("recommended"),
 });
 
 export const Route = createFileRoute("/benfica")({
@@ -34,12 +43,23 @@ export const Route = createFileRoute("/benfica")({
 });
 
 function BenficaPage() {
+  const navigate = useNavigate({ from: "/benfica" });
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const cards = availableCards(allCards);
-  const { filter } = Route.useSearch();
+  const { filter, sort } = Route.useSearch();
   const benfica = cards.filter((c) => c.category === "benfica");
-  const visible =
-    filter === "All" ? benfica : benfica.filter((c) => c.subcategory === filter);
+  const visible = sortCards(
+    filter === "All"
+      ? benfica
+      : benfica.filter(
+          (c) =>
+            c.subcategory === filter ||
+            (filter === "Rookies" && hasCardTag(c, "Rookie")) ||
+            (filter === "Rare / Autos" &&
+              (hasCardTag(c, "Autograph") || hasCardTag(c, "Numbered"))),
+        ),
+    sort,
+  );
 
   return (
     <PageShell>
@@ -63,7 +83,7 @@ function BenficaPage() {
               <Link
                 key={cat}
                 to="/benfica"
-                search={{ filter: cat as Sub }}
+                search={(prev) => ({ ...prev, filter: cat as Sub })}
                 replace
                 className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                   filter === cat
@@ -74,6 +94,20 @@ function BenficaPage() {
                 {cat}
               </Link>
             ))}
+          </div>
+          <div className="mt-5 max-w-xs">
+            <select
+              value={sort}
+              onChange={(e) =>
+                navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })
+              }
+              className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
+            >
+              <option value="recommended">Recommended</option>
+              <option value="price-asc">Price: lowest to highest</option>
+              <option value="price-desc">Price: highest to lowest</option>
+              <option value="alpha">Alphabetical order (A–Z)</option>
+            </select>
           </div>
         </div>
       </section>

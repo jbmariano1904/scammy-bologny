@@ -3,8 +3,21 @@ import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  Loader2, Plus, Pencil, Trash2, LogOut, ExternalLink, X, GripVertical, Check,
-  CheckCircle2, EyeOff, RotateCcw, BarChart3, MessageSquare, LayoutGrid,
+  Loader2,
+  Plus,
+  Pencil,
+  Trash2,
+  LogOut,
+  ExternalLink,
+  X,
+  GripVertical,
+  Check,
+  CheckCircle2,
+  EyeOff,
+  RotateCcw,
+  BarChart3,
+  MessageSquare,
+  LayoutGrid,
 } from "lucide-react";
 import {
   DndContext,
@@ -27,8 +40,23 @@ import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { type Card, type CardCategory, type CardStatus, cardsQueryOptions, resolveImage } from "@/lib/cards";
-import { CATEGORIES, SUBCATEGORIES, COLLECTIONS } from "@/lib/card-options";
+import {
+  type Card,
+  type CardCategory,
+  type CardStatus,
+  cardsQueryOptions,
+  resolveImage,
+} from "@/lib/cards";
+import {
+  CARD_TAGS,
+  CARD_TYPES,
+  CATEGORIES,
+  COLLECTIONS,
+  GRADING_COMPANIES,
+  MANUAL_CONDITIONS,
+  PATCH_TYPES,
+  SUBCATEGORIES,
+} from "@/lib/card-options";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
@@ -41,10 +69,7 @@ export const Route = createFileRoute("/admin")({
     return queryClient.ensureQueryData(cardsQueryOptions());
   },
   head: () => ({
-    meta: [
-      { title: "Admin — Scammy Collectors" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Admin — Scammy Collectors" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminPage,
 });
@@ -114,6 +139,19 @@ const emptyForm: CardForm = {
   subcategory: "",
   rarity: null,
   condition: null,
+  tags: [],
+  patch_type: null,
+  is_graded: false,
+  grading_company: null,
+  grade_value: null,
+  certification_number: null,
+  is_hand_signed: false,
+  is_numbered: false,
+  players: [],
+  teams: [],
+  competitions: [],
+  card_type: null,
+  card_type_other: null,
   is_rookie: false,
   is_autograph_or_hit: false,
   is_case_hit: false,
@@ -127,6 +165,7 @@ const emptyForm: CardForm = {
   featured: false,
   is_new: false,
   sort_order: 0,
+  recommendation_score: 0,
   status: "available",
   sold_at: null,
 };
@@ -147,17 +186,30 @@ function AdminDashboard({ email }: { email: string }) {
     return list;
   }, [cards, filter, statusFilter]);
 
-  const counts = useMemo(() => ({
-    available: cards.filter((c) => c.status === "available").length,
-    sold: cards.filter((c) => c.status === "sold").length,
-    hidden: cards.filter((c) => c.status === "hidden").length,
-  }), [cards]);
+  const counts = useMemo(
+    () => ({
+      available: cards.filter((c) => c.status === "available").length,
+      sold: cards.filter((c) => c.status === "sold").length,
+      hidden: cards.filter((c) => c.status === "hidden").length,
+    }),
+    [cards],
+  );
 
   const upsertMutation = useMutation({
     mutationFn: async (form: CardForm) => {
       const payload = {
         ...form,
         slug: form.slug || slugify(form.title),
+        tags: Array.from(new Set((form.tags ?? []).filter(Boolean))),
+        patch_type: form.tags?.includes("Patch") ? form.patch_type || "Unknown" : null,
+        grading_company: form.is_graded ? form.grading_company?.trim() || null : null,
+        grade_value: form.is_graded ? form.grade_value?.trim() || null : null,
+        certification_number: form.is_graded ? form.certification_number?.trim() || null : null,
+        players: (form.players ?? []).map((v) => v.trim()).filter(Boolean),
+        teams: (form.teams ?? []).map((v) => v.trim()).filter(Boolean),
+        competitions: (form.competitions ?? []).map((v) => v.trim()).filter(Boolean),
+        card_type: form.card_type?.trim() || null,
+        card_type_other: form.card_type === "Other" ? form.card_type_other?.trim() || null : null,
         vinted_url: form.vinted_url?.trim() || null,
         card_number: form.card_number?.trim() || null,
         collection: form.collection?.trim() || null,
@@ -166,12 +218,15 @@ function AdminDashboard({ email }: { email: string }) {
         sort_order: Number(form.sort_order) || 0,
       };
       if (form.id) {
-        const { error } = await supabase.from("cards").update(payload).eq("id", form.id);
+        const { error } = await supabase
+          .from("cards")
+          .update(payload as never)
+          .eq("id", form.id);
         if (error) throw error;
       } else {
         const { id: _ignore, ...insertPayload } = payload;
         void _ignore;
-        const { error } = await supabase.from("cards").insert(insertPayload);
+        const { error } = await supabase.from("cards").insert(insertPayload as never);
         if (error) throw error;
       }
     },
@@ -206,7 +261,12 @@ function AdminDashboard({ email }: { email: string }) {
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ["cards"] });
-      const msg = vars.status === "sold" ? "Marked as sold 🎉" : vars.status === "hidden" ? "Hidden from site" : "Restored to available";
+      const msg =
+        vars.status === "sold"
+          ? "Marked as sold 🎉"
+          : vars.status === "hidden"
+            ? "Hidden from site"
+            : "Restored to available";
       toast.success(msg);
     },
     onError: (e: Error) => toast.error(e.message),
@@ -304,118 +364,155 @@ function AdminDashboard({ email }: { email: string }) {
             <TabBtn active={tab === "cards"} onClick={() => setTab("cards")} icon={LayoutGrid}>
               Cards
             </TabBtn>
-            <TabBtn active={tab === "analytics"} onClick={() => setTab("analytics")} icon={BarChart3}>
+            <TabBtn
+              active={tab === "analytics"}
+              onClick={() => setTab("analytics")}
+              icon={BarChart3}
+            >
               Analytics
             </TabBtn>
-            <TabBtn active={tab === "testimonials"} onClick={() => setTab("testimonials")} icon={MessageSquare}>
+            <TabBtn
+              active={tab === "testimonials"}
+              onClick={() => setTab("testimonials")}
+              icon={MessageSquare}
+            >
               Testimonials
             </TabBtn>
           </div>
 
           {tab === "analytics" && (
-            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
               <AnalyticsPanel cards={cards} />
             </Suspense>
           )}
 
           {tab === "testimonials" && (
-            <Suspense fallback={<div className="py-20 text-center"><Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" /></div>}>
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
               <TestimonialsPanel />
             </Suspense>
           )}
 
           {tab === "cards" && (
-          <>
-          <div className="flex flex-wrap gap-2 mb-4">
-            {(["all", "benfica", "football", "tcg"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                  filter === f
-                    ? "badge-neon border-transparent"
-                    : "border-border hover:border-[var(--neon)] hover:text-neon"
-                }`}
-              >
-                {f.toUpperCase()}
-              </button>
-            ))}
-          </div>
+            <>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {(["all", ...CATEGORIES] as const).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                      filter === f
+                        ? "badge-neon border-transparent"
+                        : "border-border hover:border-[var(--neon)] hover:text-neon"
+                    }`}
+                  >
+                    {f.toUpperCase()}
+                  </button>
+                ))}
+              </div>
 
-          <div className="flex flex-wrap gap-2 mb-6 text-xs">
-            {([
-              { k: "available", label: `Available (${counts.available})` },
-              { k: "sold", label: `Sold (${counts.sold})` },
-              { k: "hidden", label: `Hidden (${counts.hidden})` },
-              { k: "all", label: `All (${cards.length})` },
-            ] as const).map((s) => (
-              <button
-                key={s.k}
-                onClick={() => setStatusFilter(s.k as "all" | CardStatus)}
-                className={`px-3 py-1.5 rounded-md border transition-colors uppercase tracking-wider display-font font-bold ${
-                  statusFilter === s.k
-                    ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
-                    : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+              <div className="flex flex-wrap gap-2 mb-6 text-xs">
+                {(
+                  [
+                    { k: "available", label: `Available (${counts.available})` },
+                    { k: "sold", label: `Sold (${counts.sold})` },
+                    { k: "hidden", label: `Hidden (${counts.hidden})` },
+                    { k: "all", label: `All (${cards.length})` },
+                  ] as const
+                ).map((s) => (
+                  <button
+                    key={s.k}
+                    onClick={() => setStatusFilter(s.k as "all" | CardStatus)}
+                    className={`px-3 py-1.5 rounded-md border transition-colors uppercase tracking-wider display-font font-bold ${
+                      statusFilter === s.k
+                        ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
+                        : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
 
-          <div className="surface-card rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <table className="w-full text-sm">
-                <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
-                  <tr>
-                    <th className="w-8 px-2 py-3"></th>
-                    <th className="text-left px-4 py-3">Card</th>
-                    <th className="text-left px-4 py-3">Status</th>
-                    <th className="text-left px-4 py-3">Category</th>
-                    <th className="text-left px-4 py-3">Price</th>
-                    <th className="text-left px-4 py-3">Vinted</th>
-                    <th className="text-right px-4 py-3">Actions</th>
-                  </tr>
-                </thead>
-                <SortableContext
-                  items={filtered.map((c) => c.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  <tbody>
-                    {filtered.map((c) => (
-                      <SortableRow
-                        key={c.id}
-                        card={c}
-                        onEdit={() => setEditing({ ...c })}
-                        onDelete={() => {
-                          if (confirm(`Permanently delete "${c.title}"? Use Hide or Sold instead to keep history.`)) deleteMutation.mutate(c.id);
-                        }}
-                        onSavePrice={(price: number) => priceMutation.mutate({ id: c.id, price })}
-                        onSetStatus={(status: CardStatus) => statusMutation.mutate({ id: c.id, status })}
-                      />
-                    ))}
-                    {filtered.length === 0 && (
-                      <tr>
-                        <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
-                          No cards yet. <Link to="/" className="text-neon underline">Back home</Link>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </SortableContext>
-                </table>
-              </DndContext>
-            </div>
-            <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
-              Tip: drag to reorder · click price to edit · use status badge to mark sold/hidden
-            </p>
-          </div>
-          </>
+              <div className="surface-card rounded-xl overflow-hidden">
+                <div className="overflow-x-auto">
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                  >
+                    <table className="w-full text-sm">
+                      <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
+                        <tr>
+                          <th className="w-8 px-2 py-3"></th>
+                          <th className="text-left px-4 py-3">Card</th>
+                          <th className="text-left px-4 py-3">Status</th>
+                          <th className="text-left px-4 py-3">Category</th>
+                          <th className="text-left px-4 py-3">Price</th>
+                          <th className="text-left px-4 py-3">Vinted</th>
+                          <th className="text-right px-4 py-3">Actions</th>
+                        </tr>
+                      </thead>
+                      <SortableContext
+                        items={filtered.map((c) => c.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        <tbody>
+                          {filtered.map((c) => (
+                            <SortableRow
+                              key={c.id}
+                              card={c}
+                              onEdit={() => setEditing({ ...c })}
+                              onDelete={() => {
+                                if (
+                                  confirm(
+                                    `Permanently delete "${c.title}"? Use Hide or Sold instead to keep history.`,
+                                  )
+                                )
+                                  deleteMutation.mutate(c.id);
+                              }}
+                              onSavePrice={(price: number) =>
+                                priceMutation.mutate({ id: c.id, price })
+                              }
+                              onSetStatus={(status: CardStatus) =>
+                                statusMutation.mutate({ id: c.id, status })
+                              }
+                            />
+                          ))}
+                          {filtered.length === 0 && (
+                            <tr>
+                              <td
+                                colSpan={7}
+                                className="px-4 py-12 text-center text-muted-foreground"
+                              >
+                                No cards yet.{" "}
+                                <Link to="/" className="text-neon underline">
+                                  Back home
+                                </Link>
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </SortableContext>
+                    </table>
+                  </DndContext>
+                </div>
+                <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
+                  Tip: drag to reorder · click price to edit · use status badge to mark sold/hidden
+                </p>
+              </div>
+            </>
           )}
         </div>
       </section>
@@ -447,6 +544,20 @@ function CardEditor({
   submitting: boolean;
 }) {
   const set = <K extends keyof CardForm>(k: K, v: CardForm[K]) => onChange({ ...form, [k]: v });
+  const toggleTag = (tag: string) => {
+    const tags = form.tags ?? [];
+    const next = tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag];
+    onChange({
+      ...form,
+      tags: next,
+      is_rookie: next.includes("Rookie"),
+      is_autograph_or_hit: next.includes("Autograph"),
+      is_hand_signed: next.includes("Hand Signed"),
+      is_numbered: next.includes("Numbered"),
+      is_graded: next.includes("Graded"),
+      patch_type: next.includes("Patch") ? form.patch_type || "Unknown" : null,
+    });
+  };
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!form.image_url.trim()) {
@@ -518,6 +629,31 @@ function CardEditor({
             </Field>
           </div>
 
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Additional players" hint="Use one chip per player">
+              <MultiValueEditor
+                values={form.players ?? []}
+                onChange={(values) => set("players", values)}
+                placeholder="Add player"
+              />
+            </Field>
+            <Field label="Additional teams/clubs">
+              <MultiValueEditor
+                values={form.teams ?? []}
+                onChange={(values) => set("teams", values)}
+                placeholder="Add club"
+              />
+            </Field>
+          </div>
+
+          <Field label="Competitions">
+            <MultiValueEditor
+              values={form.competitions ?? []}
+              onChange={(values) => set("competitions", values)}
+              placeholder="Add competition"
+            />
+          </Field>
+
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="Category" required>
               <input
@@ -576,6 +712,20 @@ function CardEditor({
                 ))}
               </datalist>
             </Field>
+            <Field label="Condition">
+              <select
+                value={form.condition ?? ""}
+                onChange={(e) => set("condition", e.target.value || null)}
+                className={inputCls}
+              >
+                <option value="">Not set</option>
+                {MANUAL_CONDITIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </Field>
             <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
               <input
                 value={form.card_number ?? ""}
@@ -587,10 +737,7 @@ function CardEditor({
           </div>
 
           <Field label="Card image" required>
-            <ImageUploader
-              value={form.image_url}
-              onChange={(url) => set("image_url", url)}
-            />
+            <ImageUploader value={form.image_url} onChange={(url) => set("image_url", url)} />
           </Field>
 
           <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
@@ -619,6 +766,103 @@ function CardEditor({
             />
           </Field>
 
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Card tags">
+              <div className="flex flex-wrap gap-2">
+                {CARD_TAGS.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => toggleTag(tag)}
+                    className={`px-3 py-1.5 rounded-md border text-xs font-bold uppercase tracking-wider transition-colors ${
+                      form.tags?.includes(tag)
+                        ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
+                        : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label="Card type / parallel">
+              <select
+                value={form.card_type ?? ""}
+                onChange={(e) => set("card_type", e.target.value || null)}
+                className={inputCls}
+              >
+                <option value="">Not set</option>
+                {CARD_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+              {form.card_type === "Other" && (
+                <input
+                  value={form.card_type_other ?? ""}
+                  onChange={(e) => set("card_type_other", e.target.value)}
+                  placeholder="Custom parallel"
+                  className={`${inputCls} mt-2`}
+                />
+              )}
+            </Field>
+          </div>
+
+          {(form.tags?.includes("Patch") || form.is_graded) && (
+            <div className="grid sm:grid-cols-2 gap-4">
+              {form.tags?.includes("Patch") && (
+                <Field label="Patch type">
+                  <select
+                    value={form.patch_type ?? "Unknown"}
+                    onChange={(e) => set("patch_type", e.target.value)}
+                    className={inputCls}
+                  >
+                    {PATCH_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              {form.is_graded && (
+                <div className="grid gap-3">
+                  <Field label="Grading company">
+                    <select
+                      value={form.grading_company ?? ""}
+                      onChange={(e) => set("grading_company", e.target.value || null)}
+                      className={inputCls}
+                    >
+                      <option value="">Select…</option>
+                      {GRADING_COMPANIES.map((company) => (
+                        <option key={company} value={company}>
+                          {company}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Grade value">
+                      <input
+                        value={form.grade_value ?? ""}
+                        onChange={(e) => set("grade_value", e.target.value)}
+                        className={inputCls}
+                      />
+                    </Field>
+                    <Field label="Certification #">
+                      <input
+                        value={form.certification_number ?? ""}
+                        onChange={(e) => set("certification_number", e.target.value)}
+                        className={inputCls}
+                      />
+                    </Field>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-6">
             <label className="inline-flex items-center gap-2 text-sm">
               <input
@@ -640,7 +884,7 @@ function CardEditor({
               <input
                 type="checkbox"
                 checked={form.is_rookie}
-                onChange={(e) => set("is_rookie", e.target.checked)}
+                onChange={() => toggleTag("Rookie")}
               />
               Rookie (RC)
             </label>
@@ -648,7 +892,7 @@ function CardEditor({
               <input
                 type="checkbox"
                 checked={form.is_autograph_or_hit}
-                onChange={(e) => set("is_autograph_or_hit", e.target.checked)}
+                onChange={() => toggleTag("Autograph")}
               />
               Autograph
             </label>
@@ -688,6 +932,65 @@ function CardEditor({
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
 
+function MultiValueEditor({
+  values,
+  onChange,
+  placeholder,
+}: {
+  values: string[];
+  onChange: (values: string[]) => void;
+  placeholder: string;
+}) {
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const value = draft.trim();
+    if (!value || values.includes(value)) return;
+    onChange([...values, value]);
+    setDraft("");
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          placeholder={placeholder}
+          className={inputCls}
+        />
+        <button
+          type="button"
+          onClick={add}
+          className="px-3 rounded-md border border-border hover:border-[var(--neon)] hover:text-neon"
+          aria-label={placeholder}
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+      {values.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {values.map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => onChange(values.filter((v) => v !== value))}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border text-xs text-muted-foreground hover:text-destructive hover:border-destructive"
+            >
+              {value} <X className="h-3 w-3" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ExtraImagesEditor({
   images,
   onChange,
@@ -719,9 +1022,7 @@ function ExtraImagesEditor({
 
   return (
     <div className="space-y-3">
-      {images.length === 0 && (
-        <p className="text-xs text-muted-foreground">No extra photos yet.</p>
-      )}
+      {images.length === 0 && <p className="text-xs text-muted-foreground">No extra photos yet.</p>}
       {images.map((url, i) => (
         <div key={i} className="surface-card rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
@@ -735,14 +1036,18 @@ function ExtraImagesEditor({
                 disabled={i === 0}
                 className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
                 title="Move up"
-              >↑</button>
+              >
+                ↑
+              </button>
               <button
                 type="button"
                 onClick={() => move(i, 1)}
                 disabled={i === images.length - 1}
                 className="h-7 w-7 inline-flex items-center justify-center rounded border border-border text-xs disabled:opacity-30 hover:border-[var(--neon)] hover:text-neon"
                 title="Move down"
-              >↓</button>
+              >
+                ↓
+              </button>
               <button
                 type="button"
                 onClick={() => removeAt(i)}
