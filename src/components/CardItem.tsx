@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Sparkles } from "lucide-react";
-import { type Card, resolveImage } from "@/lib/cards";
+import { cardTeams, hasCardTag, type Card, resolveImage } from "@/lib/cards";
 
 export function CardItem({ card }: { card: Card }) {
   return (
@@ -30,12 +30,12 @@ export function CardItem({ card }: { card: Card }) {
               New
             </span>
           )}
-          {card.is_rookie && (
+          {hasCardTag(card, "Rookie") && (
             <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/90 text-black">
               RC
             </span>
           )}
-          {card.is_autograph_or_hit && (
+          {hasCardTag(card, "Autograph") && (
             <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-fuchsia-500/90 text-white">
               Auto
             </span>
@@ -43,6 +43,11 @@ export function CardItem({ card }: { card: Card }) {
           {card.is_case_hit && (
             <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-cyan-500/90 text-black">
               Case Hit
+            </span>
+          )}
+          {hasCardTag(card, "Patch") && (
+            <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[oklch(0.58_0.24_25/0.9)] text-white">
+              Patch
             </span>
           )}
         </div>
@@ -55,7 +60,7 @@ export function CardItem({ card }: { card: Card }) {
       </div>
       <div className="p-4">
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1 display-font">
-          {card.team}
+          {cardTeams(card).join(", ") || card.team}
         </p>
         <h3 className="font-semibold text-foreground group-hover:text-neon transition-colors line-clamp-1">
           {card.title}
