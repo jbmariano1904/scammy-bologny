@@ -1,11 +1,11 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ExternalLink, ShieldCheck, Truck, Heart } from "lucide-react";
+import { ArrowLeft, ExternalLink, ShieldCheck, Truck } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { availableCards, cardsQueryOptions, cardLink, resolveImage, VINTED_URL } from "@/lib/cards";
+import { availableCards, cardParallel, cardPlayers, cardsQueryOptions, cardLink, cardTeams, hasCardTag, resolveImage, VINTED_URL } from "@/lib/cards";
 import { trackCardView, trackVintedClick } from "@/lib/tracking";
 
 const SITE_ORIGIN = "https://scammycollectors.lovable.app";
@@ -94,6 +94,7 @@ export const Route = createFileRoute("/card/$slug")({
 });
 
 function CardPage() {
+  const router = useRouter();
   const { slug } = Route.useParams();
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const cards = availableCards(allCards);
@@ -107,6 +108,8 @@ function CardPage() {
 
   const gallery = [card.image_url, ...(card.extra_images ?? []).filter(Boolean)];
   const [activeImg, setActiveImg] = useState(0);
+  const tagLabels = ["Rookie", "Autograph", "Patch", "Numbered", "Graded", "Hand Signed", "Special Parallel", "Insert"].filter((tag) => hasCardTag(card, tag));
+  const parallel = cardParallel(card);
 
   useEffect(() => {
     trackCardView(card.id);
@@ -116,12 +119,13 @@ function CardPage() {
     <PageShell>
       <section className="px-4 md:px-6 py-12">
         <div className="mx-auto max-w-7xl">
-          <Link
-            to=".."
+          <button
+            type="button"
+            onClick={() => router.history.back()}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-neon mb-8 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> Back
-          </Link>
+          </button>
 
           <div className="grid lg:grid-cols-2 gap-12">
             <div className="relative">
@@ -157,7 +161,7 @@ function CardPage() {
 
             <div>
               <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-3">
-                {[card.team, card.subcategory, card.collection].filter(Boolean).join(" · ")}
+                {[cardTeams(card).join(", ") || card.team, card.subcategory, card.collection].filter(Boolean).join(" · ")}
               </p>
               <h1 className="display-font text-3xl md:text-5xl font-black text-chrome leading-tight">
                 {card.title}
@@ -169,16 +173,11 @@ function CardPage() {
               )}
 
               <div className="mt-6 flex flex-wrap gap-2">
-                {card.is_rookie && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-amber-500 text-black">
-                    Rookie
+                {tagLabels.map((tag) => (
+                  <span key={tag} className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-[oklch(0.58_0.24_25/0.35)] bg-[oklch(0.58_0.24_25/0.12)] text-neon">
+                    {tag}
                   </span>
-                )}
-                {card.is_autograph_or_hit && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-fuchsia-500 text-white">
-                    Autograph
-                  </span>
-                )}
+                ))}
                 {card.is_case_hit && (
                   <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-cyan-500 text-black">
                     Case Hit
@@ -205,6 +204,17 @@ function CardPage() {
 
               <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
 
+              <div className="mt-8 grid sm:grid-cols-2 gap-3">
+                {cardPlayers(card).length > 0 && <InfoTile label="Players" value={cardPlayers(card).join(", ")} />}
+                {cardTeams(card).length > 0 && <InfoTile label="Clubs" value={cardTeams(card).join(", ")} />}
+                {card.competitions?.length > 0 && <InfoTile label="Competitions" value={card.competitions.join(", ")} />}
+                {card.condition && <InfoTile label="Condition" value={card.condition} />}
+                {parallel && <InfoTile label="Card type / parallel" value={parallel} />}
+                {card.patch_type && <InfoTile label="Patch" value={card.patch_type} />}
+                {card.is_numbered && <InfoTile label="Numbered" value={card.card_number || "Numbered card"} />}
+                {card.is_graded && <InfoTile label="Grading" value={[card.grading_company, card.grade_value, card.certification_number && `Cert ${card.certification_number}`].filter(Boolean).join(" · ")} />}
+              </div>
+
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
                   href={buyUrl}
@@ -216,12 +226,6 @@ function CardPage() {
                   {usingVintedFallback ? "Browse on Vinted" : "Buy on Vinted"}
                   <ExternalLink className="h-4 w-4" />
                 </a>
-                <button
-                  className="inline-flex items-center justify-center h-14 w-14 rounded-md border border-border hover:border-[var(--neon)] hover:text-neon transition-colors"
-                  aria-label="Add to wishlist"
-                >
-                  <Heart className="h-5 w-5" />
-                </button>
               </div>
 
               <div className="mt-8 grid grid-cols-2 gap-3">
