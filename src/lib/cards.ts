@@ -26,6 +26,19 @@ export type Card = {
   subcategory: string;
   rarity: string | null;
   condition: string | null;
+  tags: string[];
+  patch_type: string | null;
+  is_graded: boolean;
+  grading_company: string | null;
+  grade_value: string | null;
+  certification_number: string | null;
+  is_hand_signed: boolean;
+  is_numbered: boolean;
+  players: string[];
+  teams: string[];
+  competitions: string[];
+  card_type: string | null;
+  card_type_other: string | null;
   is_rookie: boolean;
   is_autograph_or_hit: boolean;
   is_case_hit: boolean;
@@ -89,3 +102,15 @@ export const recentlySold = (cards: Card[], limit = 12) =>
     .filter((c) => c.status === "sold" && c.sold_at)
     .sort((a, b) => (b.sold_at ?? "").localeCompare(a.sold_at ?? ""))
     .slice(0, limit);
+
+export function cardPlayers(card: Pick<Card, "player" | "players">): string[] {
+  return card.players?.length ? card.players : card.player ? [card.player] : [];
+}
+
+export function cardTeams(card: Pick<Card, "team" | "teams">): string[] {
+  return card.teams?.length ? card.teams : card.team ? [card.team] : [];
+}
+
+export function cardParallel(card: Pick<Card, "card_type" | "card_type_other">): string | null {
+  return card.card_type === "Other" ? card.card_type_other || "Other" : card.card_type;
+}
