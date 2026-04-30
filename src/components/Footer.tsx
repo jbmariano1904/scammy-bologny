@@ -34,7 +34,10 @@ export function Footer() {
               <MapPin className="h-5 w-5" />
             </div>
             <div>
-              <div className="display-font text-sm font-bold text-chrome">Based in Portugal 🇵🇹</div>
+              <div className="display-font text-sm font-bold text-chrome inline-flex items-center gap-2">
+                Based in Portugal
+                <PortugalFlag className="h-3.5 w-5 rounded-[2px] shadow-sm" />
+              </div>
               <div className="text-xs text-muted-foreground">Ships nationwide &amp; across the EU</div>
             </div>
           </div>
