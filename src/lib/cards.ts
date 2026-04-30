@@ -17,6 +17,21 @@ export type CardCategory = string;
 export type CardStatus = "available" | "sold" | "hidden";
 export type CardSort = "recommended" | "price-asc" | "price-desc" | "alpha";
 
+export type CardMarkerTone =
+  | "neon"
+  | "cyan"
+  | "amber"
+  | "fuchsia"
+  | "lime"
+  | "rose"
+  | "violet"
+  | "blue"
+  | "emerald"
+  | "orange"
+  | "slate";
+
+export type CardMarker = { key: string; label: string; tone: CardMarkerTone };
+
 export type Card = {
   id: string;
   slug: string;
@@ -119,18 +134,107 @@ export function cardParallel(card: Pick<Card, "card_type" | "card_type_other">):
 export function hasCardTag(
   card: Pick<
     Card,
-    "tags" | "is_rookie" | "is_autograph_or_hit" | "is_hand_signed" | "is_numbered" | "is_graded"
+    | "tags"
+    | "is_rookie"
+    | "is_autograph_or_hit"
+    | "is_hand_signed"
+    | "is_numbered"
+    | "is_graded"
+    | "patch_type"
   >,
   tag: string,
 ) {
   return (
     (card.tags ?? []).includes(tag) ||
     (tag === "Rookie" && card.is_rookie) ||
-    (tag === "Autograph" && card.is_autograph_or_hit) ||
+    ((tag === "Autograph" || tag === "Auto on card") && card.is_autograph_or_hit) ||
     (tag === "Hand Signed" && card.is_hand_signed) ||
     (tag === "Numbered" && card.is_numbered) ||
-    (tag === "Graded" && card.is_graded)
+    (tag === "Graded" && card.is_graded) ||
+    (tag === "Match Worn" && isMatchWornPatch(card))
   );
+}
+
+function numberedDenominator(cardNumber: string | null): number | null {
+  const match = cardNumber?.match(/\/\s*(\d{1,4})\b/);
+  if (!match) return null;
+  const denominator = Number(match[1]);
+  return Number.isFinite(denominator) ? denominator : null;
+}
+
+export function isMatchWornPatch(card: Pick<Card, "patch_type">): boolean {
+  return card.patch_type?.trim().toLowerCase() === "match worn";
+}
+
+export function isPatchAutoCard(
+  card: Pick<
+    Card,
+    "subcategory" | "tags" | "patch_type" | "is_autograph_or_hit" | "is_hand_signed"
+  >,
+): boolean {
+  const subcategory = card.subcategory.toLowerCase().replace(/\s+/g, " ");
+  return (
+    subcategory === "patch / auto" ||
+    subcategory === "patch/auto" ||
+    subcategory === "rare / autos" ||
+    subcategory === "rare/autos" ||
+    (card.tags ?? []).includes("Patch") ||
+    isMatchWornPatch(card) ||
+    card.is_autograph_or_hit ||
+    card.is_hand_signed
+  );
+}
+
+export function cardMarkers(
+  card: Pick<
+    Card,
+    | "card_number"
+    | "is_numbered"
+    | "patch_type"
+    | "is_graded"
+    | "grading_company"
+    | "grade_value"
+    | "is_hand_signed"
+    | "is_autograph_or_hit"
+  >,
+): CardMarker[] {
+  const markers: CardMarker[] = [];
+  const denominator = numberedDenominator(card.card_number);
+  const lowNumberTones: CardMarkerTone[] = [
+    "rose",
+    "amber",
+    "lime",
+    "cyan",
+    "violet",
+    "blue",
+    "emerald",
+    "orange",
+    "fuchsia",
+    "neon",
+  ];
+
+  if (card.is_numbered || denominator) {
+    markers.push({
+      key: "numbered",
+      label: denominator && denominator <= 10 ? `/${denominator}` : "Numbered",
+      tone: denominator && denominator <= 10 ? lowNumberTones[denominator - 1] : "slate",
+    });
+  }
+  if (isMatchWornPatch(card))
+    markers.push({ key: "match-worn", label: "Match Worn", tone: "cyan" });
+  if (card.is_graded) {
+    markers.push({
+      key: "graded",
+      label: [card.grading_company, card.grade_value].filter(Boolean).join(" ") || "Graded",
+      tone: "amber",
+    });
+  }
+  if (card.is_hand_signed)
+    markers.push({ key: "hand-signed", label: "Hand Signed", tone: "fuchsia" });
+  if (card.is_autograph_or_hit)
+    markers.push({ key: "on-card-auto", label: "On-card Auto", tone: "lime" });
+
+  return markers;
 }
 
 export function sortCards(cards: Card[], sort: CardSort): Card[] {

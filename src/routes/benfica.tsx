@@ -6,7 +6,13 @@ import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
-import { availableCards, cardsQueryOptions, hasCardTag, sortCards } from "@/lib/cards";
+import {
+  availableCards,
+  cardsQueryOptions,
+  hasCardTag,
+  isPatchAutoCard,
+  sortCards,
+} from "@/lib/cards";
 
 const subcategories = [
   "All",
@@ -14,7 +20,7 @@ const subcategories = [
   "Former Players",
   "Legends",
   "Rookies",
-  "Rare / Autos",
+  "Patch / Auto",
 ] as const;
 type Sub = (typeof subcategories)[number];
 const sorts = ["recommended", "price-asc", "price-desc", "alpha"] as const;
@@ -55,8 +61,7 @@ function BenficaPage() {
           (c) =>
             c.subcategory === filter ||
             (filter === "Rookies" && hasCardTag(c, "Rookie")) ||
-            (filter === "Rare / Autos" &&
-              (hasCardTag(c, "Autograph") || hasCardTag(c, "Numbered"))),
+            (filter === "Patch / Auto" && isPatchAutoCard(c)),
         ),
     sort,
   );
@@ -75,7 +80,7 @@ function BenficaPage() {
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
             From Eusébio to the Seixal academy of today. Legends, current squad, rookies and rare
-            numbered autos — all authentic, all curated.
+            patch autos — all authentic, all curated.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-2">

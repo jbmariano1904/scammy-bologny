@@ -5,14 +5,23 @@ import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
-import { availableCards, cardTeams, cardsQueryOptions, sortCards } from "@/lib/cards";
+import {
+  availableCards,
+  cardTeams,
+  cardsQueryOptions,
+  isPatchAutoCard,
+  sortCards,
+} from "@/lib/cards";
 
 const filters = [
   "All",
   "Premier League",
   "La Liga",
   "Serie A",
+  "Bundesliga",
+  "Ligue 1",
   "International",
+  "Patch / Auto",
   "Other Leagues",
 ] as const;
 type Filter = (typeof filters)[number];
@@ -50,7 +59,11 @@ function FootballPage() {
     filter === "All"
       ? football
       : football.filter(
-          (c) => c.subcategory === filter || c.team === filter || cardTeams(c).includes(filter),
+          (c) =>
+            c.subcategory === filter ||
+            c.team === filter ||
+            cardTeams(c).includes(filter) ||
+            (filter === "Patch / Auto" && isPatchAutoCard(c)),
         ),
     sort,
   );

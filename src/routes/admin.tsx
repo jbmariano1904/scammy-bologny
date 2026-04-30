@@ -551,7 +551,7 @@ function CardEditor({
       ...form,
       tags: next,
       is_rookie: next.includes("Rookie"),
-      is_autograph_or_hit: next.includes("Autograph"),
+      is_autograph_or_hit: next.includes("Autograph") || next.includes("Auto on card"),
       is_hand_signed: next.includes("Hand Signed"),
       is_numbered: next.includes("Numbered"),
       is_graded: next.includes("Graded"),
@@ -892,9 +892,9 @@ function CardEditor({
               <input
                 type="checkbox"
                 checked={form.is_autograph_or_hit}
-                onChange={() => toggleTag("Autograph")}
+                onChange={() => toggleTag("Auto on card")}
               />
-              Autograph
+              Auto on card
             </label>
             <label className="inline-flex items-center gap-2 text-sm">
               <input

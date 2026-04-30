@@ -7,6 +7,7 @@ import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import {
   availableCards,
+  cardMarkers,
   cardParallel,
   cardPlayers,
   cardsQueryOptions,
@@ -15,10 +16,25 @@ import {
   hasCardTag,
   resolveImage,
   VINTED_URL,
+  type CardMarkerTone,
 } from "@/lib/cards";
 import { trackCardView, trackVintedClick } from "@/lib/tracking";
 
 const SITE_ORIGIN = "https://scammycollectors.lovable.app";
+
+const markerToneClasses: Record<CardMarkerTone, string> = {
+  neon: "border-[oklch(0.58_0.24_25/0.45)] bg-[oklch(0.58_0.24_25/0.12)] text-neon",
+  cyan: "border-cyan-300/60 bg-cyan-500/15 text-cyan-200",
+  amber: "border-amber-300/60 bg-amber-500/15 text-amber-200",
+  fuchsia: "border-fuchsia-300/60 bg-fuchsia-500/15 text-fuchsia-200",
+  lime: "border-lime-300/60 bg-lime-400/15 text-lime-200",
+  rose: "border-rose-300/60 bg-rose-500/15 text-rose-200",
+  violet: "border-violet-300/60 bg-violet-500/15 text-violet-200",
+  blue: "border-blue-300/60 bg-blue-500/15 text-blue-200",
+  emerald: "border-emerald-300/60 bg-emerald-500/15 text-emerald-200",
+  orange: "border-orange-300/60 bg-orange-500/15 text-orange-200",
+  slate: "border-slate-300/50 bg-slate-400/15 text-slate-200",
+};
 
 function absUrl(url: string): string {
   if (!url) return "";
@@ -127,17 +143,11 @@ function CardPage() {
 
   const gallery = [card.image_url, ...(card.extra_images ?? []).filter(Boolean)];
   const [activeImg, setActiveImg] = useState(0);
-  const tagLabels = [
-    "Rookie",
-    "Autograph",
-    "Patch",
-    "Numbered",
-    "Graded",
-    "Hand Signed",
-    "Special Parallel",
-    "Insert",
-  ].filter((tag) => hasCardTag(card, tag));
+  const tagLabels = ["Rookie", "Patch", "Special Parallel", "Insert"].filter((tag) =>
+    hasCardTag(card, tag),
+  );
   const parallel = cardParallel(card);
+  const markers = cardMarkers(card);
 
   useEffect(() => {
     trackCardView(card.id);
@@ -203,6 +213,14 @@ function CardPage() {
               )}
 
               <div className="mt-6 flex flex-wrap gap-2">
+                {markers.map((marker) => (
+                  <span
+                    key={marker.key}
+                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border ${markerToneClasses[marker.tone]}`}
+                  >
+                    {marker.label}
+                  </span>
+                ))}
                 {tagLabels.map((tag) => (
                   <span
                     key={tag}
