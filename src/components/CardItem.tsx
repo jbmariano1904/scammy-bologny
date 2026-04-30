@@ -51,11 +51,6 @@ export function CardItem({ card }: { card: Card }) {
               RC
             </span>
           )}
-          {hasCardTag(card, "Autograph") && (
-            <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-fuchsia-500/90 text-white">
-              Auto
-            </span>
-          )}
           {hasCardTag(card, "Patch") && (
             <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[oklch(0.58_0.24_25/0.9)] text-white">
               Patch
