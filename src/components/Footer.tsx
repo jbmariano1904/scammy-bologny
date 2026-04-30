@@ -157,3 +157,19 @@ export function Footer() {
     </footer>
   );
 }
+
+function PortugalFlag({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 600 400"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Portugal flag"
+      className={className}
+    >
+      <rect width="240" height="400" fill="#006600" />
+      <rect x="240" width="360" height="400" fill="#FF0000" />
+      <circle cx="240" cy="200" r="72" fill="#FFD700" stroke="#000" strokeWidth="2" />
+      <circle cx="240" cy="200" r="56" fill="#FF0000" stroke="#000" strokeWidth="1.5" />
+    </svg>
+  );
+}
