@@ -1,6 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Sparkles } from "lucide-react";
-import { cardMarkers, cardTeams, hasCardTag, type Card, type CardMarkerTone, resolveImage } from "@/lib/cards";
+import {
+  cardMarkers,
+  cardTeams,
+  hasCardTag,
+  type Card,
+  type CardMarkerTone,
+  resolveImage,
+} from "@/lib/cards";
 
 const markerToneClasses: Record<CardMarkerTone, string> = {
   neon: "border-[oklch(0.58_0.24_25/0.45)] bg-[oklch(0.58_0.24_25/0.88)] text-white",

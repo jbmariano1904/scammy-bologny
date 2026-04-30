@@ -133,7 +133,8 @@ function HomePage() {
               to="/football"
               className="text-sm text-neon hover:text-neon-bright inline-flex items-center gap-1 group"
             >
-              View all <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              View all{" "}
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -161,9 +162,9 @@ function HomePage() {
                 E Pluribus <span className="text-neon">Unum</span>
               </h2>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-                Our heart beats red. From Eusébio tributes to today's Seixal academy stars — we curate
-                the deepest Benfica card inventory in Portugal. Legends, current squad, rookies, and
-                patch autos and numbered rarities.
+                Our heart beats red. From Eusébio tributes to today's Seixal academy stars — we
+                curate the deepest Benfica card inventory in Portugal. Legends, current squad,
+                rookies, and patch autos and numbered rarities.
               </p>
               <ul className="mt-8 grid grid-cols-2 gap-3 text-sm">
                 {["Legends", "Current Squad", "Rookies", "Patch / Auto"].map((tag) => (

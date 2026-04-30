@@ -6,7 +6,13 @@ import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
-import { availableCards, cardsQueryOptions, hasCardTag, isPatchAutoCard, sortCards } from "@/lib/cards";
+import {
+  availableCards,
+  cardsQueryOptions,
+  hasCardTag,
+  isPatchAutoCard,
+  sortCards,
+} from "@/lib/cards";
 
 const subcategories = [
   "All",

@@ -167,7 +167,10 @@ export function isMatchWornPatch(card: Pick<Card, "patch_type">): boolean {
 }
 
 export function isPatchAutoCard(
-  card: Pick<Card, "subcategory" | "tags" | "patch_type" | "is_autograph_or_hit" | "is_hand_signed">,
+  card: Pick<
+    Card,
+    "subcategory" | "tags" | "patch_type" | "is_autograph_or_hit" | "is_hand_signed"
+  >,
 ): boolean {
   const subcategory = card.subcategory.toLowerCase().replace(/\s+/g, " ");
   return (
@@ -217,7 +220,8 @@ export function cardMarkers(
       tone: denominator && denominator <= 10 ? lowNumberTones[denominator - 1] : "slate",
     });
   }
-  if (isMatchWornPatch(card)) markers.push({ key: "match-worn", label: "Match Worn", tone: "cyan" });
+  if (isMatchWornPatch(card))
+    markers.push({ key: "match-worn", label: "Match Worn", tone: "cyan" });
   if (card.is_graded) {
     markers.push({
       key: "graded",
@@ -225,8 +229,10 @@ export function cardMarkers(
       tone: "amber",
     });
   }
-  if (card.is_hand_signed) markers.push({ key: "hand-signed", label: "Hand Signed", tone: "fuchsia" });
-  if (card.is_autograph_or_hit) markers.push({ key: "on-card-auto", label: "On-card Auto", tone: "lime" });
+  if (card.is_hand_signed)
+    markers.push({ key: "hand-signed", label: "Hand Signed", tone: "fuchsia" });
+  if (card.is_autograph_or_hit)
+    markers.push({ key: "on-card-auto", label: "On-card Auto", tone: "lime" });
 
   return markers;
 }

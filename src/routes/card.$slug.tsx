@@ -143,12 +143,9 @@ function CardPage() {
 
   const gallery = [card.image_url, ...(card.extra_images ?? []).filter(Boolean)];
   const [activeImg, setActiveImg] = useState(0);
-  const tagLabels = [
-    "Rookie",
-    "Patch",
-    "Special Parallel",
-    "Insert",
-  ].filter((tag) => hasCardTag(card, tag));
+  const tagLabels = ["Rookie", "Patch", "Special Parallel", "Insert"].filter((tag) =>
+    hasCardTag(card, tag),
+  );
   const parallel = cardParallel(card);
   const markers = cardMarkers(card);
 
