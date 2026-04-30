@@ -230,9 +230,9 @@ export function cardMarkers(
     });
   }
   if (card.is_hand_signed)
-    markers.push({ key: "hand-signed", label: "Hand Signed", tone: "fuchsia" });
+    markers.push({ key: "hand-signed", label: "✍ Hand Signed", tone: "fuchsia" });
   if (card.is_autograph_or_hit)
-    markers.push({ key: "on-card-auto", label: "On-card Auto", tone: "lime" });
+    markers.push({ key: "on-card-auto", label: "★ Pack-Pulled Auto", tone: "lime" });
 
   return markers;
 }
