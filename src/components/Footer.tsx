@@ -144,8 +144,10 @@ export function Footer() {
         </div>
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Scammy Collectors · Lisboa, Portugal 🇵🇹 · All trademarks belong to their respective owners.
+          <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5 flex-wrap">
+            © {new Date().getFullYear()} Scammy Collectors · Lisboa, Portugal
+            <PortugalFlag className="h-3 w-[18px] rounded-[2px] inline-block" />
+            · All trademarks belong to their respective owners.
           </p>
           <p className="text-xs text-muted-foreground display-font tracking-widest uppercase">
             The only thing we rip off — is packs.
