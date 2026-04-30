@@ -163,10 +163,10 @@ function HomePage() {
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
                 Our heart beats red. From Eusébio tributes to today's Seixal academy stars — we curate
                 the deepest Benfica card inventory in Portugal. Legends, current squad, rookies, and
-                rare numbered autos.
+                patch autos and numbered rarities.
               </p>
               <ul className="mt-8 grid grid-cols-2 gap-3 text-sm">
-                {["Legends", "Current Squad", "Rookies", "Rare / Autos"].map((tag) => (
+                {["Legends", "Current Squad", "Rookies", "Patch / Auto"].map((tag) => (
                   <li
                     key={tag}
                     className="surface-glass rounded-md px-4 py-3 flex items-center gap-2 border-[oklch(0.58_0.24_25/0.2)]"
