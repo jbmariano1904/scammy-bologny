@@ -213,7 +213,7 @@ export function cardMarkers(
     "neon",
   ];
 
-  if (card.is_numbered) {
+  if (card.is_numbered || denominator) {
     markers.push({
       key: "numbered",
       label: denominator && denominator <= 10 ? `/${denominator}` : "Numbered",
