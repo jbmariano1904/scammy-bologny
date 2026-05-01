@@ -25,8 +25,8 @@ export function Footer() {
               <Package className="h-5 w-5" />
             </div>
             <div>
-              <div className="display-font text-sm font-bold text-chrome">500+ Orders Shipped</div>
-              <div className="text-xs text-muted-foreground">Tracked &amp; protected, every time</div>
+              <div className="display-font text-sm font-bold text-chrome">Tracked & Protected Shipping</div>
+              <div className="text-xs text-muted-foreground">Every order, every time</div>
             </div>
           </div>
           <div className="flex items-start gap-3">
