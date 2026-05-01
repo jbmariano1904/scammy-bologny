@@ -196,6 +196,7 @@ export function cardMarkers(
     | "grade_value"
     | "is_hand_signed"
     | "is_autograph_or_hit"
+    | "tags"
   >,
 ): CardMarker[] {
   const markers: CardMarker[] = [];
@@ -231,8 +232,14 @@ export function cardMarkers(
   }
   if (card.is_hand_signed)
     markers.push({ key: "hand-signed", label: "✍ Hand Signed", tone: "fuchsia" });
-  if (card.is_autograph_or_hit)
-    markers.push({ key: "on-card-auto", label: "★ Pack-Pulled Auto", tone: "lime" });
+  if (card.is_autograph_or_hit) {
+    const isOnCard = (card.tags ?? []).includes("Auto on card");
+    if (isOnCard) {
+      markers.push({ key: "on-card-auto", label: "✦ On-Card Auto", tone: "lime" });
+    } else {
+      markers.push({ key: "sticker-auto", label: "★ Sticker Auto", tone: "orange" });
+    }
+  }
 
   return markers;
 }

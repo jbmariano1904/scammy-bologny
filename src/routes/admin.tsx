@@ -891,10 +891,18 @@ function CardEditor({
             <label className="inline-flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                checked={form.is_autograph_or_hit}
+                checked={(form.tags ?? []).includes("Autograph")}
+                onChange={() => toggleTag("Autograph")}
+              />
+              Sticker Auto
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={(form.tags ?? []).includes("Auto on card")}
                 onChange={() => toggleTag("Auto on card")}
               />
-              Auto on card
+              On-Card Auto
             </label>
             <label className="inline-flex items-center gap-2 text-sm">
               <input
