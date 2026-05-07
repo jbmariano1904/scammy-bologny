@@ -168,6 +168,7 @@ const emptyForm: CardForm = {
   recommendation_score: 0,
   status: "available",
   sold_at: null,
+  available_quantity: null,
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -216,6 +217,10 @@ function AdminDashboard({ email }: { email: string }) {
         extra_images: (form.extra_images ?? []).filter((u) => u && u.trim() !== ""),
         price: Number(form.price) || 0,
         sort_order: Number(form.sort_order) || 0,
+        available_quantity:
+          form.available_quantity != null && Number(form.available_quantity) > 0
+            ? Number(form.available_quantity)
+            : null,
       };
       if (form.id) {
         const { error } = await supabase
@@ -731,6 +736,19 @@ function CardEditor({
                 value={form.card_number ?? ""}
                 onChange={(e) => set("card_number", e.target.value)}
                 placeholder="—"
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Available quantity" hint="leave empty to default to 1">
+              <input
+                type="number"
+                min={1}
+                step="1"
+                value={form.available_quantity ?? ""}
+                onChange={(e) =>
+                  set("available_quantity", e.target.value === "" ? null : Number(e.target.value))
+                }
+                placeholder="1"
                 className={inputCls}
               />
             </Field>

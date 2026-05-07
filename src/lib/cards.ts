@@ -71,6 +71,7 @@ export type Card = {
   recommendation_score: number;
   status: CardStatus;
   sold_at: string | null;
+  available_quantity: number | null;
 };
 
 // Map seeded local asset paths back to imported URLs so existing cards still display.
@@ -91,6 +92,11 @@ export function resolveImage(url: string): string {
 
 export function cardLink(card: Pick<Card, "vinted_url">): string {
   return card.vinted_url && card.vinted_url.trim() !== "" ? card.vinted_url : VINTED_URL;
+}
+
+export function cardQuantity(card: Pick<Card, "available_quantity">): number {
+  const q = card.available_quantity;
+  return q && q > 0 ? q : 1;
 }
 
 async function fetchAllCards(): Promise<Card[]> {
@@ -240,6 +246,10 @@ export function cardMarkers(
       markers.push({ key: "sticker-auto", label: "★ Sticker Auto", tone: "orange" });
     }
   }
+  if ((card.tags ?? []).includes("Jersey Number"))
+    markers.push({ key: "jersey-number", label: "👕 Jersey #", tone: "blue" });
+  if ((card.tags ?? []).includes("Colour Match"))
+    markers.push({ key: "colour-match", label: "🎨 Colour Match", tone: "violet" });
 
   return markers;
 }
