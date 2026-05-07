@@ -71,6 +71,7 @@ export type Database = {
       }
       cards: {
         Row: {
+          available_quantity: number | null
           card_number: string | null
           card_type: string | null
           card_type_other: string | null
@@ -113,6 +114,7 @@ export type Database = {
           vinted_url: string | null
         }
         Insert: {
+          available_quantity?: number | null
           card_number?: string | null
           card_type?: string | null
           card_type_other?: string | null
@@ -155,6 +157,7 @@ export type Database = {
           vinted_url?: string | null
         }
         Update: {
+          available_quantity?: number | null
           card_number?: string | null
           card_type?: string | null
           card_type_other?: string | null
