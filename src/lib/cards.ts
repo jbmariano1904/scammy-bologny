@@ -94,6 +94,13 @@ export function cardLink(card: Pick<Card, "vinted_url">): string {
   return card.vinted_url && card.vinted_url.trim() !== "" ? card.vinted_url : VINTED_URL;
 }
 
+export function cardQuantity(card: Pick<Card, "available_quantity">): number {
+  const q = card.available_quantity;
+  return q && q > 0 ? q : 1;
+}
+  return card.vinted_url && card.vinted_url.trim() !== "" ? card.vinted_url : VINTED_URL;
+}
+
 async function fetchAllCards(): Promise<Card[]> {
   const { data, error } = await supabase
     .from("cards")
