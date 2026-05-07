@@ -73,6 +73,8 @@ export const CARD_TAGS = [
   "Hand Signed",
   "Special Parallel",
   "Insert",
+  "Jersey Number",
+  "Colour Match",
 ] as const;
 
 export const PATCH_TYPES = [
