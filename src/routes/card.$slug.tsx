@@ -257,6 +257,7 @@ function CardPage() {
               <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
 
               <div className="mt-8 grid sm:grid-cols-2 gap-3">
+                <InfoTile label="Available" value={`${cardQuantity(card)} unit${cardQuantity(card) > 1 ? "s" : ""}`} />
                 {cardPlayers(card).length > 0 && (
                   <InfoTile label="Players" value={cardPlayers(card).join(", ")} />
                 )}
