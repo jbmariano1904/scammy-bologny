@@ -168,6 +168,7 @@ const emptyForm: CardForm = {
   recommendation_score: 0,
   status: "available",
   sold_at: null,
+  available_quantity: null,
 };
 
 function AdminDashboard({ email }: { email: string }) {
