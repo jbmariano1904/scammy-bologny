@@ -217,6 +217,10 @@ function AdminDashboard({ email }: { email: string }) {
         extra_images: (form.extra_images ?? []).filter((u) => u && u.trim() !== ""),
         price: Number(form.price) || 0,
         sort_order: Number(form.sort_order) || 0,
+        available_quantity:
+          form.available_quantity != null && Number(form.available_quantity) > 0
+            ? Number(form.available_quantity)
+            : null,
       };
       if (form.id) {
         const { error } = await supabase
