@@ -739,6 +739,19 @@ function CardEditor({
                 className={inputCls}
               />
             </Field>
+            <Field label="Available quantity" hint="leave empty to default to 1">
+              <input
+                type="number"
+                min={1}
+                step="1"
+                value={form.available_quantity ?? ""}
+                onChange={(e) =>
+                  set("available_quantity", e.target.value === "" ? null : Number(e.target.value))
+                }
+                placeholder="1"
+                className={inputCls}
+              />
+            </Field>
           </div>
 
           <Field label="Card image" required>
