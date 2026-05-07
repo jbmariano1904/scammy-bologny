@@ -241,6 +241,10 @@ export function cardMarkers(
       markers.push({ key: "sticker-auto", label: "★ Sticker Auto", tone: "orange" });
     }
   }
+  if ((card.tags ?? []).includes("Jersey Number"))
+    markers.push({ key: "jersey-number", label: "👕 Jersey #", tone: "blue" });
+  if ((card.tags ?? []).includes("Colour Match"))
+    markers.push({ key: "colour-match", label: "🎨 Colour Match", tone: "violet" });
 
   return markers;
 }
