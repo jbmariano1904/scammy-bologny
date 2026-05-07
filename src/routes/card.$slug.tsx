@@ -10,6 +10,7 @@ import {
   cardMarkers,
   cardParallel,
   cardPlayers,
+  cardQuantity,
   cardsQueryOptions,
   cardLink,
   cardTeams,
