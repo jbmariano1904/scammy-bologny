@@ -1,0 +1,2 @@
+ALTER TABLE public.cards DROP CONSTRAINT cards_category_check;
+ALTER TABLE public.cards ADD CONSTRAINT cards_category_check CHECK (category = ANY (ARRAY['benfica'::text, 'football'::text, 'tcg'::text, 'boxes-cases'::text, 'mystery-packs'::text]));
