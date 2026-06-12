@@ -84,7 +84,11 @@ export const CARD_TAGS = [
 ] as const;
 
 /** Markers specific to Boxes & Cases */
-export const BOX_TAGS = ["Auto Guaranteed"] as const;
+export const BOX_TAGS = [
+  "Auto Guaranteed",
+  "Patch or Auto Guaranteed",
+  "Numbered Guaranteed",
+] as const;
 
 /** Markers specific to Mystery Packs (extensible: add more entries as needed) */
 export const MYSTERY_PACK_TAGS = ["1 Numbered", "2 Numbered", "1 Auto or 1 Patch"] as const;
