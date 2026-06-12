@@ -40,6 +40,10 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
     return sortCards(filtered, sort);
   }, [cards, query, tag, condition, parallel, sort]);
 
+  const isDefaultView =
+    !query.trim() && tag === "All" && condition === "All" && parallel === "All";
+  const displayed = isDefaultView ? results.slice(0, 4) : results;
+
   return (
     <section id="shop" className="relative py-24 px-4 md:px-6">
       <div className="mx-auto max-w-7xl">
