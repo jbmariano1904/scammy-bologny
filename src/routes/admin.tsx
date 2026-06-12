@@ -554,6 +554,14 @@ function CardEditor({
   onSubmit: () => void;
   submitting: boolean;
 }) {
+  const kind = categoryKind(form.category);
+  const isCard = kind === "card";
+  const isBox = kind === "box";
+  const isPack = kind === "pack";
+  const itemNoun = isPack ? "pack" : isBox ? "box/case" : "card";
+  const imageLabel = isPack ? "Pack image" : isBox ? "Box/Case image" : "Card image";
+  const conditionOptions = isBox ? BOX_CONDITIONS : MANUAL_CONDITIONS;
+
   const set = <K extends keyof CardForm>(k: K, v: CardForm[K]) => onChange({ ...form, [k]: v });
   const toggleTag = (tag: string) => {
     const tags = form.tags ?? [];
