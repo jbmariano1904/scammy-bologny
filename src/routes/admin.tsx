@@ -631,47 +631,52 @@ function CardEditor({
             </Field>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Player">
-              <input
-                value={form.player}
-                onChange={(e) => set("player", e.target.value)}
-                className={inputCls}
-              />
-            </Field>
-            <Field label="Team">
-              <input
-                value={form.team}
-                onChange={(e) => set("team", e.target.value)}
-                className={inputCls}
-              />
-            </Field>
-          </div>
+          {isCard && (
+            <>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Field label="Player">
+                  <input
+                    value={form.player}
+                    onChange={(e) => set("player", e.target.value)}
+                    className={inputCls}
+                  />
+                </Field>
+                <Field label="Team">
+                  <input
+                    value={form.team}
+                    onChange={(e) => set("team", e.target.value)}
+                    className={inputCls}
+                  />
+                </Field>
+              </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Additional players" hint="Use one chip per player">
-              <MultiValueEditor
-                values={form.players ?? []}
-                onChange={(values) => set("players", values)}
-                placeholder="Add player"
-              />
-            </Field>
-            <Field label="Additional teams/clubs">
-              <MultiValueEditor
-                values={form.teams ?? []}
-                onChange={(values) => set("teams", values)}
-                placeholder="Add club"
-              />
-            </Field>
-          </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Field label="Additional players" hint="Use one chip per player">
+                  <MultiValueEditor
+                    values={form.players ?? []}
+                    onChange={(values) => set("players", values)}
+                    placeholder="Add player"
+                  />
+                </Field>
+                <Field label="Additional teams/clubs">
+                  <MultiValueEditor
+                    values={form.teams ?? []}
+                    onChange={(values) => set("teams", values)}
+                    placeholder="Add club"
+                  />
+                </Field>
+              </div>
 
-          <Field label="Competitions">
-            <MultiValueEditor
-              values={form.competitions ?? []}
-              onChange={(values) => set("competitions", values)}
-              placeholder="Add competition"
-            />
-          </Field>
+              <Field label="Competitions">
+                <MultiValueEditor
+                  values={form.competitions ?? []}
+                  onChange={(values) => set("competitions", values)}
+                  placeholder="Add competition"
+                />
+              </Field>
+            </>
+          )}
+
 
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="Category" required>
