@@ -203,9 +203,31 @@ export function cardMarkers(
     | "is_hand_signed"
     | "is_autograph_or_hit"
     | "tags"
+    | "category"
   >,
 ): CardMarker[] {
   const markers: CardMarker[] = [];
+  const tags = card.tags ?? [];
+
+  // Boxes & Cases: only the Auto Guaranteed marker is relevant
+  if (card.category === "boxes-cases") {
+    if (tags.includes("Auto Guaranteed")) {
+      markers.push({ key: "auto-guaranteed", label: "✦ Auto Guaranteed", tone: "emerald" });
+    }
+    return markers;
+  }
+
+  // Mystery Packs: only pack-specific markers
+  if (card.category === "mystery-packs") {
+    if (tags.includes("1 Numbered"))
+      markers.push({ key: "pack-1-numbered", label: "1 Numbered", tone: "rose" });
+    if (tags.includes("2 Numbered"))
+      markers.push({ key: "pack-2-numbered", label: "2 Numbered", tone: "amber" });
+    if (tags.includes("1 Auto or 1 Patch"))
+      markers.push({ key: "pack-auto-or-patch", label: "1 Auto or 1 Patch", tone: "fuchsia" });
+    return markers;
+  }
+
   const denominator = numberedDenominator(card.card_number);
   const lowNumberTones: CardMarkerTone[] = [
     "rose",
@@ -239,20 +261,21 @@ export function cardMarkers(
   if (card.is_hand_signed)
     markers.push({ key: "hand-signed", label: "✍ Hand Signed", tone: "fuchsia" });
   if (card.is_autograph_or_hit) {
-    const isOnCard = (card.tags ?? []).includes("Auto on card");
+    const isOnCard = tags.includes("Auto on card");
     if (isOnCard) {
       markers.push({ key: "on-card-auto", label: "✦ On-Card Auto", tone: "lime" });
     } else {
       markers.push({ key: "sticker-auto", label: "★ Sticker Auto", tone: "orange" });
     }
   }
-  if ((card.tags ?? []).includes("Jersey Number"))
+  if (tags.includes("Jersey Number"))
     markers.push({ key: "jersey-number", label: "👕 Jersey #", tone: "blue" });
-  if ((card.tags ?? []).includes("Colour Match"))
+  if (tags.includes("Colour Match"))
     markers.push({ key: "colour-match", label: "🎨 Colour Match", tone: "violet" });
 
   return markers;
 }
+
 
 export function sortCards(cards: Card[], sort: CardSort): Card[] {
   return [...cards].sort((a, b) => {
