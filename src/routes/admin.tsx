@@ -428,7 +428,7 @@ function AdminDashboard({ email }: { email: string }) {
                         : "border-border hover:border-[var(--neon)] hover:text-neon"
                     }`}
                   >
-                    {f.toUpperCase()}
+                    {f === "all" ? "ALL" : categoryLabel(f).toUpperCase()}
                   </button>
                 ))}
               </div>
