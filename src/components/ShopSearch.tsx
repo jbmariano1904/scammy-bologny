@@ -20,6 +20,9 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
   const [parallel, setParallel] = useState("All");
   const [sort, setSort] = useState<CardSort>("recommended");
 
+  const hasFilters =
+    query.trim() !== "" || tag !== "All" || condition !== "All" || parallel !== "All";
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = cards.filter((c) => {
@@ -116,7 +119,7 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
         <div className="mt-10">
           {results.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {results.map((c) => (
+              {(hasFilters ? results : results.slice(0, 4)).map((c) => (
                 <CardItem key={c.id} card={c} />
               ))}
             </div>
