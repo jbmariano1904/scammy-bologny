@@ -722,42 +722,48 @@ function CardEditor({
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Collection / Set">
-              <input
-                list={`coll-${form.category}`}
-                value={form.collection ?? ""}
-                onChange={(e) => set("collection", e.target.value)}
-                placeholder="Type or pick…"
-                className={inputCls}
-              />
-              <datalist id={`coll-${form.category}`}>
-                {(COLLECTIONS[form.category] ?? []).map((s) => (
-                  <option key={s} value={s} />
-                ))}
-              </datalist>
-            </Field>
-            <Field label="Condition">
-              <select
-                value={form.condition ?? ""}
-                onChange={(e) => set("condition", e.target.value || null)}
-                className={inputCls}
-              >
-                <option value="">Not set</option>
-                {MANUAL_CONDITIONS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
-              <input
-                value={form.card_number ?? ""}
-                onChange={(e) => set("card_number", e.target.value)}
-                placeholder="—"
-                className={inputCls}
-              />
-            </Field>
+            {!isPack && (
+              <Field label="Collection / Set">
+                <input
+                  list={`coll-${form.category}`}
+                  value={form.collection ?? ""}
+                  onChange={(e) => set("collection", e.target.value)}
+                  placeholder="Type or pick…"
+                  className={inputCls}
+                />
+                <datalist id={`coll-${form.category}`}>
+                  {(COLLECTIONS[form.category] ?? []).map((s) => (
+                    <option key={s} value={s} />
+                  ))}
+                </datalist>
+              </Field>
+            )}
+            {!isPack && (
+              <Field label="Condition">
+                <select
+                  value={form.condition ?? ""}
+                  onChange={(e) => set("condition", e.target.value || null)}
+                  className={inputCls}
+                >
+                  <option value="">Not set</option>
+                  {conditionOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            {isCard && (
+              <Field label="Card number" hint='e.g. "12/250" or "RC-04"'>
+                <input
+                  value={form.card_number ?? ""}
+                  onChange={(e) => set("card_number", e.target.value)}
+                  placeholder="—"
+                  className={inputCls}
+                />
+              </Field>
+            )}
             <Field label="Available quantity" hint="leave empty to default to 1">
               <input
                 type="number"
@@ -773,9 +779,10 @@ function CardEditor({
             </Field>
           </div>
 
-          <Field label="Card image" required>
+          <Field label={imageLabel} required>
             <ImageUploader value={form.image_url} onChange={(url) => set("image_url", url)} />
           </Field>
+
 
           <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
             <ExtraImagesEditor
