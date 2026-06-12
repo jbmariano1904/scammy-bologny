@@ -209,10 +209,20 @@ export function cardMarkers(
   const markers: CardMarker[] = [];
   const tags = card.tags ?? [];
 
-  // Boxes & Cases: only the Auto Guaranteed marker is relevant
+  // Boxes & Cases: only box-specific markers are relevant
   if (card.category === "boxes-cases") {
     if (tags.includes("Auto Guaranteed")) {
       markers.push({ key: "auto-guaranteed", label: "✦ Auto Guaranteed", tone: "emerald" });
+    }
+    if (tags.includes("Patch or Auto Guaranteed")) {
+      markers.push({
+        key: "patch-or-auto-guaranteed",
+        label: "✦ Patch or Auto Guaranteed",
+        tone: "fuchsia",
+      });
+    }
+    if (tags.includes("Numbered Guaranteed")) {
+      markers.push({ key: "numbered-guaranteed", label: "# Numbered Guaranteed", tone: "amber" });
     }
     return markers;
   }
