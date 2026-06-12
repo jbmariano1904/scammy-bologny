@@ -810,50 +810,52 @@ function CardEditor({
             />
           </Field>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Card tags">
-              <div className="flex flex-wrap gap-2">
-                {CARD_TAGS.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => toggleTag(tag)}
-                    className={`px-3 py-1.5 rounded-md border text-xs font-bold uppercase tracking-wider transition-colors ${
-                      form.tags?.includes(tag)
-                        ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
-                        : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
-                    }`}
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
-            </Field>
-            <Field label="Card type / parallel">
-              <select
-                value={form.card_type ?? ""}
-                onChange={(e) => set("card_type", e.target.value || null)}
-                className={inputCls}
-              >
-                <option value="">Not set</option>
-                {CARD_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-              {form.card_type === "Other" && (
-                <input
-                  value={form.card_type_other ?? ""}
-                  onChange={(e) => set("card_type_other", e.target.value)}
-                  placeholder="Custom parallel"
-                  className={`${inputCls} mt-2`}
-                />
-              )}
-            </Field>
-          </div>
+          {isCard && (
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Field label="Card tags">
+                <div className="flex flex-wrap gap-2">
+                  {CARD_TAGS.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => toggleTag(tag)}
+                      className={`px-3 py-1.5 rounded-md border text-xs font-bold uppercase tracking-wider transition-colors ${
+                        form.tags?.includes(tag)
+                          ? "border-[var(--neon)] text-neon bg-[oklch(0.58_0.24_25/0.08)]"
+                          : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+              <Field label="Card type / parallel">
+                <select
+                  value={form.card_type ?? ""}
+                  onChange={(e) => set("card_type", e.target.value || null)}
+                  className={inputCls}
+                >
+                  <option value="">Not set</option>
+                  {CARD_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+                {form.card_type === "Other" && (
+                  <input
+                    value={form.card_type_other ?? ""}
+                    onChange={(e) => set("card_type_other", e.target.value)}
+                    placeholder="Custom parallel"
+                    className={`${inputCls} mt-2`}
+                  />
+                )}
+              </Field>
+            </div>
+          )}
 
-          {(form.tags?.includes("Patch") || form.is_graded) && (
+          {isCard && (form.tags?.includes("Patch") || form.is_graded) && (
             <div className="grid sm:grid-cols-2 gap-4">
               {form.tags?.includes("Patch") && (
                 <Field label="Patch type">
@@ -924,39 +926,66 @@ function CardEditor({
               />
               New
             </label>
-            <label className="inline-flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.is_rookie}
-                onChange={() => toggleTag("Rookie")}
-              />
-              Rookie (RC)
-            </label>
-            <label className="inline-flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={(form.tags ?? []).includes("Autograph")}
-                onChange={() => toggleTag("Autograph")}
-              />
-              Sticker Auto
-            </label>
-            <label className="inline-flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={(form.tags ?? []).includes("Auto on card")}
-                onChange={() => toggleTag("Auto on card")}
-              />
-              On-Card Auto
-            </label>
-            <label className="inline-flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.is_case_hit}
-                onChange={(e) => set("is_case_hit", e.target.checked)}
-              />
-              Case hit
-            </label>
+            {isCard && (
+              <>
+                <label className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={form.is_rookie}
+                    onChange={() => toggleTag("Rookie")}
+                  />
+                  Rookie (RC)
+                </label>
+                <label className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={(form.tags ?? []).includes("Autograph")}
+                    onChange={() => toggleTag("Autograph")}
+                  />
+                  Sticker Auto
+                </label>
+                <label className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={(form.tags ?? []).includes("Auto on card")}
+                    onChange={() => toggleTag("Auto on card")}
+                  />
+                  On-Card Auto
+                </label>
+                <label className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={form.is_case_hit}
+                    onChange={(e) => set("is_case_hit", e.target.checked)}
+                  />
+                  Case hit
+                </label>
+              </>
+            )}
+            {isBox &&
+              BOX_TAGS.map((tag) => (
+                <label key={tag} className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={(form.tags ?? []).includes(tag)}
+                    onChange={() => toggleTag(tag)}
+                  />
+                  {tag}
+                </label>
+              ))}
+            {isPack &&
+              MYSTERY_PACK_TAGS.map((tag) => (
+                <label key={tag} className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={(form.tags ?? []).includes(tag)}
+                    onChange={() => toggleTag(tag)}
+                  />
+                  {tag}
+                </label>
+              ))}
           </div>
+
 
           <div className="flex gap-3 pt-2">
             <button
