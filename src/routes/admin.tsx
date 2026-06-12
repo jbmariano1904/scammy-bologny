@@ -48,15 +48,21 @@ import {
   resolveImage,
 } from "@/lib/cards";
 import {
+  BOX_CONDITIONS,
+  BOX_TAGS,
   CARD_TAGS,
   CARD_TYPES,
   CATEGORIES,
   COLLECTIONS,
   GRADING_COMPANIES,
   MANUAL_CONDITIONS,
+  MYSTERY_PACK_TAGS,
   PATCH_TYPES,
   SUBCATEGORIES,
+  categoryKind,
+  categoryLabel,
 } from "@/lib/card-options";
+
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
