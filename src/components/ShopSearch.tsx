@@ -20,6 +20,9 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
   const [parallel, setParallel] = useState("All");
   const [sort, setSort] = useState<CardSort>("recommended");
 
+  const hasFilters =
+    query.trim() !== "" || tag !== "All" || condition !== "All" || parallel !== "All";
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = cards.filter((c) => {
