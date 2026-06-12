@@ -580,7 +580,7 @@ function CardEditor({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!form.image_url.trim()) {
-      toast.error("Please attach a card image first.");
+      toast.error(`Please attach a ${itemNoun} image first.`);
       return;
     }
     onSubmit();
@@ -591,7 +591,7 @@ function CardEditor({
       <div className="surface-card rounded-2xl w-full max-w-2xl my-8">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <h2 className="display-font text-2xl font-bold text-chrome">
-            {form.id ? "Edit card" : "New card"}
+            {form.id ? `Edit ${itemNoun}` : `New ${itemNoun}`}
           </h2>
           <button
             onClick={onClose}
@@ -994,7 +994,7 @@ function CardEditor({
               className="inline-flex items-center gap-2 btn-neon px-6 py-3 rounded-md font-semibold disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {form.id ? "Save changes" : "Create card"}
+              {form.id ? "Save changes" : `Create ${itemNoun}`}
             </button>
             <button
               type="button"
