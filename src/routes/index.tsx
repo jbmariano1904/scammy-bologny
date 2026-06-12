@@ -42,9 +42,12 @@ function HomePage() {
   const { data: testimonials } = useSuspenseQuery(testimonialsQueryOptions());
   const cards = availableCards(allCards);
   const sold = recentlySold(allCards, 12);
-  const featured = cards.filter((c) => c.featured);
+  const featured = cards.filter((c) => c.featured).slice(0, 4);
   const latest = cards.filter((c) => c.is_new);
   const benficaCards = cards.filter((c) => c.category === "benfica").slice(0, 3);
+  const boxesCases = cards.filter((c) => c.category === "boxes-cases").slice(0, 4);
+  const mysteryPacks = cards.filter((c) => c.category === "mystery-packs").slice(0, 4);
+
 
   return (
     <PageShell>
@@ -137,13 +140,68 @@ function HomePage() {
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((c) => (
               <CardItem key={c.id} card={c} />
             ))}
           </div>
         </div>
       </section>
+
+      {/* BOXES & CASES */}
+      {boxesCases.length > 0 && (
+        <section className="relative py-24 px-4 md:px-6">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+              <SectionHeader
+                eyebrow="Sealed Product"
+                title="Boxes & Cases"
+                description="The products that make us dream of pulling the Holy Grail."
+              />
+              <Link
+                to="/boxes-cases"
+                className="text-sm text-neon hover:text-neon-bright inline-flex items-center gap-1 group"
+              >
+                View all{" "}
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {boxesCases.map((c) => (
+                <CardItem key={c.id} card={c} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* MYSTERY PACKS */}
+      {mysteryPacks.length > 0 && (
+        <section className="relative py-24 px-4 md:px-6">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+              <SectionHeader
+                eyebrow="Guaranteed Hits"
+                title="Mystery Packs"
+                description="Every pack contains a guaranteed hit. The only question is which one you'll find."
+              />
+              <Link
+                to="/mystery-packs"
+                className="text-sm text-neon hover:text-neon-bright inline-flex items-center gap-1 group"
+              >
+                View all{" "}
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {mysteryPacks.map((c) => (
+                <CardItem key={c.id} card={c} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
 
       {/* BENFICA SPOTLIGHT */}
       <section className="relative py-24 px-4 md:px-6 overflow-hidden">
