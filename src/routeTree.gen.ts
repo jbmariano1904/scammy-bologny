@@ -13,8 +13,10 @@ import { Route as VintedRouteImport } from './routes/vinted'
 import { Route as TcgRouteImport } from './routes/tcg'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as MysteryPacksRouteImport } from './routes/mystery-packs'
 import { Route as FootballRouteImport } from './routes/football'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as BoxesCasesRouteImport } from './routes/boxes-cases'
 import { Route as BenficaRouteImport } from './routes/benfica'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -43,6 +45,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MysteryPacksRoute = MysteryPacksRouteImport.update({
+  id: '/mystery-packs',
+  path: '/mystery-packs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FootballRoute = FootballRouteImport.update({
   id: '/football',
   path: '/football',
@@ -51,6 +58,11 @@ const FootballRoute = FootballRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoxesCasesRoute = BoxesCasesRouteImport.update({
+  id: '/boxes-cases',
+  path: '/boxes-cases',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenficaRoute = BenficaRouteImport.update({
@@ -95,8 +107,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
+  '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/mystery-packs': typeof MysteryPacksRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
@@ -110,8 +124,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
+  '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/mystery-packs': typeof MysteryPacksRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
@@ -126,8 +142,10 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
+  '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/mystery-packs': typeof MysteryPacksRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
@@ -143,8 +161,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/benfica'
+    | '/boxes-cases'
     | '/contact'
     | '/football'
+    | '/mystery-packs'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
@@ -158,8 +178,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/benfica'
+    | '/boxes-cases'
     | '/contact'
     | '/football'
+    | '/mystery-packs'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
@@ -173,8 +195,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/benfica'
+    | '/boxes-cases'
     | '/contact'
     | '/football'
+    | '/mystery-packs'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
@@ -189,8 +213,10 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   BenficaRoute: typeof BenficaRoute
+  BoxesCasesRoute: typeof BoxesCasesRoute
   ContactRoute: typeof ContactRoute
   FootballRoute: typeof FootballRoute
+  MysteryPacksRoute: typeof MysteryPacksRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TcgRoute: typeof TcgRoute
@@ -229,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mystery-packs': {
+      id: '/mystery-packs'
+      path: '/mystery-packs'
+      fullPath: '/mystery-packs'
+      preLoaderRoute: typeof MysteryPacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/football': {
       id: '/football'
       path: '/football'
@@ -241,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boxes-cases': {
+      id: '/boxes-cases'
+      path: '/boxes-cases'
+      fullPath: '/boxes-cases'
+      preLoaderRoute: typeof BoxesCasesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benfica': {
@@ -301,8 +341,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   BenficaRoute: BenficaRoute,
+  BoxesCasesRoute: BoxesCasesRoute,
   ContactRoute: ContactRoute,
   FootballRoute: FootballRoute,
+  MysteryPacksRoute: MysteryPacksRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TcgRoute: TcgRoute,

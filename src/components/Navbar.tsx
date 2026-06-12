@@ -11,10 +11,13 @@ const navItems = [
   { to: "/benfica", label: "Benfica" },
   { to: "/football", label: "Football" },
   { to: "/tcg", label: "TCG" },
+  { to: "/boxes-cases", label: "Boxes & Cases" },
+  { to: "/mystery-packs", label: "Mystery Packs" },
   { to: "/vinted", label: "Vinted" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
 
 export function Navbar() {
   const [open, setOpen] = useState(false);

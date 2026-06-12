@@ -1,4 +1,4 @@
-export const CATEGORIES = ["benfica", "football", "tcg"] as const;
+export const CATEGORIES = ["benfica", "football", "tcg", "boxes-cases", "mystery-packs"] as const;
 
 /** Suggested subcategories per main category (admin can still type custom) */
 export const SUBCATEGORIES: Record<string, string[]> = {
@@ -22,6 +22,8 @@ export const SUBCATEGORIES: Record<string, string[]> = {
     "Other Leagues",
   ],
   tcg: ["Pokémon", "Magic the Gathering", "Yu-Gi-Oh!", "Lorcana", "One Piece", "Dragon Ball"],
+  "boxes-cases": ["Boxes", "Cases"],
+  "mystery-packs": ["Mystery Pack", "Mystery Pack Plus", "Mystery Pack Jumbo"],
 };
 
 /** Common collections / product lines per category */
@@ -50,6 +52,7 @@ export const COLLECTIONS: Record<string, string[]> = {
     "One Piece OP-01",
     "Other",
   ],
+  "boxes-cases": ["Topps", "Panini", "Futera", "Pokémon", "Other"],
 };
 
 /** Manual condition presets (no grading authority) */
@@ -62,6 +65,9 @@ export const MANUAL_CONDITIONS = [
   "Poor",
   "Damaged",
 ] as const;
+
+/** Condition presets for sealed products (boxes/cases) */
+export const BOX_CONDITIONS = ["Sealed", "Not Sealed", "Damaged", "Intact"] as const;
 
 export const CARD_TAGS = [
   "Autograph",
@@ -76,6 +82,12 @@ export const CARD_TAGS = [
   "Jersey Number",
   "Colour Match",
 ] as const;
+
+/** Markers specific to Boxes & Cases */
+export const BOX_TAGS = ["Auto Guaranteed"] as const;
+
+/** Markers specific to Mystery Packs (extensible: add more entries as needed) */
+export const MYSTERY_PACK_TAGS = ["1 Numbered", "2 Numbered", "1 Auto or 1 Patch"] as const;
 
 export const PATCH_TYPES = [
   "Match Worn",
@@ -113,3 +125,18 @@ export const GRADED_CONDITIONS = [
   "CGC 9.5",
   "CGC 9",
 ] as const;
+
+/** Classify a category for layout / form / marker purposes */
+export type CategoryKind = "card" | "box" | "pack";
+export function categoryKind(category: string): CategoryKind {
+  if (category === "boxes-cases") return "box";
+  if (category === "mystery-packs") return "pack";
+  return "card";
+}
+
+/** Human label for a category slug */
+export function categoryLabel(category: string): string {
+  if (category === "boxes-cases") return "Boxes & Cases";
+  if (category === "mystery-packs") return "Mystery Packs";
+  return category.charAt(0).toUpperCase() + category.slice(1);
+}
