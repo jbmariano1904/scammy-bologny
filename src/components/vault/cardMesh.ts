@@ -73,7 +73,12 @@ export type CardMeshHandle = {
 };
 
 /** Constrói uma instância completa da carta (corpo + frente + verso). */
-export function buildCardMesh({ loader, maxAnisotropy, frontSrc, backSrc }: CardMeshOptions): CardMeshHandle {
+export function buildCardMesh({
+  loader,
+  maxAnisotropy,
+  frontSrc,
+  backSrc,
+}: CardMeshOptions): CardMeshHandle {
   const group = new THREE.Group();
 
   const shape = roundedCardShape();

@@ -9,6 +9,7 @@ import { useNavigate, useLocation } from "@tanstack/react-router";
 const navItems = [
   { to: "/", label: "Home" },
   { to: "/benfica", label: "Benfica" },
+  { to: "/vault", label: "Vault" },
   { to: "/football", label: "Football" },
   { to: "/tcg", label: "TCG" },
   { to: "/boxes-cases", label: "Boxes & Cases" },

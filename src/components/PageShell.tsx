@@ -3,13 +3,23 @@ import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { StickyMobileCta } from "./StickyMobileCta";
 
-export function PageShell({ children }: { children: ReactNode }) {
+export function PageShell({
+  children,
+  fullBleed = false,
+  hideStickyCta = false,
+}: {
+  children: ReactNode;
+  /** Remove o padding-top do Navbar fixo — para páginas que controlam o seu próprio topo. */
+  fullBleed?: boolean;
+  /** Não renderiza o CTA fixo mobile — para páginas com o seu próprio CTA de compra. */
+  hideStickyCta?: boolean;
+}) {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-20">{children}</main>
+      <main className={`flex-1 ${fullBleed ? "" : "pt-20"}`}>{children}</main>
       <Footer />
-      <StickyMobileCta />
+      {!hideStickyCta && <StickyMobileCta />}
     </div>
   );
 }

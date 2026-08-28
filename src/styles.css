@@ -309,4 +309,13 @@
     font-family: var(--font-display);
     letter-spacing: 0.02em;
   }
+
+  /* Tipografia exclusiva da /vault — não tocar em --font-sans/--font-display globais */
+  .font-vault-body {
+    font-family: "Archivo", sans-serif;
+  }
+
+  .font-vault-label {
+    font-family: "Chakra Petch", sans-serif;
+  }
 }

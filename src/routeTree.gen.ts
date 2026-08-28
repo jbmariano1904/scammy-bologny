@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VintedRouteImport } from './routes/vinted'
+import { Route as VaultRouteImport } from './routes/vault'
 import { Route as TcgRouteImport } from './routes/tcg'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -28,6 +29,11 @@ import { Route as OgCardSlugRouteImport } from './routes/og.card.$slug'
 const VintedRoute = VintedRouteImport.update({
   id: '/vinted',
   path: '/vinted',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VaultRoute = VaultRouteImport.update({
+  id: '/vault',
+  path: '/vault',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TcgRoute = TcgRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
+  '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
   '/og/card/$slug': typeof OgCardSlugRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
+  '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
   '/og/card/$slug': typeof OgCardSlugRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
+  '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
   '/card/$slug': typeof CardSlugRoute
   '/og/card/$slug': typeof OgCardSlugRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
+    | '/vault'
     | '/vinted'
     | '/card/$slug'
     | '/og/card/$slug'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
+    | '/vault'
     | '/vinted'
     | '/card/$slug'
     | '/og/card/$slug'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
+    | '/vault'
     | '/vinted'
     | '/card/$slug'
     | '/og/card/$slug'
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TcgRoute: typeof TcgRoute
+  VaultRoute: typeof VaultRoute
   VintedRoute: typeof VintedRoute
   CardSlugRoute: typeof CardSlugRoute
   OgCardSlugRoute: typeof OgCardSlugRoute
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/vinted'
       fullPath: '/vinted'
       preLoaderRoute: typeof VintedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vault': {
+      id: '/vault'
+      path: '/vault'
+      fullPath: '/vault'
+      preLoaderRoute: typeof VaultRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tcg': {
@@ -348,6 +368,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TcgRoute: TcgRoute,
+  VaultRoute: VaultRoute,
   VintedRoute: VintedRoute,
   CardSlugRoute: CardSlugRoute,
   OgCardSlugRoute: OgCardSlugRoute,
@@ -355,3 +376,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
