@@ -66,6 +66,7 @@ export type VaultSceneHandle = {
 type VaultSceneProps = {
   cards: VaultCard[];
   wrapperRef: React.RefObject<HTMLDivElement | null>;
+  introVh: number;
   onStateChange: (state: VaultSceneState) => void;
 };
 
@@ -86,11 +87,12 @@ function setSpin(runtime: CardRuntime, value: number): void {
 }
 
 const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultScene(
-  { cards, wrapperRef, onStateChange },
+  { cards, wrapperRef, introVh, onStateChange },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
   const closeRequestRef = useRef<() => void>(() => {});
+  const pieceCount = cards.length;
 
   useImperativeHandle(ref, () => ({
     closeDetails: () => closeRequestRef.current(),
@@ -120,7 +122,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     renderer.domElement.setAttribute("role", "img");
     renderer.domElement.setAttribute(
       "aria-label",
-      "Vitrine 3D interativa da Benfica Vault com seis cartas colecionáveis.",
+      `Vitrine 3D interativa de The Vault com ${pieceCount} ${pieceCount === 1 ? "peça" : "peças"} colecionáveis.`,
     );
     host.appendChild(renderer.domElement);
 
@@ -275,13 +277,13 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     const animate = () => {
       const bounds = wrapper.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
-      const totalHeight = wrapperHeightPx(viewportHeight);
+      const totalHeight = wrapperHeightPx(viewportHeight, pieceCount, introVh);
       const localScrolled = THREE.MathUtils.clamp(-bounds.top, 0, totalHeight - viewportHeight);
-      const target = scrollToTarget(localScrolled, viewportHeight);
+      const target = scrollToTarget(localScrolled, viewportHeight, pieceCount, introVh);
       lastTarget = target;
       actual = THREE.MathUtils.lerp(actual, target, SCROLL_DAMPING);
 
-      const { phase, chapterIndex, u } = decomposeScroll(actual);
+      const { phase, chapterIndex, u } = decomposeScroll(actual, pieceCount);
       activeIndex = phase === "chapter" ? chapterIndex : -1;
 
       if (!dragging) {
@@ -371,7 +373,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         const label =
           activeIndex >= 0
             ? `Vitrine 3D interativa: a mostrar ${cards[activeIndex].title}.`
-            : "Vitrine 3D interativa da Benfica Vault com seis cartas colecionáveis.";
+            : `Vitrine 3D interativa de The Vault com ${pieceCount} ${pieceCount === 1 ? "peça" : "peças"} colecionáveis.`;
         renderer.domElement.setAttribute("aria-label", label);
       }
 

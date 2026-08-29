@@ -1,12 +1,13 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { VaultBackdrop } from "./VaultBackdrop";
 import { VaultCardOverlay } from "./VaultCardOverlay";
 import { VaultDetailsPanel } from "./VaultDetailsPanel";
+import { VaultEmptyState } from "./VaultEmptyState";
 import { VaultIntro } from "./VaultIntro";
 import { VaultNav } from "./VaultNav";
 import VaultScene, { type VaultSceneHandle, type VaultSceneState } from "./VaultScene";
 import type { VaultCard } from "./vaultCards";
-import { INTRO_VH, PIECE_COUNT, SEG_VH } from "./vaultMotion";
+import { SEG_VH, introVhFor } from "./vaultMotion";
 
 const INITIAL_STATE: VaultSceneState = {
   phase: "showcase",
@@ -26,8 +27,16 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
   const handleStateChange = useCallback((next: VaultSceneState) => setSceneState(next), []);
   const closeDetails = useCallback(() => sceneRef.current?.closeDetails(), []);
 
+  const pieceCount = cards.length;
+  const introVh = useMemo(() => introVhFor(pieceCount), [pieceCount]);
+
   const playerName = sceneState.activeCard?.player ?? cards[0]?.player ?? null;
+  const activeCategory = sceneState.activeCard?.category ?? cards[0]?.category ?? null;
   const overlayCard = sceneState.phase === "chapter" ? sceneState.activeCard : null;
+
+  if (pieceCount === 0) {
+    return <VaultEmptyState />;
+  }
 
   return (
     <div className="relative">
@@ -36,21 +45,24 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
       <div
         ref={wrapperRef}
         className="relative"
-        style={{ height: `${(INTRO_VH + PIECE_COUNT * SEG_VH) * 100}vh` }}
+        style={{ height: `${(introVh + pieceCount * SEG_VH) * 100}vh` }}
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
-          <VaultBackdrop playerName={playerName} />
+          <VaultBackdrop playerName={playerName} category={activeCategory} />
           <VaultScene
             ref={sceneRef}
             cards={cards}
             wrapperRef={wrapperRef}
+            introVh={introVh}
             onStateChange={handleStateChange}
           />
           <VaultCardOverlay card={overlayCard} revealStep={sceneState.revealStep} />
           <VaultNav
             wrapperRef={wrapperRef}
             activeIndex={sceneState.activeIndex}
-            showArrows={sceneState.showArrows}
+            showArrows={sceneState.showArrows && pieceCount > 1}
+            pieceCount={pieceCount}
+            introVh={introVh}
           />
         </div>
       </div>

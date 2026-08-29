@@ -88,6 +88,7 @@ export type Database = {
           grading_company: string | null
           id: string
           image_url: string
+          in_vault: boolean
           is_autograph_or_hit: boolean
           is_case_hit: boolean
           is_graded: boolean
@@ -111,6 +112,7 @@ export type Database = {
           teams: string[]
           title: string
           updated_at: string
+          vault_order: number | null
           vinted_url: string | null
         }
         Insert: {
@@ -131,6 +133,7 @@ export type Database = {
           grading_company?: string | null
           id?: string
           image_url: string
+          in_vault?: boolean
           is_autograph_or_hit?: boolean
           is_case_hit?: boolean
           is_graded?: boolean
@@ -154,6 +157,7 @@ export type Database = {
           teams?: string[]
           title: string
           updated_at?: string
+          vault_order?: number | null
           vinted_url?: string | null
         }
         Update: {
@@ -174,6 +178,7 @@ export type Database = {
           grading_company?: string | null
           id?: string
           image_url?: string
+          in_vault?: boolean
           is_autograph_or_hit?: boolean
           is_case_hit?: boolean
           is_graded?: boolean
@@ -197,6 +202,7 @@ export type Database = {
           teams?: string[]
           title?: string
           updated_at?: string
+          vault_order?: number | null
           vinted_url?: string | null
         }
         Relationships: []

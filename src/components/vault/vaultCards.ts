@@ -6,6 +6,7 @@ export type VaultCard = {
   title: string;
   player: string;
   team: string;
+  category: string;
   collection: string;
   parallel: string;
   brand: string;
@@ -18,25 +19,18 @@ export type VaultCard = {
   backImage: string;
 };
 
-const PRESTIANNI_FALLBACK: VaultCard = {
-  title: "Gianluca Prestianni RC",
-  player: "Prestianni",
-  team: "SL Benfica",
-  collection: "24/25 Topps Chrome",
-  parallel: "Logofractor",
-  brand: "Topps",
-  price: 150,
-  cardNumber: "02/10",
-  condition: "Novo",
-  description:
-    "Rookie card do Gianluca Prestianni, paralelo Logofractor numerado a 10 exemplares. Serial 02/10. Pronta a enviar.",
+/**
+ * A única peça com direito às digitalizações locais exclusivas — identificada
+ * pelo link do Vinted, que é único por anúncio (o Supabase tem várias cartas
+ * do Prestianni, uma por paralelo; um "título contém Prestianni" apanhava-as
+ * todas e dava-lhes a mesma textura errada).
+ */
+const PRESTIANNI_LOCAL_MEDIA = {
   vintedUrl:
     "https://www.vinted.pt/items/8214231218-gianluca-prestianni-rc-2425-topps-chrome-10-logofractor",
   frontImage: "/cards/prestianni-front.png",
   backImage: "/cards/prestianni-back.png",
 };
-
-const VAULT_SIZE = 6;
 
 /**
  * Verso genérico para peças reais sem `extra_images`: superfície escura com o
@@ -57,40 +51,32 @@ const GENERIC_BACK_DATA_URI =
       `</svg>`,
   );
 
+function isPrestianniCard(card: Card): boolean {
+  return card.vinted_url?.trim() === PRESTIANNI_LOCAL_MEDIA.vintedUrl;
+}
+
 /**
- * `image_url`/`extra_images` do Supabase são a peça real anunciada — cada carta
- * do Benfica vault mostra sempre a SUA própria foto e os SEUS próprios dados,
- * nunca os de outra. A única exceção é a peça do Prestianni: essas duas texturas
- * locais (`/cards/prestianni-*.png`) são exclusivas dela e nunca servem de
- * fallback genérico para as restantes. Quando existir uma coluna de scan limpo
- * (ex.: `scan_front_url`/`scan_back_url`) no Supabase, o código já a lê primeiro
- * e só cai para `image_url`/`extra_images[0]` enquanto ela estiver vazia.
+ * `image_url`/`extra_images` do Supabase são a peça real anunciada — cada
+ * peça do vault mostra sempre a SUA própria foto e os SEUS próprios dados,
+ * nunca os de outra. Quando existir uma coluna de scan limpo (ex.:
+ * `scan_front_url`/`scan_back_url`) no Supabase, o código já a lê primeiro e
+ * só cai para `image_url`/`extra_images[0]` enquanto ela estiver vazia.
  */
 type ScannableCard = Card & {
   scan_front_url?: string | null;
   scan_back_url?: string | null;
 };
 
-/**
- * O Supabase tem várias cartas do Prestianni (Chrome, Finest, Flagship, autos...),
- * uma por cada paralelo — um simples "título contém Prestianni" apanhava-as todas
- * e dava-lhes a mesma textura local errada. A peça com direito às digitalizações
- * locais é uma só: identificamo-la pelo link do Vinted, que é único por anúncio.
- */
-function isPrestianniCard(card: Card): boolean {
-  return card.vinted_url?.trim() === PRESTIANNI_FALLBACK.vintedUrl;
-}
-
 function toVaultCard(card: Card): VaultCard {
   const scannable = card as ScannableCard;
   const prestianni = isPrestianniCard(card);
 
   const frontImage = prestianni
-    ? PRESTIANNI_FALLBACK.frontImage
+    ? PRESTIANNI_LOCAL_MEDIA.frontImage
     : scannable.scan_front_url || card.image_url;
 
   const backImage = prestianni
-    ? PRESTIANNI_FALLBACK.backImage
+    ? PRESTIANNI_LOCAL_MEDIA.backImage
     : scannable.scan_back_url || card.extra_images?.[0] || GENERIC_BACK_DATA_URI;
 
   return {
@@ -98,6 +84,7 @@ function toVaultCard(card: Card): VaultCard {
     title: card.title,
     player: card.player || card.players?.[0] || "",
     team: card.team || card.teams?.[0] || "",
+    category: card.category,
     collection: card.collection || "",
     parallel: card.card_type === "Other" ? card.card_type_other || "" : card.card_type || "",
     brand: card.collection?.split(" ").slice(-2)[0] || "",
@@ -111,18 +98,22 @@ function toVaultCard(card: Card): VaultCard {
   };
 }
 
-/**
- * Enquanto o inventário real da Benfica Vault tiver menos de 6 peças, completa
- * a fila com cópias do Prestianni (dados reais do anúncio) para que a cena
- * tenha sempre 6 grupos. Assim que houver 6+ cartas reais, usa-as diretamente.
- */
-export function getVaultCards(benficaCards: Card[]): VaultCard[] {
-  const real = benficaCards.map(toVaultCard);
-  if (real.length >= VAULT_SIZE) return real.slice(0, VAULT_SIZE);
+function compareVaultOrder(a: Card, b: Card): number {
+  const av = a.vault_order ?? a.sort_order;
+  const bv = b.vault_order ?? b.sort_order;
+  if (av !== bv) return av - bv;
+  return a.sort_order - b.sort_order;
+}
 
-  const result = [...real];
-  while (result.length < VAULT_SIZE) {
-    result.push({ ...PRESTIANNI_FALLBACK });
-  }
-  return result;
+/**
+ * Curadoria manual: só as peças marcadas `in_vault` entram em palco, de
+ * qualquer categoria, ordenadas por `vault_order` (com `sort_order` como
+ * desempate e como fallback quando `vault_order` é nulo). O número de
+ * capítulos é o número de peças escolhidas — sem padding, sem limite fixo.
+ */
+export function getVaultCards(availableCards: Card[]): VaultCard[] {
+  return availableCards
+    .filter((card) => card.in_vault)
+    .sort(compareVaultOrder)
+    .map(toVaultCard);
 }

@@ -18,6 +18,7 @@ import {
   BarChart3,
   MessageSquare,
   LayoutGrid,
+  Vault,
 } from "lucide-react";
 import {
   DndContext,
@@ -175,6 +176,8 @@ const emptyForm: CardForm = {
   status: "available",
   sold_at: null,
   available_quantity: null,
+  in_vault: false,
+  vault_order: null,
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -223,6 +226,11 @@ function AdminDashboard({ email }: { email: string }) {
         extra_images: (form.extra_images ?? []).filter((u) => u && u.trim() !== ""),
         price: Number(form.price) || 0,
         sort_order: Number(form.sort_order) || 0,
+        in_vault: !!form.in_vault,
+        vault_order:
+          form.in_vault && form.vault_order != null && String(form.vault_order) !== ""
+            ? Number(form.vault_order)
+            : null,
         available_quantity:
           form.available_quantity != null && Number(form.available_quantity) > 0
             ? Number(form.available_quantity)
@@ -677,7 +685,6 @@ function CardEditor({
             </>
           )}
 
-
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="Category" required>
               <input
@@ -782,7 +789,6 @@ function CardEditor({
           <Field label={imageLabel} required>
             <ImageUploader value={form.image_url} onChange={(url) => set("image_url", url)} />
           </Field>
-
 
           <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
             <ExtraImagesEditor
@@ -913,6 +919,20 @@ function CardEditor({
             <label className="inline-flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                checked={form.in_vault}
+                onChange={(e) =>
+                  onChange({
+                    ...form,
+                    in_vault: e.target.checked,
+                    vault_order: e.target.checked ? form.vault_order : null,
+                  })
+                }
+              />
+              No Vault
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
                 checked={form.featured}
                 onChange={(e) => set("featured", e.target.checked)}
               />
@@ -986,6 +1006,18 @@ function CardEditor({
               ))}
           </div>
 
+          {form.in_vault && (
+            <Field label="Vault order" hint="menor = mais cedo no palco; vazio cai no sort order">
+              <input
+                type="number"
+                value={form.vault_order ?? ""}
+                onChange={(e) =>
+                  set("vault_order", e.target.value === "" ? null : Number(e.target.value))
+                }
+                className={inputCls}
+              />
+            </Field>
+          )}
 
           <div className="flex gap-3 pt-2">
             <button
@@ -1265,7 +1297,14 @@ function SortableRow({
             className="h-12 w-9 object-cover rounded"
           />
           <div>
-            <p className="font-medium">{card.title}</p>
+            <p className="flex items-center gap-1.5 font-medium">
+              {card.in_vault && (
+                <span title="In Vault">
+                  <Vault className="h-3.5 w-3.5 shrink-0 text-neon" />
+                </span>
+              )}
+              {card.title}
+            </p>
             <p className="text-xs text-muted-foreground">{card.slug}</p>
           </div>
         </div>

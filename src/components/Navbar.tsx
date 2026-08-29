@@ -9,7 +9,7 @@ import { useNavigate, useLocation } from "@tanstack/react-router";
 const navItems = [
   { to: "/", label: "Home" },
   { to: "/benfica", label: "Benfica" },
-  { to: "/vault", label: "Vault" },
+  { to: "/vault", label: "The Vault" },
   { to: "/football", label: "Football" },
   { to: "/tcg", label: "TCG" },
   { to: "/boxes-cases", label: "Boxes & Cases" },
@@ -18,7 +18,6 @@ const navItems = [
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
-
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -36,9 +35,7 @@ export function Navbar() {
       const shop = document.getElementById("shop");
       if (shop) shop.scrollIntoView({ behavior: "smooth", block: "start" });
       setTimeout(() => {
-        const input = document.querySelector<HTMLInputElement>(
-          '#shop input[type="search"]'
-        );
+        const input = document.querySelector<HTMLInputElement>('#shop input[type="search"]');
         input?.focus();
       }, 400);
     });

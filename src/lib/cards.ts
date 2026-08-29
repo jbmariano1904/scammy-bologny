@@ -72,6 +72,8 @@ export type Card = {
   status: CardStatus;
   sold_at: string | null;
   available_quantity: number | null;
+  in_vault: boolean;
+  vault_order: number | null;
 };
 
 // Map seeded local asset paths back to imported URLs so existing cards still display.
@@ -285,7 +287,6 @@ export function cardMarkers(
 
   return markers;
 }
-
 
 export function sortCards(cards: Card[], sort: CardSort): Card[] {
   return [...cards].sort((a, b) => {

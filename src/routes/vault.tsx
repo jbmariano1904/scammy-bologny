@@ -11,16 +11,16 @@ export const Route = createFileRoute("/vault")({
   },
   head: () => ({
     meta: [
-      { title: "Benfica Vault — Scammy Collectors" },
+      { title: "The Vault — Scammy Collectors" },
       {
         name: "description",
         content:
-          "A Benfica Vault: uma montra 3D das peças mais cobiçadas da coleção Scammy Collectors.",
+          "The Vault: uma montra 3D das peças escolhidas a dedo da coleção Scammy Collectors.",
       },
-      { property: "og:title", content: "Benfica Vault — Scammy Collectors" },
+      { property: "og:title", content: "The Vault — Scammy Collectors" },
       {
         property: "og:description",
-        content: "Entra no cofre: uma montra 3D das peças mais cobiçadas da coleção Benfica.",
+        content: "Entra no cofre: uma montra 3D das peças mais cobiçadas da coleção.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -36,8 +36,7 @@ export const Route = createFileRoute("/vault")({
 
 function VaultPage() {
   const { data } = useSuspenseQuery(cardsQueryOptions());
-  const benficaCards = availableCards(data).filter((card) => card.category === "benfica");
-  const vaultCards = getVaultCards(benficaCards);
+  const vaultCards = getVaultCards(availableCards(data));
 
   return (
     <PageShell fullBleed hideStickyCta>

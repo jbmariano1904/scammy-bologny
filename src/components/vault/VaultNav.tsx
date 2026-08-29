@@ -1,5 +1,9 @@
-import { useCallback, useEffect } from "react";
-import { PIECE_COUNT, chapterCenterScrollPx } from "./vaultMotion";
+import { useCallback, useEffect, useMemo } from "react";
+import { chapterCenterScrollPx } from "./vaultMotion";
+
+/** Acima disto, os traços mostram só as peças vizinhas mais a contagem. */
+const MANY_PIECES_THRESHOLD = 10;
+const NEIGHBOR_WINDOW = 2;
 
 function ThinChevron({ direction }: { direction: "left" | "right" }) {
   const d = direction === "left" ? "M14 5 L7 12 L14 19" : "M10 5 L17 12 L10 19";
@@ -20,21 +24,25 @@ export function VaultNav({
   wrapperRef,
   activeIndex,
   showArrows,
+  pieceCount,
+  introVh,
 }: {
   wrapperRef: React.RefObject<HTMLDivElement | null>;
   activeIndex: number;
   showArrows: boolean;
+  pieceCount: number;
+  introVh: number;
 }) {
   const scrollToChapter = useCallback(
     (index: number) => {
       const wrapper = wrapperRef.current;
       if (!wrapper) return;
-      const clamped = Math.min(PIECE_COUNT - 1, Math.max(0, index));
-      const targetPx = chapterCenterScrollPx(clamped, window.innerHeight);
+      const clamped = Math.min(pieceCount - 1, Math.max(0, index));
+      const targetPx = chapterCenterScrollPx(clamped, window.innerHeight, introVh);
       const top = wrapper.offsetTop + targetPx;
       window.scrollTo({ top, behavior: "smooth" });
     },
-    [wrapperRef],
+    [wrapperRef, pieceCount, introVh],
   );
 
   useEffect(() => {
@@ -47,6 +55,17 @@ export function VaultNav({
     return () => window.removeEventListener("keydown", onKey);
   }, [activeIndex, scrollToChapter]);
 
+  const dashIndexes = useMemo(() => {
+    if (pieceCount <= MANY_PIECES_THRESHOLD) {
+      return Array.from({ length: pieceCount }, (_, i) => i);
+    }
+    const center = Math.max(0, activeIndex);
+    const start = Math.max(0, center - NEIGHBOR_WINDOW);
+    const end = Math.min(pieceCount - 1, center + NEIGHBOR_WINDOW);
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  }, [pieceCount, activeIndex]);
+
+  const isDense = pieceCount > MANY_PIECES_THRESHOLD;
   const visibility = showArrows ? "opacity-100" : "pointer-events-none opacity-0";
 
   return (
@@ -74,7 +93,7 @@ export function VaultNav({
       <div
         className={`fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col items-end gap-3 transition-opacity duration-500 md:right-8 ${visibility}`}
       >
-        {Array.from({ length: PIECE_COUNT }).map((_, i) => (
+        {dashIndexes.map((i) => (
           <button
             key={i}
             type="button"
@@ -88,6 +107,11 @@ export function VaultNav({
             }`}
           />
         ))}
+        {isDense && (
+          <span className="font-vault-label mt-1 text-[10px] tracking-[0.2em] text-muted-foreground">
+            {Math.max(1, activeIndex + 1)}/{pieceCount}
+          </span>
+        )}
       </div>
     </>
   );

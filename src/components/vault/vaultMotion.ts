@@ -2,7 +2,6 @@
 
 export const INTRO_VH = 1.5;
 export const SEG_VH = 3.6;
-export const PIECE_COUNT = 6;
 export const HOLD_A = 0.3;
 export const HOLD_B = 0.7;
 export const SCROLL_DAMPING = 0.075;
@@ -26,35 +25,57 @@ export function pauseProgress(u: number): number {
   return (u - HOLD_A) / (HOLD_B - HOLD_A);
 }
 
-export const TOTAL_SCROLL_UNITS = 1 + PIECE_COUNT;
+/**
+ * Vh reservado à montra inicial. Com uma só peça em curadoria não há leque —
+ * o capítulo 0 começa logo no topo da página.
+ */
+export function introVhFor(pieceCount: number): number {
+  return pieceCount > 1 ? INTRO_VH : 0;
+}
 
-/** Converte um scroll local (px, relativo ao topo do wrapper) no valor alvo 0..7. */
-export function scrollToTarget(localScrolledPx: number, viewportHeight: number): number {
-  const introPx = INTRO_VH * viewportHeight;
+/** Converte um scroll local (px, relativo ao topo do wrapper) no valor alvo. */
+export function scrollToTarget(
+  localScrolledPx: number,
+  viewportHeight: number,
+  pieceCount: number,
+  introVh: number,
+): number {
+  const introPx = introVh * viewportHeight;
   const segPx = SEG_VH * viewportHeight;
-  if (localScrolledPx < introPx) {
+  if (introPx > 0 && localScrolledPx < introPx) {
     return localScrolledPx / introPx;
   }
   const withinSegments = localScrolledPx - introPx;
-  const segIndex = Math.min(PIECE_COUNT - 1, Math.floor(withinSegments / segPx));
+  const segIndex = Math.min(pieceCount - 1, Math.floor(withinSegments / segPx));
   const frac = Math.min(1, (withinSegments - segIndex * segPx) / segPx);
   return 1 + segIndex + frac;
 }
 
-/** Scroll local (px) que aterra a meio da pausa do capítulo `index` (0..5). */
-export function chapterCenterScrollPx(index: number, viewportHeight: number): number {
-  const introPx = INTRO_VH * viewportHeight;
+/** Scroll local (px) que aterra a meio da pausa do capítulo `index`. */
+export function chapterCenterScrollPx(
+  index: number,
+  viewportHeight: number,
+  introVh: number,
+): number {
+  const introPx = introVh * viewportHeight;
   const segPx = SEG_VH * viewportHeight;
   const midU = (HOLD_A + HOLD_B) / 2;
   return introPx + index * segPx + midU * segPx;
 }
 
-export function wrapperHeightPx(viewportHeight: number): number {
-  return (INTRO_VH + PIECE_COUNT * SEG_VH) * viewportHeight;
+export function wrapperHeightPx(
+  viewportHeight: number,
+  pieceCount: number,
+  introVh: number,
+): number {
+  return (introVh + pieceCount * SEG_VH) * viewportHeight;
 }
 
-/** actual (0..7) → { phase, chapterIndex, u } */
-export function decomposeScroll(actual: number): {
+/** actual → { phase, chapterIndex, u } */
+export function decomposeScroll(
+  actual: number,
+  pieceCount: number,
+): {
   phase: "showcase" | "chapter";
   chapterIndex: number;
   u: number;
@@ -63,7 +84,7 @@ export function decomposeScroll(actual: number): {
     return { phase: "showcase", chapterIndex: -1, u: Math.min(1, Math.max(0, actual)) };
   }
   const local = actual - 1;
-  const chapterIndex = Math.min(PIECE_COUNT - 1, Math.floor(local));
+  const chapterIndex = Math.min(pieceCount - 1, Math.floor(local));
   const u = Math.min(1, Math.max(0, local - chapterIndex));
   return { phase: "chapter", chapterIndex, u };
 }

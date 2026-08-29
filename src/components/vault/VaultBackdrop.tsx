@@ -19,7 +19,14 @@ const BLOBS: Blob[] = [
   { baseX: 0.72, baseY: 0.8, radius: 0.26, color: "35 0.15 0.5", speed: 0.00013, phase: 6.1 },
 ];
 
-export function VaultBackdrop({ playerName }: { playerName: string | null }) {
+export function VaultBackdrop({
+  playerName,
+  category,
+}: {
+  playerName: string | null;
+  category: string | null;
+}) {
+  const isBenfica = category === "benfica";
   const eagleRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -111,14 +118,23 @@ export function VaultBackdrop({ playerName }: { playerName: string | null }) {
         }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" style={{ opacity: 0.4 }} />
+      {/* brilho ambiente: fica sempre, independente da categoria — a crista é que é condicional */}
+      <div
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          width: "min(46vh, 56vw)",
+          height: "min(46vh, 56vw)",
+          background: "radial-gradient(closest-side, rgba(255,90,50,.16), transparent 72%)",
+        }}
+      />
       <img
         ref={eagleRef}
         src="/brand/benfica.png"
         alt=""
-        className="absolute left-1/2 top-1/2"
+        className="absolute left-1/2 top-1/2 transition-opacity duration-700"
         style={{
           width: "min(50vh, 62vw)",
-          opacity: 0.12,
+          opacity: isBenfica ? 0.12 : 0,
           filter: "drop-shadow(0 0 60px rgba(255,90,50,.45))",
         }}
       />
