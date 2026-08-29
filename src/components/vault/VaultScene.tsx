@@ -11,9 +11,8 @@ import {
   HOLD_A,
   HOLD_B,
   SCROLL_DAMPING,
-  centerAmount,
   decomposeScroll,
-  easeInOut,
+  plateauCurve,
   pauseProgress,
   scrollToTarget,
   wrapperHeightPx,
@@ -24,29 +23,31 @@ THREE.Cache.enabled = true;
 
 const REVEAL_THRESHOLDS = [0.05, 0.22, 0.38, 0.54, 0.7];
 const CLICK_MAX_DRIFT = 7;
+const LIFT_AMOUNT = 0.9;
 
-type Pose = { x: number; y: number; z: number; scale: number };
+/**
+ * Fórmulas exatas do protótipo. `m` é a plateauCurve da peça i em relação à sua
+ * própria posição no capítulo (d = actual - (1+i)): -1 a chegar, 0 em pausa, 1 a
+ * sair. `am = |m|`, `sd = sinal(m)`. `extra` espalha peças mais distantes do seu
+ * próprio capítulo (ainda por vir, ou já passadas) pela fila — cresce com a
+ * distância ao momento em que a peça é/foi protagonista, saturando aos 3.2.
+ * Em am=1 a opacidade fica em 0.45, não em 0 — a fila tem de ficar sempre visível
+ * ao fundo, nunca cortada por opacidade zero.
+ */
+function cardTransform(d: number, isActive: boolean, lift: number, bob: number) {
+  const m = plateauCurve(d);
+  const am = Math.abs(m);
+  const sd = Math.sign(m);
+  const extra = THREE.MathUtils.clamp(Math.abs(d) - 0.5, 0, 3.2);
 
-const ACTIVE_POSE: Pose = { x: 0, y: -0.05, z: 0.6, scale: BASE_SCALE * 1.55 };
-const ORIGIN_POSE: Pose = { x: 0, y: -0.1, z: -2.2, scale: BASE_SCALE * 0.15 };
+  const x = -sd * (am * 2.85 + extra * 1.5);
+  const z = -(am * 2.6 + extra * 1.2);
+  const y = bob - am * 0.26 - extra * 0.05 + (isActive ? lift : 0);
+  const scaleBase = THREE.MathUtils.clamp(1 - am * 0.42 - extra * 0.05, 0.34, 1);
+  const scale = scaleBase * (isActive ? 1 - (lift / LIFT_AMOUNT) * 0.1 : 1);
+  const opacity = THREE.MathUtils.clamp(1 - am * 0.55 - extra * 0.14, 0, 1);
 
-function rowSlotPose(index: number): Pose {
-  const dist = Math.abs(index - 2.5);
-  return {
-    x: (index - 2.5) * 1.55,
-    y: -0.1,
-    z: -1.9 - dist * 0.18,
-    scale: BASE_SCALE * (0.66 - dist * 0.045),
-  };
-}
-
-function lerpPose(a: Pose, b: Pose, t: number): Pose {
-  return {
-    x: THREE.MathUtils.lerp(a.x, b.x, t),
-    y: THREE.MathUtils.lerp(a.y, b.y, t),
-    z: THREE.MathUtils.lerp(a.z, b.z, t),
-    scale: THREE.MathUtils.lerp(a.scale, b.scale, t),
-  };
+  return { m, x, y, z, scale, opacity };
 }
 
 export type VaultSceneState = {
@@ -71,11 +72,18 @@ type VaultSceneProps = {
 type CardRuntime = {
   handle: CardMeshHandle;
   index: number;
-  spin: number;
   opened: boolean;
   liftT: number;
   wasCentered: boolean;
 };
+
+function getSpin(runtime: CardRuntime): number {
+  return (runtime.handle.group.userData.spin as number | undefined) ?? 0;
+}
+
+function setSpin(runtime: CardRuntime, value: number): void {
+  runtime.handle.group.userData.spin = value;
+}
 
 const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultScene(
   { cards, wrapperRef, onStateChange },
@@ -129,10 +137,9 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         frontSrc: card.frontImage,
         backSrc: card.backImage,
       });
-      handle.group.position.set(ORIGIN_POSE.x, ORIGIN_POSE.y, ORIGIN_POSE.z);
-      handle.group.scale.setScalar(ORIGIN_POSE.scale);
+      handle.group.userData.spin = 0;
       scene.add(handle.group);
-      return { handle, index, spin: 0, opened: false, liftT: 0, wasCentered: false };
+      return { handle, index, opened: false, liftT: 0, wasCentered: false };
     });
 
     let width = 1;
@@ -175,7 +182,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       const runtime = activeRuntime();
       if (runtime && runtime.opened) {
         runtime.opened = false;
-        runtime.spin = runtime.handle.group.rotation.y;
+        setSpin(runtime, runtime.handle.group.rotation.y);
       }
       openIndex = -1;
     };
@@ -285,34 +292,34 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       keyLight.position.x = 4.8 + hoverX * 1.4;
       keyLight.position.y = 6.2 - hoverY * 1.1;
 
-      for (const runtime of runtimes) {
-        const isActive = phase === "chapter" && runtime.index === activeIndex;
-        const centerT = isActive ? centerAmount(u) : 0;
-        const showcaseT = phase === "showcase" ? easeInOut(actual) : 1;
+      const elapsed = performance.now() / 1000;
 
-        const pose =
-          phase === "showcase"
-            ? lerpPose(ORIGIN_POSE, rowSlotPose(runtime.index), showcaseT)
-            : lerpPose(rowSlotPose(runtime.index), ACTIVE_POSE, centerT);
+      for (const runtime of runtimes) {
+        const i = runtime.index;
+        const isActive = i === activeIndex;
+        const d = actual - (1 + i);
 
         // levanta e encolhe ligeiramente a peça ativa quando a ficha está aberta,
         // para nunca ficar tapada pelo painel
         runtime.liftT = THREE.MathUtils.lerp(runtime.liftT, runtime.opened ? 1 : 0, 0.12);
+        const lift = runtime.liftT * LIFT_AMOUNT;
+        // flutuação em repouso, com fase ligeiramente diferente por peça
+        const bob = Math.sin(elapsed * 0.72 + i * 0.4) * 0.055;
 
-        runtime.handle.group.position.set(pose.x, pose.y + runtime.liftT * 0.9, pose.z);
-        runtime.handle.group.scale.setScalar(pose.scale * (1 - runtime.liftT * 0.1));
+        const { m, x, y, z, scale, opacity } = cardTransform(d, isActive, lift, bob);
 
-        const opacity =
-          phase === "showcase" ? 0.55 + showcaseT * 0.1 : THREE.MathUtils.lerp(0.5, 1, centerT);
+        runtime.handle.group.position.set(x, y, z);
+        runtime.handle.group.scale.setScalar(scale * BASE_SCALE);
+
         (runtime.handle.body.material as THREE.MeshPhysicalMaterial).opacity = opacity;
         (runtime.handle.front.material as THREE.MeshPhysicalMaterial).opacity = opacity;
         (runtime.handle.back.material as THREE.MeshPhysicalMaterial).opacity = opacity;
 
-        // --- rotação: cada carta guarda o seu próprio ângulo, nunca partilhado ---
-        const inPause = isActive && u >= HOLD_A && u < HOLD_B;
+        // --- rotação: cada carta guarda o seu próprio ângulo (userData.spin), nunca partilhado ---
+        const inPause = isActive && m === 0;
 
         if (runtime.opened) {
-          if (lockingRotation && runtime.index === openIndex) {
+          if (lockingRotation && i === openIndex) {
             runtime.handle.group.rotation.y = THREE.MathUtils.lerp(
               runtime.handle.group.rotation.y,
               lockTargetRotation,
@@ -327,22 +334,25 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         } else if (isActive) {
           if (!runtime.wasCentered) {
             // nova peça ativa: entra sempre de frente
-            runtime.spin = 0;
+            setSpin(runtime, 0);
           }
           if (inPause) {
-            if (!reducedMotion) runtime.spin += 0.0042;
-            runtime.spin += manualRotation;
+            let spin = getSpin(runtime);
+            if (!reducedMotion) spin += 0.0042;
+            spin += manualRotation;
             manualRotation = 0;
-            runtime.handle.group.rotation.y = runtime.spin;
-          } else if (dragging && runtime.index === activeIndex) {
-            runtime.spin += manualRotation;
+            setSpin(runtime, spin);
+            runtime.handle.group.rotation.y = spin;
+          } else if (dragging) {
+            const spin = getSpin(runtime) + manualRotation;
             manualRotation = 0;
-            runtime.handle.group.rotation.y = runtime.spin;
+            setSpin(runtime, spin);
+            runtime.handle.group.rotation.y = spin;
           }
           // fora da pausa (a chegar/a sair): ângulo congelado, sem interpolação
         } else if (runtime.wasCentered) {
-          // acabou de sair de cena por completo: repõe a zero
-          runtime.spin = 0;
+          // acabou de sair de cena por completo: repõe a zero, de uma vez (snap)
+          setSpin(runtime, 0);
           runtime.handle.group.rotation.y = 0;
         }
 
@@ -351,7 +361,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         // fecha sozinho se o utilizador continuar o scroll para longe do ponto onde abriu
         if (runtime.opened && Math.abs(target - openedAtTarget) > 0.01) {
           runtime.opened = false;
-          runtime.spin = runtime.handle.group.rotation.y;
+          setSpin(runtime, runtime.handle.group.rotation.y);
           openIndex = -1;
         }
       }
@@ -366,10 +376,9 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       }
 
       const activeRuntimeNow = activeIndex >= 0 ? runtimes[activeIndex] : null;
-      const { u: activeU } = decomposeScroll(actual);
-      const inPauseWindow = phase === "chapter" && activeU >= HOLD_A && activeU < HOLD_B;
+      const inPauseWindow = phase === "chapter" && u >= HOLD_A && u < HOLD_B;
       const revealStep = inPauseWindow
-        ? REVEAL_THRESHOLDS.filter((t) => pauseProgress(activeU) >= t).length
+        ? REVEAL_THRESHOLDS.filter((t) => pauseProgress(u) >= t).length
         : 0;
 
       reportIfChanged({

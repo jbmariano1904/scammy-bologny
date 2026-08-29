@@ -38,7 +38,25 @@ const PRESTIANNI_FALLBACK: VaultCard = {
 
 const VAULT_SIZE = 6;
 
+/**
+ * `card.image_url` (e `extra_images`) vêm das fotos do anúncio no Vinted: toploader
+ * em suporte, fundo cinzento de estúdio. Fica bem numa página de produto, mas no
+ * palco escuro do vault quebra a ambientação e distorce a proporção da carta em 3D
+ * (a foto não enche o retângulo `CARD_WIDTH x CARD_HEIGHT` da mesma forma que uma
+ * digitalização a direito). Enquanto o inventário não tiver digitalizações limpas,
+ * usamos sempre as texturas fixas do Prestianni nas 6 peças — os metadados (título,
+ * jogador, preço, numeração, condição, link do Vinted) continuam a vir do Supabase
+ * normalmente. Quando existir uma coluna de scan (ex.: `scan_front_url`/
+ * `scan_back_url`) no Supabase, basta preenchê-la: o código já lê esse campo aqui
+ * primeiro e só cai no fallback do Prestianni quando estiver vazio.
+ */
+type ScannableCard = Card & {
+  scan_front_url?: string | null;
+  scan_back_url?: string | null;
+};
+
 function toVaultCard(card: Card): VaultCard {
+  const scannable = card as ScannableCard;
   return {
     id: card.id,
     title: card.title,
@@ -52,8 +70,8 @@ function toVaultCard(card: Card): VaultCard {
     condition: card.condition || "",
     description: card.description,
     vintedUrl: card.vinted_url || "",
-    frontImage: card.image_url,
-    backImage: card.extra_images?.[0] || card.image_url,
+    frontImage: scannable.scan_front_url || PRESTIANNI_FALLBACK.frontImage,
+    backImage: scannable.scan_back_url || PRESTIANNI_FALLBACK.backImage,
   };
 }
 

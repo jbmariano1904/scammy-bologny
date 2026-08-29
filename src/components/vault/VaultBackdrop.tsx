@@ -127,7 +127,7 @@ export function VaultBackdrop({ playerName }: { playerName: string | null }) {
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
         <span
           className="display-font whitespace-nowrap font-black uppercase text-white/[.085] transition-opacity duration-700"
-          style={{ fontSize: "min(13vw, 150px)" }}
+          style={{ fontSize: "min(26vw, 460px)", letterSpacing: "-0.02em" }}
         >
           {playerName ?? ""}
         </span>

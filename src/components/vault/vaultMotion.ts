@@ -19,11 +19,6 @@ export function plateauCurve(u: number): number {
   return 0;
 }
 
-/** 0 = no slot da fila, 1 = totalmente centrada — derivado da plateauCurve. */
-export function centerAmount(u: number): number {
-  return 1 - Math.abs(plateauCurve(u));
-}
-
 /** Progresso normalizado 0..1 da janela de pausa (para a cascata de info). */
 export function pauseProgress(u: number): number {
   if (u <= HOLD_A) return 0;
