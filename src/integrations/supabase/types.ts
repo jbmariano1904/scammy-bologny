@@ -88,13 +88,11 @@ export type Database = {
           grading_company: string | null
           id: string
           image_url: string
-          in_vault: boolean
           is_autograph_or_hit: boolean
           is_case_hit: boolean
           is_graded: boolean
           is_hand_signed: boolean
           is_new: boolean
-          is_nfs: boolean
           is_numbered: boolean
           is_rookie: boolean
           patch_type: string | null
@@ -113,8 +111,6 @@ export type Database = {
           teams: string[]
           title: string
           updated_at: string
-          vault_emblem_url: string | null
-          vault_order: number | null
           vinted_url: string | null
         }
         Insert: {
@@ -135,13 +131,11 @@ export type Database = {
           grading_company?: string | null
           id?: string
           image_url: string
-          in_vault?: boolean
           is_autograph_or_hit?: boolean
           is_case_hit?: boolean
           is_graded?: boolean
           is_hand_signed?: boolean
           is_new?: boolean
-          is_nfs?: boolean
           is_numbered?: boolean
           is_rookie?: boolean
           patch_type?: string | null
@@ -160,8 +154,6 @@ export type Database = {
           teams?: string[]
           title: string
           updated_at?: string
-          vault_emblem_url?: string | null
-          vault_order?: number | null
           vinted_url?: string | null
         }
         Update: {
@@ -182,13 +174,11 @@ export type Database = {
           grading_company?: string | null
           id?: string
           image_url?: string
-          in_vault?: boolean
           is_autograph_or_hit?: boolean
           is_case_hit?: boolean
           is_graded?: boolean
           is_hand_signed?: boolean
           is_new?: boolean
-          is_nfs?: boolean
           is_numbered?: boolean
           is_rookie?: boolean
           patch_type?: string | null
@@ -207,8 +197,6 @@ export type Database = {
           teams?: string[]
           title?: string
           updated_at?: string
-          vault_emblem_url?: string | null
-          vault_order?: number | null
           vinted_url?: string | null
         }
         Relationships: []
