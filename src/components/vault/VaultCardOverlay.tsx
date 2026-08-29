@@ -123,12 +123,14 @@ export function VaultCardOverlay({
         }`}
         style={{ transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" }}
       >
-        <p
-          className="display-font text-3xl font-black text-neon"
-          style={{ fontVariantNumeric: "tabular-nums" }}
-        >
-          €{card.price}
-        </p>
+        {!card.isNfs && (
+          <p
+            className="display-font text-3xl font-black text-neon"
+            style={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            €{card.price}
+          </p>
+        )}
         <div className="pointer-events-auto flex items-center gap-2 text-[11px] text-muted-foreground">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--neon-bright)] pulse-neon" />
           <span className="font-vault-label uppercase tracking-[0.2em]">

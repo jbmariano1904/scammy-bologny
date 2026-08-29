@@ -19,6 +19,7 @@ import {
   MessageSquare,
   LayoutGrid,
   Vault,
+  Lock,
 } from "lucide-react";
 import {
   DndContext,
@@ -178,6 +179,8 @@ const emptyForm: CardForm = {
   available_quantity: null,
   in_vault: false,
   vault_order: null,
+  vault_emblem_url: null,
+  is_nfs: false,
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -231,6 +234,8 @@ function AdminDashboard({ email }: { email: string }) {
           form.in_vault && form.vault_order != null && String(form.vault_order) !== ""
             ? Number(form.vault_order)
             : null,
+        vault_emblem_url: form.vault_emblem_url?.trim() || null,
+        is_nfs: !!form.is_nfs,
         available_quantity:
           form.available_quantity != null && Number(form.available_quantity) > 0
             ? Number(form.available_quantity)
@@ -933,6 +938,14 @@ function CardEditor({
             <label className="inline-flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                checked={form.is_nfs}
+                onChange={(e) => set("is_nfs", e.target.checked)}
+              />
+              Não está à venda (NFS)
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
                 checked={form.featured}
                 onChange={(e) => set("featured", e.target.checked)}
               />
@@ -1007,16 +1020,29 @@ function CardEditor({
           </div>
 
           {form.in_vault && (
-            <Field label="Vault order" hint="menor = mais cedo no palco; vazio cai no sort order">
-              <input
-                type="number"
-                value={form.vault_order ?? ""}
-                onChange={(e) =>
-                  set("vault_order", e.target.value === "" ? null : Number(e.target.value))
-                }
-                className={inputCls}
-              />
-            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Vault order" hint="menor = mais cedo no palco; vazio cai no sort order">
+                <input
+                  type="number"
+                  value={form.vault_order ?? ""}
+                  onChange={(e) =>
+                    set("vault_order", e.target.value === "" ? null : Number(e.target.value))
+                  }
+                  className={inputCls}
+                />
+              </Field>
+              <Field
+                label="Emblema do Vault (URL)"
+                hint="deixa em branco quando o emblema do clube já está mapeado em vaultEmblems.ts"
+              >
+                <input
+                  value={form.vault_emblem_url ?? ""}
+                  onChange={(e) => set("vault_emblem_url", e.target.value || null)}
+                  className={inputCls}
+                  placeholder="/brand/exemplo.png"
+                />
+              </Field>
+            </div>
           )}
 
           <div className="flex gap-3 pt-2">
@@ -1301,6 +1327,11 @@ function SortableRow({
               {card.in_vault && (
                 <span title="In Vault">
                   <Vault className="h-3.5 w-3.5 shrink-0 text-neon" />
+                </span>
+              )}
+              {card.is_nfs && (
+                <span title="Not for sale">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 </span>
               )}
               {card.title}

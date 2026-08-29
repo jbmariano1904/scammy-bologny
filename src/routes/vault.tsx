@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { VaultExperience } from "@/components/vault/VaultExperience";
 import { getVaultCards } from "@/components/vault/vaultCards";
-import { availableCards, cardsQueryOptions } from "@/lib/cards";
+import { cardsQueryOptions, vaultEligibleCards } from "@/lib/cards";
 
 export const Route = createFileRoute("/vault")({
   loader: async ({ context: { queryClient } }) => {
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/vault")({
 
 function VaultPage() {
   const { data } = useSuspenseQuery(cardsQueryOptions());
-  const vaultCards = getVaultCards(availableCards(data));
+  const vaultCards = getVaultCards(vaultEligibleCards(data));
 
   return (
     <PageShell fullBleed hideStickyCta>

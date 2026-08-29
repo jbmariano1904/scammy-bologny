@@ -7,6 +7,7 @@ import { VaultIntro } from "./VaultIntro";
 import { VaultNav } from "./VaultNav";
 import VaultScene, { type VaultSceneHandle, type VaultSceneState } from "./VaultScene";
 import type { VaultCard } from "./vaultCards";
+import { VAULT_EMBLEM_DEFAULT } from "./vaultEmblems";
 import { SEG_VH, introVhFor } from "./vaultMotion";
 
 const INITIAL_STATE: VaultSceneState = {
@@ -31,7 +32,8 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
   const introVh = useMemo(() => introVhFor(pieceCount), [pieceCount]);
 
   const playerName = sceneState.activeCard?.player ?? cards[0]?.player ?? null;
-  const activeCategory = sceneState.activeCard?.category ?? cards[0]?.category ?? null;
+  const activeEmblemUrl =
+    sceneState.activeCard?.emblemUrl ?? cards[0]?.emblemUrl ?? VAULT_EMBLEM_DEFAULT;
   const overlayCard = sceneState.phase === "chapter" ? sceneState.activeCard : null;
 
   if (pieceCount === 0) {
@@ -48,7 +50,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
         style={{ height: `${(introVh + pieceCount * SEG_VH) * 100}vh` }}
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
-          <VaultBackdrop playerName={playerName} category={activeCategory} />
+          <VaultBackdrop playerName={playerName} emblemUrl={activeEmblemUrl} />
           <VaultScene
             ref={sceneRef}
             cards={cards}

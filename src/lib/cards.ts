@@ -74,6 +74,8 @@ export type Card = {
   available_quantity: number | null;
   in_vault: boolean;
   vault_order: number | null;
+  vault_emblem_url: string | null;
+  is_nfs: boolean;
 };
 
 // Map seeded local asset paths back to imported URLs so existing cards still display.
@@ -117,8 +119,16 @@ export const cardsQueryOptions = () =>
     queryFn: fetchAllCards,
   });
 
-/** Cards visible to public (excludes sold + hidden) */
-export const availableCards = (cards: Card[]) => cards.filter((c) => c.status === "available");
+/** Cards visible to public listings (excludes sold, hidden, and NFS personal-collection pieces) */
+export const availableCards = (cards: Card[]) =>
+  cards.filter((c) => c.status === "available" && !c.is_nfs);
+
+/**
+ * Cards eligible for the vault stage: same status filter as `availableCards`,
+ * but includes NFS pieces — the vault is a showcase, not a shop, so
+ * personal-collection items that aren't for sale still belong on stage.
+ */
+export const vaultEligibleCards = (cards: Card[]) => cards.filter((c) => c.status === "available");
 
 /** Recently sold cards, newest first */
 export const recentlySold = (cards: Card[], limit = 12) =>

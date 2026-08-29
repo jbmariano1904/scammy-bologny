@@ -94,6 +94,7 @@ export type Database = {
           is_graded: boolean
           is_hand_signed: boolean
           is_new: boolean
+          is_nfs: boolean
           is_numbered: boolean
           is_rookie: boolean
           patch_type: string | null
@@ -112,6 +113,7 @@ export type Database = {
           teams: string[]
           title: string
           updated_at: string
+          vault_emblem_url: string | null
           vault_order: number | null
           vinted_url: string | null
         }
@@ -139,6 +141,7 @@ export type Database = {
           is_graded?: boolean
           is_hand_signed?: boolean
           is_new?: boolean
+          is_nfs?: boolean
           is_numbered?: boolean
           is_rookie?: boolean
           patch_type?: string | null
@@ -157,6 +160,7 @@ export type Database = {
           teams?: string[]
           title: string
           updated_at?: string
+          vault_emblem_url?: string | null
           vault_order?: number | null
           vinted_url?: string | null
         }
@@ -184,6 +188,7 @@ export type Database = {
           is_graded?: boolean
           is_hand_signed?: boolean
           is_new?: boolean
+          is_nfs?: boolean
           is_numbered?: boolean
           is_rookie?: boolean
           patch_type?: string | null
@@ -202,6 +207,7 @@ export type Database = {
           teams?: string[]
           title?: string
           updated_at?: string
+          vault_emblem_url?: string | null
           vault_order?: number | null
           vinted_url?: string | null
         }

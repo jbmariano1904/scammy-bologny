@@ -16,8 +16,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         if (supabaseUrl && supabaseKey) {
           try {
             const sb = createClient(supabaseUrl, supabaseKey);
-            const { data } = await sb.from("cards").select("slug, updated_at");
-            cardEntries = data ?? [];
+            const { data } = await sb.from("cards").select("slug, updated_at, is_nfs");
+            // Peças NFS são da coleção pessoal, não produtos à venda — não
+            // entram no sitemap como se fossem compráveis.
+            cardEntries = (data ?? []).filter((c) => !c.is_nfs);
           } catch {
             cardEntries = [];
           }

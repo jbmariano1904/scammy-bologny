@@ -1,7 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const GRAIN_BACKGROUND =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
+const EMBLEM_OPACITY = 0.12;
+const EMBLEM_CROSSFADE_MS = 600;
 
 type Blob = {
   baseX: number;
@@ -19,19 +22,66 @@ const BLOBS: Blob[] = [
   { baseX: 0.72, baseY: 0.8, radius: 0.26, color: "35 0.15 0.5", speed: 0.00013, phase: 6.1 },
 ];
 
-export function VaultBackdrop({
-  playerName,
-  category,
-}: {
-  playerName: string | null;
-  category: string | null;
-}) {
-  const isBenfica = category === "benfica";
-  const eagleRef = useRef<HTMLImageElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+type EmblemLayer = { id: number; url: string; opacity: number };
+
+/**
+ * Camadas do emblema com crossfade: quando `url` muda, a camada anterior
+ * anima para opacidade 0 enquanto a nova sobe até `targetOpacity`, ao mesmo
+ * tempo. Se `url` não mudar (mesma peça, ou duas peças seguidas com o mesmo
+ * emblema), não acontece transição nenhuma — fica quieta.
+ */
+function useEmblemLayers(url: string, targetOpacity: number, durationMs: number): EmblemLayer[] {
+  const [layers, setLayers] = useState<EmblemLayer[]>([{ id: 0, url, opacity: targetOpacity }]);
+  const nextId = useRef(1);
 
   useEffect(() => {
-    const el = eagleRef.current;
+    setLayers((prev) => {
+      if (prev[prev.length - 1]?.url === url) return prev;
+      return [...prev, { id: nextId.current++, url, opacity: 0 }];
+    });
+  }, [url]);
+
+  useEffect(() => {
+    if (layers.length < 2) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const raf = window.requestAnimationFrame(() => {
+      setLayers((prev) =>
+        prev.map((layer, i) => ({
+          ...layer,
+          opacity: i === prev.length - 1 ? targetOpacity : 0,
+        })),
+      );
+    });
+    const cleanup = window.setTimeout(
+      () => setLayers((prev) => prev.slice(-1)),
+      reducedMotion ? 0 : durationMs + 60,
+    );
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(cleanup);
+    };
+  }, [layers, targetOpacity, durationMs]);
+
+  return layers;
+}
+
+export function VaultBackdrop({
+  playerName,
+  emblemUrl,
+}: {
+  playerName: string | null;
+  emblemUrl: string;
+}) {
+  const emblemWrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const layers = useEmblemLayers(emblemUrl, EMBLEM_OPACITY, EMBLEM_CROSSFADE_MS);
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  useEffect(() => {
+    const el = emblemWrapRef.current;
     if (!el) return;
     el.style.transform = "translate(-50%, -50%)";
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -118,7 +168,7 @@ export function VaultBackdrop({
         }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" style={{ opacity: 0.4 }} />
-      {/* brilho ambiente: fica sempre, independente da categoria — a crista é que é condicional */}
+      {/* brilho ambiente: fica sempre, independente da peça — o emblema é que muda */}
       <div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
@@ -127,17 +177,27 @@ export function VaultBackdrop({
           background: "radial-gradient(closest-side, rgba(255,90,50,.16), transparent 72%)",
         }}
       />
-      <img
-        ref={eagleRef}
-        src="/brand/benfica.png"
-        alt=""
-        className="absolute left-1/2 top-1/2 transition-opacity duration-700"
-        style={{
-          width: "min(50vh, 62vw)",
-          opacity: isBenfica ? 0.12 : 0,
-          filter: "drop-shadow(0 0 60px rgba(255,90,50,.45))",
-        }}
-      />
+      <div
+        ref={emblemWrapRef}
+        className="absolute left-1/2 top-1/2"
+        style={{ width: "min(50vh, 62vw)" }}
+      >
+        {layers.map((layer) => (
+          <img
+            key={layer.id}
+            src={layer.url}
+            alt=""
+            className="absolute left-0 top-0 w-full h-auto"
+            style={{
+              opacity: layer.opacity,
+              filter: "drop-shadow(0 0 60px rgba(255,90,50,.45))",
+              transition: reducedMotion
+                ? "none"
+                : `opacity ${EMBLEM_CROSSFADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+            }}
+          />
+        ))}
+      </div>
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
         <span
           className="display-font whitespace-nowrap font-black uppercase text-white/[.085] transition-opacity duration-700"

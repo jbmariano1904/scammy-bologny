@@ -1,0 +1,39 @@
+/**
+ * Emblema de fundo por peça do vault. Resolução por ordem de prioridade:
+ * 1. `vaultEmblemUrl` da própria carta, se estiver preenchido no admin.
+ * 2. Mapa por clube/equipa (`VAULT_EMBLEM_BY_TEAM`), depois por coleção
+ *    (`VAULT_EMBLEM_BY_COLLECTION`) — para não teres de preencher o campo
+ *    carta a carta em coleções inteiras.
+ * 3. Sem correspondência nenhuma: o monograma Scammy neutro.
+ *
+ * Para acrescentar uma entrada nova, junta a chave ao mapa certo — tem de
+ * corresponder exatamente ao valor guardado em `team`/`collection` no
+ * Supabase (sensível a maiúsculas/acentos). Ex.: uma coleção de Pokémon:
+ *   VAULT_EMBLEM_BY_COLLECTION["Pokémon TCG"] = "/brand/pokemon.png";
+ */
+
+export const VAULT_EMBLEM_BY_TEAM: Record<string, string> = {
+  "SL Benfica": "/brand/benfica.png",
+};
+
+export const VAULT_EMBLEM_BY_COLLECTION: Record<string, string> = {
+  // ex.: "Pokémon TCG": "/brand/pokemon.png",
+};
+
+export const VAULT_EMBLEM_DEFAULT = "/brand/scammy-mark.png";
+
+export function resolveVaultEmblem(card: {
+  vaultEmblemUrl?: string | null;
+  team?: string;
+  collection?: string;
+}): string {
+  const custom = card.vaultEmblemUrl?.trim();
+  if (custom) return custom;
+
+  if (card.team && VAULT_EMBLEM_BY_TEAM[card.team]) return VAULT_EMBLEM_BY_TEAM[card.team];
+  if (card.collection && VAULT_EMBLEM_BY_COLLECTION[card.collection]) {
+    return VAULT_EMBLEM_BY_COLLECTION[card.collection];
+  }
+
+  return VAULT_EMBLEM_DEFAULT;
+}

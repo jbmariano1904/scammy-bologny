@@ -1,10 +1,18 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, ShieldCheck, Truck } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import {
   availableCards,
   cardMarkers,
@@ -37,6 +45,17 @@ const markerToneClasses: Record<CardMarkerTone, string> = {
   slate: "border-slate-300/50 bg-slate-400/15 text-slate-200",
 };
 
+const CATEGORY_INFO: Record<
+  string,
+  { label: string; href: "/benfica" | "/football" | "/tcg" | "/boxes-cases" | "/mystery-packs" }
+> = {
+  benfica: { label: "Benfica", href: "/benfica" },
+  football: { label: "Football", href: "/football" },
+  tcg: { label: "TCG", href: "/tcg" },
+  "boxes-cases": { label: "Boxes & Cases", href: "/boxes-cases" },
+  "mystery-packs": { label: "Mystery Packs", href: "/mystery-packs" },
+};
+
 function absUrl(url: string): string {
   if (!url) return "";
   if (url.startsWith("http")) return url;
@@ -67,8 +86,12 @@ export const Route = createFileRoute("/card/$slug")({
           { property: "og:image", content: ogImageUrl(loaderData.card.slug) },
           { property: "og:image:width", content: "1200" },
           { property: "og:image:height", content: "630" },
-          { property: "product:price:amount", content: String(loaderData.card.price) },
-          { property: "product:price:currency", content: "EUR" },
+          ...(loaderData.card.is_nfs
+            ? []
+            : [
+                { property: "product:price:amount", content: String(loaderData.card.price) },
+                { property: "product:price:currency", content: "EUR" },
+              ]),
           { name: "twitter:card", content: "summary_large_image" },
           { name: "twitter:image", content: ogImageUrl(loaderData.card.slug) },
         ]
@@ -85,14 +108,20 @@ export const Route = createFileRoute("/card/$slug")({
               image: absUrl(loaderData.card.image_url),
               brand: { "@type": "Brand", name: loaderData.card.team || "Scammy Collectors" },
               category: loaderData.card.category,
-              offers: {
-                "@type": "Offer",
-                price: loaderData.card.price,
-                priceCurrency: "EUR",
-                availability: "https://schema.org/InStock",
-                url: loaderData.card.vinted_url || VINTED_URL,
-                seller: { "@type": "Organization", name: "Scammy Collectors" },
-              },
+              // Peça NFS (coleção pessoal): sem bloco de oferta — não está à
+              // venda, não se declara preço nem disponibilidade de compra.
+              ...(loaderData.card.is_nfs
+                ? {}
+                : {
+                    offers: {
+                      "@type": "Offer",
+                      price: loaderData.card.price,
+                      priceCurrency: "EUR",
+                      availability: "https://schema.org/InStock",
+                      url: loaderData.card.vinted_url || VINTED_URL,
+                      seller: { "@type": "Organization", name: "Scammy Collectors" },
+                    },
+                  }),
             }),
           },
         ]
@@ -135,9 +164,12 @@ function InfoTile({ label, value }: { label: string; value: string }) {
 function CardPage() {
   const { slug } = Route.useParams();
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
-  const cards = availableCards(allCards);
-  const card = cards.find((c) => c.slug === slug)!;
-  const related = cards.filter((c) => c.id !== card.id && c.category === card.category).slice(0, 3);
+  const card = allCards.find((c) => c.slug === slug);
+  if (!card) throw notFound();
+  const related = availableCards(allCards)
+    .filter((c) => c.id !== card.id && c.category === card.category)
+    .slice(0, 3);
+  const categoryInfo = CATEGORY_INFO[card.category];
 
   const buyUrl = cardLink(card);
   const usingVintedFallback = !card.vinted_url || card.vinted_url.trim() === "";
@@ -150,6 +182,9 @@ function CardPage() {
   const parallel = cardParallel(card);
   const markers = cardMarkers(card);
 
+  const router = useRouter();
+  const canGoBack = router.history.canGoBack();
+
   useEffect(() => {
     trackCardView(card.id);
   }, [card.id]);
@@ -158,13 +193,46 @@ function CardPage() {
     <PageShell>
       <section className="px-4 md:px-6 py-12">
         <div className="mx-auto max-w-7xl">
-          <button
-            type="button"
-            onClick={() => window.history.back()}
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-neon mb-8 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back
-          </button>
+          <Breadcrumb className="mb-4">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild className="hover:text-neon">
+                  <Link to="/">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              {categoryInfo && (
+                <>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild className="hover:text-neon">
+                      <Link to={categoryInfo.href}>{categoryInfo.label}</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                </>
+              )}
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage className="max-w-[220px] truncate">{card.title}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+
+          {canGoBack ? (
+            <button
+              type="button"
+              onClick={() => window.history.back()}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-neon mb-8 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back
+            </button>
+          ) : (
+            <Link
+              to={categoryInfo?.href ?? "/"}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-neon mb-8 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back to {categoryInfo?.label ?? "Home"}
+            </Link>
+          )}
 
           <div className="grid lg:grid-cols-2 gap-12">
             <div className="relative">
@@ -247,17 +315,28 @@ function CardPage() {
                 )}
               </div>
 
-              <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground display-font mb-2">
-                  Price
-                </p>
-                <p className="display-font text-5xl font-black text-neon">€{card.price}</p>
-              </div>
+              {card.is_nfs ? (
+                <div className="mt-8 surface-glass rounded-xl p-6 border-border">
+                  <span className="inline-flex items-center rounded-md border border-border px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                    Not for sale
+                  </span>
+                </div>
+              ) : (
+                <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
+                  <p className="text-xs uppercase tracking-widest text-muted-foreground display-font mb-2">
+                    Price
+                  </p>
+                  <p className="display-font text-5xl font-black text-neon">€{card.price}</p>
+                </div>
+              )}
 
               <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
 
               <div className="mt-8 grid sm:grid-cols-2 gap-3">
-                <InfoTile label="Available" value={`${cardQuantity(card)} unit${cardQuantity(card) > 1 ? "s" : ""}`} />
+                <InfoTile
+                  label="Available"
+                  value={`${cardQuantity(card)} unit${cardQuantity(card) > 1 ? "s" : ""}`}
+                />
                 {cardPlayers(card).length > 0 && (
                   <InfoTile label="Players" value={cardPlayers(card).join(", ")} />
                 )}
@@ -287,18 +366,20 @@ function CardPage() {
                 )}
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href={buyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackVintedClick(card.id)}
-                  className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md font-bold btn-neon"
-                >
-                  {usingVintedFallback ? "Browse on Vinted" : "Buy on Vinted"}
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              </div>
+              {!card.is_nfs && (
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a
+                    href={buyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackVintedClick(card.id)}
+                    className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md font-bold btn-neon"
+                  >
+                    {usingVintedFallback ? "Browse on Vinted" : "Buy on Vinted"}
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
+              )}
 
               <div className="mt-8 grid grid-cols-2 gap-3">
                 <div className="flex items-center gap-3 surface-glass rounded-md p-3">
@@ -311,7 +392,7 @@ function CardPage() {
                 </div>
               </div>
 
-              {usingVintedFallback && (
+              {!card.is_nfs && usingVintedFallback && (
                 <p className="mt-4 text-[11px] text-muted-foreground">
                   No direct listing link set yet — opens our full Vinted store: {VINTED_URL}
                 </p>

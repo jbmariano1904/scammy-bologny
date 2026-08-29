@@ -1,4 +1,5 @@
 import type { Card } from "@/lib/cards";
+import { resolveVaultEmblem } from "./vaultEmblems";
 
 export type VaultCard = {
   /** Presente só quando a peça vem mesmo do Supabase. */
@@ -17,6 +18,10 @@ export type VaultCard = {
   vintedUrl: string;
   frontImage: string;
   backImage: string;
+  /** Emblema de fundo já resolvido (carta → clube/coleção → monograma). */
+  emblemUrl: string;
+  /** Peça da coleção pessoal, não à venda — sem preço nem botão de compra. */
+  isNfs: boolean;
 };
 
 /**
@@ -79,13 +84,16 @@ function toVaultCard(card: Card): VaultCard {
     ? PRESTIANNI_LOCAL_MEDIA.backImage
     : scannable.scan_back_url || card.extra_images?.[0] || GENERIC_BACK_DATA_URI;
 
+  const team = card.team || card.teams?.[0] || "";
+  const collection = card.collection || "";
+
   return {
     id: card.id,
     title: card.title,
     player: card.player || card.players?.[0] || "",
-    team: card.team || card.teams?.[0] || "",
+    team,
     category: card.category,
-    collection: card.collection || "",
+    collection,
     parallel: card.card_type === "Other" ? card.card_type_other || "" : card.card_type || "",
     brand: card.collection?.split(" ").slice(-2)[0] || "",
     price: card.price,
@@ -95,6 +103,8 @@ function toVaultCard(card: Card): VaultCard {
     vintedUrl: card.vinted_url || "",
     frontImage,
     backImage,
+    emblemUrl: resolveVaultEmblem({ vaultEmblemUrl: card.vault_emblem_url, team, collection }),
+    isNfs: card.is_nfs,
   };
 }
 

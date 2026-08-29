@@ -92,30 +92,39 @@ export function VaultDetailsPanel({
               <SpecCell label="Equipa" value={card.team} />
               <SpecCell label="Numeração" value={card.cardNumber} />
               <SpecCell label="Condição" value={card.condition} />
+              {card.isNfs && <SpecCell label="Estado" value="Coleção pessoal" />}
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="font-vault-label text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
-                  Preço
-                </p>
-                <p
-                  className="display-font text-4xl font-black text-neon"
-                  style={{ fontVariantNumeric: "tabular-nums" }}
-                >
-                  €{card.price}
-                </p>
-              </div>
-              <a
-                href={buyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => card.id && trackVintedClick(card.id)}
-                className="btn-neon inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 font-semibold"
-              >
-                Buy on Vinted
-                <ExternalLink className="h-4 w-4" />
-              </a>
+              {card.isNfs ? (
+                <span className="inline-flex items-center justify-center rounded-md border border-border px-6 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                  Not for sale
+                </span>
+              ) : (
+                <>
+                  <div>
+                    <p className="font-vault-label text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
+                      Preço
+                    </p>
+                    <p
+                      className="display-font text-4xl font-black text-neon"
+                      style={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      €{card.price}
+                    </p>
+                  </div>
+                  <a
+                    href={buyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => card.id && trackVintedClick(card.id)}
+                    className="btn-neon inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 font-semibold"
+                  >
+                    Buy on Vinted
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </>
+              )}
             </div>
           </>
         )}
