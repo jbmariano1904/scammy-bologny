@@ -211,7 +211,9 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY),
       );
       const runtime = activeRuntime();
-      if (!runtime || runtime.opened) return;
+      if (!runtime) return;
+      // arrasto ativo mesmo com a ficha aberta — deixa a peça rodar para se ver
+      // o verso/cantos enquanto se lê a ficha
       const deltaX = event.clientX - lastPointerX;
       manualRotation += deltaX * 0.011;
       dragVelocityY = deltaX * 0.0018;
@@ -226,7 +228,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       if (dragMoved >= CLICK_MAX_DRIFT) return;
 
       const runtime = activeRuntime();
-      if (!runtime || runtime.opened) return;
+      if (!runtime) return;
 
       const bounds = renderer.domElement.getBoundingClientRect();
       const ndcX = ((event.clientX - bounds.left) / Math.max(bounds.width, 1)) * 2 - 1;
@@ -238,6 +240,12 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       );
       if (hits.length === 0) return;
 
+      if (runtime.opened) {
+        // clicar na peça outra vez fecha a ficha
+        requestClose();
+        return;
+      }
+
       const current = runtime.handle.group.rotation.y;
       lockTargetRotation = Math.round(current / (Math.PI * 2)) * Math.PI * 2;
       lockingRotation = true;
@@ -246,10 +254,15 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       openedAtTarget = lastTarget;
     };
 
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") requestClose();
+    };
+
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("keydown", onKeyDown);
 
     // --- ciclo de scroll ---
     let actual = 0;
@@ -321,6 +334,13 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         const inPause = isActive && m === 0;
 
         if (runtime.opened) {
+          // o lock-to-front é só o ponto de partida: assim que o utilizador
+          // pega na peça, o arrasto manual ganha prioridade e ela fica onde
+          // for largada, nunca volta sozinha para a frente
+          const wantsManualControl = i === openIndex && (dragging || manualRotation !== 0);
+          if (lockingRotation && i === openIndex && wantsManualControl) {
+            lockingRotation = false;
+          }
           if (lockingRotation && i === openIndex) {
             runtime.handle.group.rotation.y = THREE.MathUtils.lerp(
               runtime.handle.group.rotation.y,
@@ -331,8 +351,10 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
               runtime.handle.group.rotation.y = lockTargetRotation;
               lockingRotation = false;
             }
+          } else if (wantsManualControl) {
+            runtime.handle.group.rotation.y += manualRotation;
+            manualRotation = 0;
           }
-          // travada: não se mexe mais enquanto a ficha está aberta
         } else if (isActive) {
           if (!runtime.wasCentered) {
             // nova peça ativa: entra sempre de frente
@@ -405,6 +427,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       renderer.domElement.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("keydown", onKeyDown);
       for (const runtime of runtimes) runtime.handle.dispose();
       renderer.dispose();
       renderer.domElement.remove();
