@@ -32,7 +32,7 @@ export function VaultBackdrop({ playerName }: { playerName: string | null }) {
     const onMove = (event: MouseEvent) => {
       const nx = (event.clientX / window.innerWidth - 0.5) * 2;
       const ny = (event.clientY / window.innerHeight - 0.5) * 2;
-      el.style.transform = `translate(calc(-50% + ${nx * 14}px), calc(-50% + ${ny * 10}px))`;
+      el.style.transform = `translate(calc(-50% + ${nx * 10}px), calc(-50% + ${ny * 10}px))`;
     };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);
@@ -95,21 +95,19 @@ export function VaultBackdrop({ playerName }: { playerName: string | null }) {
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse 70% 45% at 50% -10%, oklch(0.55 0.18 45 / 0.22), transparent 60%)",
+          background: "radial-gradient(56% 40% at 50% 4%, rgba(255,120,74,.30), transparent 68%)",
         }}
       />
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse 80% 60% at 50% 120%, oklch(0.25 0.15 25 / 0.35), transparent 65%)",
+          background: "radial-gradient(70% 52% at 50% 106%, rgba(150,16,20,.55), transparent 72%)",
         }}
       />
       <div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(180deg, oklch(0.16 0.09 20), oklch(0.05 0.01 20) 70%)",
+          background: "linear-gradient(180deg, #4d0f12 0%, #2a080b 48%, #150406 100%)",
         }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" style={{ opacity: 0.4 }} />
@@ -121,20 +119,20 @@ export function VaultBackdrop({ playerName }: { playerName: string | null }) {
         style={{
           width: "min(50vh, 62vw)",
           opacity: 0.12,
-          filter: "drop-shadow(0 0 60px oklch(0.55 0.2 35 / 0.4))",
+          filter: "drop-shadow(0 0 60px rgba(255,90,50,.45))",
         }}
       />
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
         <span
           className="display-font whitespace-nowrap font-black uppercase text-white/[.085] transition-opacity duration-700"
-          style={{ fontSize: "min(26vw, 460px)", letterSpacing: "-0.02em" }}
+          style={{ fontSize: "min(13vw, 150px)", lineHeight: 0.88 }}
         >
           {playerName ?? ""}
         </span>
       </div>
       <div
         className="absolute inset-0"
-        style={{ boxShadow: "inset 0 0 220px 70px oklch(0.03 0.01 20 / 0.85)" }}
+        style={{ boxShadow: "inset 0 0 190px 58px rgba(15,3,5,.72)" }}
       />
       <div
         className="absolute inset-0"

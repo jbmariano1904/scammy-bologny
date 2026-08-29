@@ -2,14 +2,21 @@ import { ExternalLink, X } from "lucide-react";
 import { trackVintedClick } from "@/lib/tracking";
 import type { VaultCard } from "./vaultCards";
 
-function SpecRow({ label, value }: { label: string; value: string }) {
+const CELL_BACKGROUND = "rgba(14,3,5,.97)";
+
+function SpecCell({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
-    <div className="flex items-center justify-between border-t border-border py-2.5 first:border-t-0">
-      <span className="font-vault-label text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+    <div style={{ background: CELL_BACKGROUND }} className="p-3">
+      <p
+        className="font-vault-label uppercase text-muted-foreground"
+        style={{ fontSize: "8px", letterSpacing: ".34em" }}
+      >
         {label}
-      </span>
-      <span className="text-sm font-semibold text-chrome-bright">{value}</span>
+      </p>
+      <p className="mt-1.5 font-semibold text-chrome-bright" style={{ fontSize: "14px" }}>
+        {value}
+      </p>
     </div>
   );
 }
@@ -27,53 +34,68 @@ export function VaultDetailsPanel({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 transition-transform"
-      style={{
-        transform: open ? "translateY(0)" : "translateY(102%)",
-        transitionDuration: "0.8s",
-        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.28, 1)",
-        pointerEvents: open ? "auto" : "none",
-      }}
+      className="fixed inset-x-0 bottom-0 z-40 flex justify-center"
+      style={{ pointerEvents: open ? "auto" : "none" }}
       aria-hidden={!open}
     >
-      <div className="surface-glass mx-auto max-h-[72vh] w-full overflow-y-auto rounded-t-2xl border-b-0 px-6 py-6 md:px-10 md:py-8">
-        <div className="mx-auto flex max-w-3xl items-start justify-between gap-6">
-          <div className="min-w-0">
-            <p className="display-font text-xs uppercase tracking-[0.3em] text-neon">
-              Ficha da peça
-            </p>
-            <h3 className="display-font mt-1 text-2xl font-black text-chrome md:text-3xl">
-              {card?.title}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar ficha"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-[var(--neon)] hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+      <div
+        className="relative overflow-y-auto"
+        style={{
+          width: "min(760px, 92vw)",
+          maxHeight: "80vh",
+          borderRadius: "20px 20px 0 0",
+          background: "linear-gradient(180deg, rgba(28,6,9,.94), rgba(14,3,5,.97))",
+          backdropFilter: "blur(18px)",
+          WebkitBackdropFilter: "blur(18px)",
+          border: "1px solid rgba(255,255,255,.14)",
+          borderBottom: "none",
+          padding: "34px 34px 40px",
+          transform: open ? "translateY(0)" : "translateY(102%)",
+          transitionProperty: "transform",
+          transitionDuration: "0.8s",
+          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.28, 1)",
+        }}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Fechar ficha"
+          className="absolute right-6 top-6 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white hover:text-black"
+          style={{ border: "1px solid rgba(255,255,255,.14)" }}
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <p className="display-font text-xs uppercase tracking-[0.3em] text-neon">Ficha da peça</p>
+        <h3 className="display-font mt-1 max-w-[85%] text-2xl font-black text-chrome md:text-3xl">
+          {card?.title}
+        </h3>
 
         {card && (
-          <div className="mx-auto mt-6 grid max-w-3xl gap-8 md:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <p className="font-vault-body text-sm leading-relaxed text-muted-foreground">
-                {card.description}
-              </p>
-              <div className="mt-5">
-                <SpecRow label="Coleção" value={card.collection} />
-                <SpecRow label="Paralelo" value={card.parallel} />
-                <SpecRow label="Marca" value={card.brand} />
-                <SpecRow label="Equipa" value={card.team} />
-                <SpecRow label="Numeração" value={card.cardNumber} />
-                <SpecRow label="Condição" value={card.condition} />
-              </div>
+          <>
+            <p className="font-vault-body mt-4 text-sm leading-relaxed text-muted-foreground">
+              {card.description}
+            </p>
+
+            <div
+              className="mt-6"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+                gap: "1px",
+                background: "rgba(255,255,255,.14)",
+              }}
+            >
+              <SpecCell label="Coleção" value={card.collection} />
+              <SpecCell label="Paralelo" value={card.parallel} />
+              <SpecCell label="Marca" value={card.brand} />
+              <SpecCell label="Equipa" value={card.team} />
+              <SpecCell label="Numeração" value={card.cardNumber} />
+              <SpecCell label="Condição" value={card.condition} />
             </div>
 
-            <div className="flex flex-col justify-between gap-6 md:items-end">
-              <div className="md:text-right">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
                 <p className="font-vault-label text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
                   Preço
                 </p>
@@ -89,13 +111,13 @@ export function VaultDetailsPanel({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => card.id && trackVintedClick(card.id)}
-                className="btn-neon inline-flex w-full items-center justify-center gap-2 rounded-md px-6 py-3.5 font-semibold md:w-auto"
+                className="btn-neon inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 font-semibold"
               >
                 Buy on Vinted
                 <ExternalLink className="h-4 w-4" />
               </a>
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>

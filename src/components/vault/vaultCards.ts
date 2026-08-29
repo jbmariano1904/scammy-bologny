@@ -39,24 +39,60 @@ const PRESTIANNI_FALLBACK: VaultCard = {
 const VAULT_SIZE = 6;
 
 /**
- * `card.image_url` (e `extra_images`) vêm das fotos do anúncio no Vinted: toploader
- * em suporte, fundo cinzento de estúdio. Fica bem numa página de produto, mas no
- * palco escuro do vault quebra a ambientação e distorce a proporção da carta em 3D
- * (a foto não enche o retângulo `CARD_WIDTH x CARD_HEIGHT` da mesma forma que uma
- * digitalização a direito). Enquanto o inventário não tiver digitalizações limpas,
- * usamos sempre as texturas fixas do Prestianni nas 6 peças — os metadados (título,
- * jogador, preço, numeração, condição, link do Vinted) continuam a vir do Supabase
- * normalmente. Quando existir uma coluna de scan (ex.: `scan_front_url`/
- * `scan_back_url`) no Supabase, basta preenchê-la: o código já lê esse campo aqui
- * primeiro e só cai no fallback do Prestianni quando estiver vazio.
+ * Verso genérico para peças reais sem `extra_images`: superfície escura com o
+ * wordmark Scammy em néon. Nunca emprestar o verso de outra carta — antes disto
+ * fica só sem verso "próprio", o que é preferível a mostrar dados errados.
+ */
+const GENERIC_BACK_DATA_URI =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="532" height="780" viewBox="0 0 532 780">` +
+      `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="#1a0507"/><stop offset="1" stop-color="#050102"/>` +
+      `</linearGradient></defs>` +
+      `<rect width="532" height="780" fill="url(#bg)"/>` +
+      `<rect x="18" y="18" width="496" height="744" fill="none" stroke="rgba(255,90,50,0.35)" stroke-width="2"/>` +
+      `<text x="266" y="368" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="52" letter-spacing="4" fill="#ff4433">SCAMMY</text>` +
+      `<text x="266" y="416" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" letter-spacing="6" fill="rgba(255,255,255,0.5)">VERSO EM BREVE</text>` +
+      `</svg>`,
+  );
+
+/**
+ * `image_url`/`extra_images` do Supabase são a peça real anunciada — cada carta
+ * do Benfica vault mostra sempre a SUA própria foto e os SEUS próprios dados,
+ * nunca os de outra. A única exceção é a peça do Prestianni: essas duas texturas
+ * locais (`/cards/prestianni-*.png`) são exclusivas dela e nunca servem de
+ * fallback genérico para as restantes. Quando existir uma coluna de scan limpo
+ * (ex.: `scan_front_url`/`scan_back_url`) no Supabase, o código já a lê primeiro
+ * e só cai para `image_url`/`extra_images[0]` enquanto ela estiver vazia.
  */
 type ScannableCard = Card & {
   scan_front_url?: string | null;
   scan_back_url?: string | null;
 };
 
+/**
+ * O Supabase tem várias cartas do Prestianni (Chrome, Finest, Flagship, autos...),
+ * uma por cada paralelo — um simples "título contém Prestianni" apanhava-as todas
+ * e dava-lhes a mesma textura local errada. A peça com direito às digitalizações
+ * locais é uma só: identificamo-la pelo link do Vinted, que é único por anúncio.
+ */
+function isPrestianniCard(card: Card): boolean {
+  return card.vinted_url?.trim() === PRESTIANNI_FALLBACK.vintedUrl;
+}
+
 function toVaultCard(card: Card): VaultCard {
   const scannable = card as ScannableCard;
+  const prestianni = isPrestianniCard(card);
+
+  const frontImage = prestianni
+    ? PRESTIANNI_FALLBACK.frontImage
+    : scannable.scan_front_url || card.image_url;
+
+  const backImage = prestianni
+    ? PRESTIANNI_FALLBACK.backImage
+    : scannable.scan_back_url || card.extra_images?.[0] || GENERIC_BACK_DATA_URI;
+
   return {
     id: card.id,
     title: card.title,
@@ -70,8 +106,8 @@ function toVaultCard(card: Card): VaultCard {
     condition: card.condition || "",
     description: card.description,
     vintedUrl: card.vinted_url || "",
-    frontImage: scannable.scan_front_url || PRESTIANNI_FALLBACK.frontImage,
-    backImage: scannable.scan_back_url || PRESTIANNI_FALLBACK.backImage,
+    frontImage,
+    backImage,
   };
 }
 
