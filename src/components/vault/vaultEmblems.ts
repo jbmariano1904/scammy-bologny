@@ -31,9 +31,12 @@ export function resolveVaultEmblem(card: {
   const custom = card.vaultEmblemUrl?.trim();
   if (custom) return custom;
 
-  if (card.team && VAULT_EMBLEM_BY_TEAM[card.team]) return VAULT_EMBLEM_BY_TEAM[card.team];
-  if (card.collection && VAULT_EMBLEM_BY_COLLECTION[card.collection]) {
-    return VAULT_EMBLEM_BY_COLLECTION[card.collection];
+  const team = card.team?.trim();
+  const collection = card.collection?.trim();
+
+  if (team && VAULT_EMBLEM_BY_TEAM[team]) return VAULT_EMBLEM_BY_TEAM[team];
+  if (collection && VAULT_EMBLEM_BY_COLLECTION[collection]) {
+    return VAULT_EMBLEM_BY_COLLECTION[collection];
   }
 
   return VAULT_EMBLEM_DEFAULT;
