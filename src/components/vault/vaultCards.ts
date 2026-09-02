@@ -33,8 +33,8 @@ export type VaultCard = {
 const PRESTIANNI_LOCAL_MEDIA = {
   vintedUrl:
     "https://www.vinted.pt/items/8214231218-gianluca-prestianni-rc-2425-topps-chrome-10-logofractor",
-  frontImage: "/cards/prestianni-front.png",
-  backImage: "/cards/prestianni-back.png",
+  frontImage: "/cards/prestianni-front.jpg",
+  backImage: "/cards/prestianni-back.jpg",
 };
 
 /**
