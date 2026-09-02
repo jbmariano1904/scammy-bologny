@@ -6,9 +6,10 @@
  *    carta a carta em coleções inteiras.
  * 3. Sem correspondência nenhuma: o monograma Scammy neutro.
  *
- * Para acrescentar uma entrada nova, junta a chave ao mapa certo — tem de
- * corresponder exatamente ao valor guardado em `team`/`collection` no
- * Supabase (sensível a maiúsculas/acentos). Ex.: uma coleção de Pokémon:
+ * Para acrescentar uma entrada nova, junta a chave ao mapa certo — o valor
+ * guardado em `team`/`collection` no Supabase tem de corresponder ao da chave
+ * (sensível a maiúsculas/acentos), mas espaços nas extremidades são ignorados
+ * via `.trim()` antes da procura. Ex.: uma coleção de Pokémon:
  *   VAULT_EMBLEM_BY_COLLECTION["Pokémon TCG"] = "/brand/pokemon.png";
  */
 
