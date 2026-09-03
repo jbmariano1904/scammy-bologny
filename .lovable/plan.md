@@ -1,85 +1,45 @@
-# Plan: Boxes & Cases + Mystery Packs
+# Auditoria /vault — resultados e correções propostas
 
-## Strategy
+Auditoria feita em leitura pura no commit 51d6252 (sem edições, sem commits, sem escritas na base de dados).
 
-To minimize risk and reuse the existing card infrastructure, I will treat **Boxes & Cases** and **Mystery Packs** as two new values of the existing `category` column on the `cards` table — not separate tables. They get their own subcategories, conditions, markers, and category-specific admin form behavior, but they share the same database, listings, detail page, and edit flow as cards.
+## Factos observados
 
-This means: no new tables, no new routes for the edit form (we extend `/admin`), and the existing detail page (`/card/$slug`) keeps working.
+Ambiente: preview local, Chromium headless (WebGL por software). Viewports: 1440x900 e 390x844.
 
----
+1. Texturas locais do Prestianni — OK
+   - `/cards/prestianni-front.jpg` 200 (188 424 B) e `/cards/prestianni-back.jpg` 200 (163 666 B). Sem 404.
+   - Só existe 1 peça com `in_vault = true` na base de dados, com o `vinted_url` exato do Prestianni, logo usa as digitalizações locais.
 
-## 1. Homepage — limit to 4 items per category
+2. Frente e verso — OK (1440x900 e 390x844)
+   - Frente: vertical, centrada, sem moldura branca, aresta escura discreta no contorno.
+   - Verso (após arrastar, desktop): vertical, alinhado, cartão branco original com aresta escura fina; sem moldura adicionada.
 
-`src/routes/index.tsx`: cap each category section to the first 4 items. The existing "View all" link to the category page already shows the full list.
+3. Emblemas
+   - `/brand/benfica.png` 200 e carregado no DOM (`naturalWidth > 0`), visível em marca de água atrás da peça (opacity 0.12) em ambos os viewports.
+   - `/brand/scammy-mark.png` 200 no servidor, mas não é usado nesta página (é apenas fallback; a peça resolve para Benfica). Não foi possível observá-lo em cena.
 
-## 2. New categories & options
+4. Peça única — OK
+   - Canvas com `aria-label` "Vitrine 3D interativa de The Vault com 1 peça colecionáveis." Sem fan inicial e sem setas de navegação em nenhum dos viewports.
+   - Nota textual: o aria-label diz "1 peça colecionáveis" (concordância errada no singular).
 
-`src/lib/card-options.ts`:
-- Add `"boxes-cases"` and `"mystery-packs"` to `CATEGORIES`.
-- Add subcategories:
-  - boxes-cases: `Boxes`, `Cases`
-  - mystery-packs: `Mystery Pack`, `Mystery Pack Plus`, `Mystery Pack Jumbo` (extensible array)
-- Add `BOX_CONDITIONS = ["Sealed","Not Sealed","Damaged","Intact"]`.
-- Add `BOX_TAGS = ["Auto Guaranteed"]` and `MYSTERY_PACK_TAGS = ["1 Numbered","2 Numbered","1 Auto or 1 Patch"]`.
+5. Clique e rotação — OK
+   - Desktop 1440x900: clique na peça abre a ficha (COLEÇÃO, PARALELO, MARCA, EQUIPA, NUMERAÇÃO 02/10, CONDIÇÃO Mint, PREÇO €150, Buy on Vinted). Arrastar com a ficha aberta roda a peça e mostra o verso, de forma coerente.
+   - Mobile 390x844: clique abre a ficha. O arrasto no centro do ecrã cai sobre o painel da ficha (que ocupa o centro), pelo que selecionou texto do painel em vez de rodar a peça; a peça só é arrastável na faixa visível acima do painel.
 
-## 3. Markers
+6. Identidade visual vermelho/preto/branco — mantida em ambos os viewports (navbar, marca de água do nome, painel da ficha, CTA vermelho).
 
-`src/lib/cards.ts` `cardMarkers()`:
-- If category is `boxes-cases`: only emit `Auto Guaranteed` marker (when tagged). `Featured` and `New` stay as separate visual badges (they already render outside `cardMarkers`).
-- If category is `mystery-packs`: only emit `1 Numbered` / `2 Numbered` / `1 Auto or 1 Patch` markers when tagged.
-- For regular cards: unchanged.
+## Divergências concretas encontradas
 
-New marker tones reuse the existing palette (e.g. `emerald` for Auto Guaranteed, `rose`/`amber`/`fuchsia` for pack tags).
+- Bloqueio de entrada: `GET /vault.mp4` devolve 404. O overlay de intro (`fixed inset-0 z-[60]`) fica em fase "blocked" — ecrã totalmente preto, contador "0%" — e clicar nele não o fecha (o handler chama `video.play()`, que rejeita). Só o temporizador de segurança de 16 s liberta a página. Afeta ambos os viewports; elemento: `VaultIntro`.
+- `GET /brand/scammy-text.png` 404 — o logótipo dentro do overlay de intro aparece como texto alternativo partido "Scammy Collectors". Elemento: `VaultIntro`.
+- Concordância no `aria-label` do canvas com 1 peça.
+- Mobile: painel da ficha tapa o centro do canvas, reduzindo a zona arrastável e permitindo seleção de texto durante o arrasto.
 
-## 4. Admin form — category-aware
+## Correções propostas (a executar só se aprovares)
 
-`src/routes/admin.tsx` is one big form. I'll branch the form UI on `category`:
+1. `VaultIntro`: tratar erro/ausência do vídeo — se `error`/`stalled` ou 404, fechar de imediato em vez de esperar 16 s; e no clique em fase "blocked", fechar quando o `play()` rejeitar.
+2. Repor ou substituir os ficheiros em falta: `public/vault.mp4` e `public/brand/scammy-text.png` (ou apontar o logótipo do intro para o asset existente).
+3. Corrigir o texto do `aria-label` para "1 peça colecionável".
+4. Mobile: `user-select: none` na área do canvas e/ou deslocar/encolher o painel para libertar uma faixa de arrasto.
 
-**For `boxes-cases`:**
-- Image label: `Box/Case Image`
-- Show: title, slug, category, subcategory (Boxes/Cases), description, price, vinted_url, condition (Sealed/Not Sealed/Damaged/Intact), available_quantity, image, extra_images, **Featured** + **New** + **Auto Guaranteed** toggles.
-- Hide: player, additional players, team, additional teams, card_number, card_type, card_type_other, collection, all card tags, all other markers (rookie/auto/hand-signed/numbered/graded/patch).
-
-**For `mystery-packs`:**
-- Image label: `Pack Image`
-- Show: title, slug, category, subcategory (Mystery Pack / Plus / Jumbo), description, price, vinted_url, available_quantity, image, extra_images, **Featured** + **New** + the three pack-tag toggles.
-- Hide: collection, condition, player/team fields, card_number, card_type, all card tags, all other markers.
-
-**For existing categories (benfica/football/tcg):** unchanged.
-
-I'll implement this with a small helper `categoryKind(category)` returning `"card" | "box" | "pack"` and conditional sections in the existing form (no new file).
-
-## 5. Homepage category sections
-
-`src/routes/index.tsx`: add two new sections "Boxes & Cases" and "Mystery Packs" using the existing section layout, each with a short tagline below the title:
-- Boxes & Cases: *"The products that make us dream of pulling the Holy Grail."*
-- Mystery Packs: *"Every pack contains a guaranteed hit. The only question is which one you'll find."*
-
-## 6. New category list pages
-
-Create `src/routes/boxes-cases.tsx` and `src/routes/mystery-packs.tsx`, cloned from `src/routes/benfica.tsx` (same layout/filters), filtering by the new category values. Add nav links in `Navbar` consistent with existing categories.
-
-## 7. Detail page
-
-`src/routes/card.$slug.tsx` already renders any card by slug. It works as-is for boxes and packs; only the InfoTile values change because their fields differ. I'll hide the player/team/card-number tiles when those fields are empty (already mostly the case).
-
----
-
-## Technical details
-
-- No DB migration: `category` is `text`, so new values fit without schema changes.
-- `CARD_TAGS` stays for normal cards; pack/box tags are stored in the same `tags[]` array — only surfaced as markers per `categoryKind`.
-- `is_autograph_or_hit`, `is_hand_signed`, etc. are simply left `false` for boxes/packs.
-- `condition` reuses the existing `condition` column; the picker just shows a different preset list based on category.
-
-## Files touched
-
-- `src/lib/card-options.ts` (extend)
-- `src/lib/cards.ts` (marker logic + helper)
-- `src/routes/index.tsx` (4-item cap + 2 new sections + taglines)
-- `src/routes/admin.tsx` (category-aware form)
-- `src/routes/boxes-cases.tsx` (new, cloned from benfica)
-- `src/routes/mystery-packs.tsx` (new, cloned from benfica)
-- `src/components/Navbar.tsx` (2 new nav links)
-
-No DB migration, no new tables, no new edit-form file.
+Nenhuma alteração de design, geometria three.js, curadoria ou base de dados está incluída.
