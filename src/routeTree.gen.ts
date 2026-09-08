@@ -15,6 +15,7 @@ import { Route as TcgRouteImport } from './routes/tcg'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as MysteryPacksRouteImport } from './routes/mystery-packs'
+import { Route as LandingRouteImport } from './routes/landing'
 import { Route as FootballRouteImport } from './routes/football'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BoxesCasesRouteImport } from './routes/boxes-cases'
@@ -54,6 +55,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const MysteryPacksRoute = MysteryPacksRouteImport.update({
   id: '/mystery-packs',
   path: '/mystery-packs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FootballRoute = FootballRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
   '/football': typeof FootballRoute
+  '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/boxes-cases'
     | '/contact'
     | '/football'
+    | '/landing'
     | '/mystery-packs'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/boxes-cases'
     | '/contact'
     | '/football'
+    | '/landing'
     | '/mystery-packs'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/boxes-cases'
     | '/contact'
     | '/football'
+    | '/landing'
     | '/mystery-packs'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   BoxesCasesRoute: typeof BoxesCasesRoute
   ContactRoute: typeof ContactRoute
   FootballRoute: typeof FootballRoute
+  LandingRoute: typeof LandingRoute
   MysteryPacksRoute: typeof MysteryPacksRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/mystery-packs'
       fullPath: '/mystery-packs'
       preLoaderRoute: typeof MysteryPacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/football': {
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   BoxesCasesRoute: BoxesCasesRoute,
   ContactRoute: ContactRoute,
   FootballRoute: FootballRoute,
+  LandingRoute: LandingRoute,
   MysteryPacksRoute: MysteryPacksRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
