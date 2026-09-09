@@ -1,19 +1,65 @@
 import { Link } from "@tanstack/react-router";
-import {
-  availableCards,
-  resolveImage,
-  vaultEligibleCards,
-  VINTED_URL,
-  type Card,
-} from "@/lib/cards";
+import { availableCards, resolveImage, VINTED_URL, type Card } from "@/lib/cards";
 import { Hero3DScene } from "./Hero3DScene";
+
+function HeroPanel({
+  title,
+  card,
+  to,
+  delayMs,
+}: {
+  title: string;
+  card: Card | undefined;
+  to: "/football" | "/tcg";
+  delayMs: number;
+}) {
+  return (
+    <div
+      className="landing-rise landing-panel pointer-events-auto flex min-h-[290px] flex-col justify-between rounded-[20px] border border-white/10 p-7"
+      style={{ animationDelay: `${delayMs}ms` }}
+    >
+      <div>
+        <h3 className="font-landing-body text-[17.5px] font-semibold text-foreground drop-shadow-[0_1px_12px_rgba(0,0,0,.7)]">
+          {title}
+        </h3>
+        <p className="font-landing-mono mt-1.5 text-[9.5px] uppercase tracking-[0.34em] text-[#9a9091]">
+          Collection
+        </p>
+      </div>
+      <div className="flex flex-1 items-center justify-center py-6">
+        {card ? (
+          <img
+            src={resolveImage(card.image_url)}
+            alt={card.title}
+            className="w-1/2 rounded-[5px] shadow-[0_26px_54px_-20px_rgba(0,0,0,.95),0_0_0_1px_rgba(255,255,255,.09)] transition-transform duration-[850ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)]"
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-3 opacity-60">
+            <img src="/brand/scammy-mark.png" alt="" aria-hidden="true" className="h-14 w-14" />
+            <span className="font-landing-mono text-[9px] uppercase tracking-[0.3em] text-[#9a9091]">
+              Coming soon
+            </span>
+          </div>
+        )}
+      </div>
+      <Link
+        to={to}
+        className="font-landing-body self-center rounded-full border border-white/10 bg-white/[0.045] px-[19px] py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"
+      >
+        View collection
+      </Link>
+    </div>
+  );
+}
 
 export function Hero({ allCards }: { allCards: Card[] }) {
   const available = availableCards(allCards);
-  const benficaCard =
-    allCards.find((c) => c.category === "benfica" && c.status === "available") ??
-    allCards.find((c) => c.category === "benfica");
-  const vaultCard = vaultEligibleCards(allCards)[0] ?? available[0];
+  const footballCard =
+    allCards.find((c) => c.category === "football" && c.status === "available") ??
+    allCards.find((c) => c.category === "football");
+  const tcgCard =
+    allCards.find((c) => c.category === "tcg" && c.status === "available") ??
+    allCards.find((c) => c.category === "tcg");
 
   return (
     <>
@@ -69,65 +115,11 @@ export function Hero({ allCards }: { allCards: Card[] }) {
         </p>
 
         <div className="mt-[9vh] grid w-full max-w-[1380px] items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(420px,1.5fr)_minmax(0,1fr)] lg:gap-12">
-          {benficaCard && (
-            <div
-              className="landing-rise landing-panel pointer-events-auto flex min-h-[290px] flex-col justify-between rounded-[20px] border border-white/10 p-7"
-              style={{ animationDelay: "900ms" }}
-            >
-              <div>
-                <h3 className="font-landing-body text-[17.5px] font-semibold text-foreground drop-shadow-[0_1px_12px_rgba(0,0,0,.7)]">
-                  Benfica
-                </h3>
-                <p className="font-landing-mono mt-1.5 text-[9.5px] uppercase tracking-[0.34em] text-[#9a9091]">
-                  Collection
-                </p>
-              </div>
-              <div className="flex flex-1 items-center justify-center py-6">
-                <img
-                  src={resolveImage(benficaCard.image_url)}
-                  alt={benficaCard.title}
-                  className="w-1/2 rounded-[5px] shadow-[0_26px_54px_-20px_rgba(0,0,0,.95),0_0_0_1px_rgba(255,255,255,.09)] transition-transform duration-[850ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)]"
-                />
-              </div>
-              <Link
-                to="/benfica"
-                className="font-landing-body self-center rounded-full border border-white/10 bg-white/[0.045] px-[19px] py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"
-              >
-                View collection
-              </Link>
-            </div>
-          )}
+          <HeroPanel title="Football" card={footballCard} to="/football" delayMs={900} />
 
           <div className="hidden min-h-[480px] lg:block" aria-hidden="true" />
 
-          {vaultCard && (
-            <div
-              className="landing-rise landing-panel pointer-events-auto flex min-h-[290px] flex-col justify-between rounded-[20px] border border-white/10 p-7"
-              style={{ animationDelay: "1050ms" }}
-            >
-              <div>
-                <h3 className="font-landing-body text-[17.5px] font-semibold text-foreground drop-shadow-[0_1px_12px_rgba(0,0,0,.7)]">
-                  The Vault
-                </h3>
-                <p className="font-landing-mono mt-1.5 text-[9.5px] uppercase tracking-[0.34em] text-[#9a9091]">
-                  Private viewing
-                </p>
-              </div>
-              <div className="flex flex-1 items-center justify-center py-6">
-                <img
-                  src={resolveImage(vaultCard.image_url)}
-                  alt={vaultCard.title}
-                  className="w-1/2 rounded-[5px] shadow-[0_26px_54px_-20px_rgba(0,0,0,.95),0_0_0_1px_rgba(255,255,255,.09)] transition-transform duration-[850ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)]"
-                />
-              </div>
-              <Link
-                to="/vault"
-                className="font-landing-body self-center rounded-full border border-white/10 bg-white/[0.045] px-[19px] py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"
-              >
-                Open the vault
-              </Link>
-            </div>
-          )}
+          <HeroPanel title="TCG" card={tcgCard} to="/tcg" delayMs={1050} />
         </div>
 
         <div

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import "lenis/dist/lenis.css";
-import { Footer } from "@/components/Footer";
 import { availableCards, cardsQueryOptions } from "@/lib/cards";
 import { useLenisScroll } from "@/components/landing/useLenisScroll";
 import { LandingNavbar } from "@/components/landing/LandingNavbar";
@@ -9,6 +8,7 @@ import { Hero } from "@/components/landing/Hero";
 import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
 import { BentoHighlights } from "@/components/landing/BentoHighlights";
 import { VaultClosingBlock } from "@/components/landing/VaultClosingBlock";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const Route = createFileRoute("/landing")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
@@ -52,7 +52,7 @@ function LandingPage() {
         <CollectionsMarquee />
         <BentoHighlights cards={bentoCards} totalCount={bentoPool.length} />
         <VaultClosingBlock />
-        <Footer />
+        <LandingFooter />
       </div>
     </div>
   );

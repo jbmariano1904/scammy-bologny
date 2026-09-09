@@ -5,6 +5,16 @@ const COLLECTIONS = [
   "Prizm",
   "Immaculate",
   "Flawless",
+  "Panini Mosaic",
+  "Bowman Chrome",
+  "Topps Finest",
+  "National Treasures",
+  "Donruss Optic",
+  "Museum Collection",
+  "Panini Select",
+  "Topps Update",
+  "Match Attax",
+  "Panini Revolution",
 ];
 
 export function CollectionsMarquee() {

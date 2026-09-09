@@ -232,6 +232,8 @@ export function Hero3DScene({ className }: { className?: string }) {
       ),
     );
 
+    let lastWidth = -1;
+
     function resize() {
       if (!container) return;
       const { width, height } = container.getBoundingClientRect();
@@ -239,6 +241,11 @@ export function Hero3DScene({ className }: { className?: string }) {
       composer.setSize(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      // Mobile browsers fire resize when the address bar hides/shows on scroll —
+      // that only changes height, so skip re-laying-out the logo unless the
+      // width crossed the small-screen breakpoint. Otherwise it visibly "jumps".
+      if (width === lastWidth) return;
+      lastWidth = width;
       const small = width < 1080;
       logoGroup.scale.setScalar(small ? 0.6 : 0.86);
       logoGroup.position.y = small ? 0.1 : -1.25;

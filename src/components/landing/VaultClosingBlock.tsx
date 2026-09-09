@@ -19,12 +19,12 @@ function useEmbers(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
       const rect = canvas!.getBoundingClientRect();
       width = canvas!.width = Math.max(1, rect.width);
       height = canvas!.height = Math.max(1, rect.height);
-      embers = Array.from({ length: Math.min(80, Math.round(width / 22)) }, () => ({
+      embers = Array.from({ length: Math.min(130, Math.round(width / 14)) }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: Math.random() * 1.5 + 0.35,
-        s: Math.random() * 0.28 + 0.06,
-        o: Math.random() * 0.5 + 0.2,
+        r: Math.random() * 1.8 + 0.4,
+        s: Math.random() * 0.32 + 0.07,
+        o: Math.random() * 0.6 + 0.25,
         ph: Math.random() * 6.28,
       }));
     }
@@ -75,14 +75,30 @@ export function VaultClosingBlock() {
 
   return (
     <div className="relative z-[16] bg-[#040304] px-6 pb-[130px] md:px-10">
-      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[10px] border border-white/[0.12] bg-gradient-to-b from-white/[0.035] via-[rgba(4,3,4,.6)] to-[#040304] px-6 py-20 text-center md:px-12 md:py-[120px]">
+      <div className="scan-line relative mx-auto max-w-[1400px] overflow-hidden rounded-[10px] border border-white/[0.12] bg-gradient-to-b from-white/[0.035] via-[rgba(4,3,4,.6)] to-[#040304] px-6 py-20 text-center md:px-12 md:py-[120px]">
+        <div
+          className="grid-bg pointer-events-none absolute inset-0 opacity-30"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: "radial-gradient(oklch(0.15 0.1 25 / 0.35), transparent 70%)",
+          }}
+          aria-hidden="true"
+        />
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
         <div
-          className="pointer-events-none absolute left-1/2 top-[34%] h-full w-[70%] -translate-x-1/2 -translate-y-1/2 blur-[20px]"
+          className="pointer-events-none absolute left-1/2 top-[38%] h-[130%] w-[85%] -translate-x-1/2 -translate-y-1/2 blur-[30px]"
           style={{
-            background: "radial-gradient(42% 38% at 50% 50%, rgba(255,70,40,.22), transparent 70%)",
+            background: "radial-gradient(46% 42% at 50% 50%, rgba(255,70,40,.38), transparent 72%)",
             mixBlendMode: "screen",
           }}
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ boxShadow: "inset 0 0 140px 40px rgba(4,3,4,.85)" }}
           aria-hidden="true"
         />
         <span className="landing-vault-corner tl" />

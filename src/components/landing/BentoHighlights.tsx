@@ -27,15 +27,23 @@ function BentoCell({
           {flag}
         </span>
       )}
-      <div className="relative h-full w-full overflow-hidden rounded-lg">
+      <div className="relative h-full w-full overflow-hidden rounded-lg bg-[#0a0708]">
+        {/* blurred fill so the frame never feels empty, without cropping the real artwork */}
+        <img
+          src={resolveImage(card.image_url)}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-125 object-cover opacity-40 blur-2xl"
+        />
+        <div className="absolute inset-0 bg-[#040304]/55" />
         <img
           src={resolveImage(card.image_url)}
           alt={card.title}
           width={640}
           height={853}
-          className="h-full w-full object-cover opacity-[0.74] transition-[transform,opacity] duration-[1200ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] group-hover:scale-105 group-hover:opacity-[0.96]"
+          className="absolute inset-0 h-full w-full object-contain p-4 drop-shadow-[0_20px_40px_rgba(0,0,0,.7)] transition-transform duration-[1200ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] group-hover:scale-105 md:p-5"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#040304] via-transparent to-transparent [background-image:linear-gradient(180deg,transparent_32%,rgba(4,3,4,.94))]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#040304] via-transparent to-transparent [background-image:linear-gradient(180deg,transparent_58%,rgba(4,3,4,.92))]" />
         <div className="absolute bottom-0 left-0 right-0 p-5">
           <h3 className="font-landing-body text-sm font-medium text-foreground">{card.title}</h3>
           <p className="font-landing-mono mt-1 text-[9.5px] uppercase tracking-[0.22em] text-[#6d6465]">

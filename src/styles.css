@@ -417,7 +417,7 @@
   }
 
   .landing-marquee-track {
-    animation: landing-marquee-scroll 34s linear infinite;
+    animation: landing-marquee-scroll 90s linear infinite;
   }
 
   @keyframes landing-marquee-scroll {
