@@ -12,6 +12,20 @@ import tcgLorcana from "@/assets/card-tcg-lorcana.jpg";
 
 export const VINTED_URL = "https://www.vinted.pt/member/281605045";
 
+/**
+ * Hoje as compras fecham no Vinted; quando o checkout próprio existir,
+ * mudar só isto para "internal" — nenhum componente que usa getShopEntry()
+ * precisa de redesenho.
+ */
+export const CHECKOUT_MODE: "vinted" | "internal" = "vinted";
+
+export function getShopEntry(): { href: string; label: string; external: boolean } {
+  if (CHECKOUT_MODE === "internal") {
+    return { href: "/shop", label: "Shop the Vault", external: false };
+  }
+  return { href: VINTED_URL, label: "Browse on Vinted", external: true };
+}
+
 export type CardCategory = string;
 
 export type CardStatus = "available" | "sold" | "hidden";

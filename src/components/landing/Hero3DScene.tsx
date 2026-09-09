@@ -1,0 +1,296 @@
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
+import { EffectComposer, RenderPass, EffectPass, BloomEffect, BlendFunction } from "postprocessing";
+
+const LOGO_TEXTURE_URL = "/brand/scammy-mark.png";
+
+/**
+ * Background: a real room (back wall + floor lit by RectAreaLight panels) so the
+ * logo reads as photographed rather than pasted over a glow, plus a low-intensity,
+ * luminance-thresholded bloom pass so only the brightest specular hits on the
+ * metal itself bleed light — the room gives the space, the bloom gives the sheen.
+ * Picked over a reflective-floor and a disc-behind-the-logo bloom alternative
+ * during the SPEC-landing-completa.md investigation step.
+ */
+function createRoom(scene: THREE.Scene) {
+  RectAreaLightUniformsLib.init();
+  const group = new THREE.Group();
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x0a0607, roughness: 1, metalness: 0 });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(44, 26), wallMat);
+  wall.position.set(0, 2, -7);
+  group.add(wall);
+
+  const floorMat = new THREE.MeshStandardMaterial({
+    color: 0x070405,
+    roughness: 0.92,
+    metalness: 0.05,
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 30), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, -3, -2);
+  group.add(floor);
+
+  const keyPanel = new THREE.RectAreaLight(0xfff0e4, 46, 3.2, 1.8);
+  keyPanel.position.set(0.6, 6.2, 2.4);
+  keyPanel.lookAt(0, -1.25, 0);
+  group.add(keyPanel);
+
+  const kickPanel = new THREE.RectAreaLight(0xff3a1e, 70, 2.4, 4.2);
+  kickPanel.position.set(-5.6, 1.2, -3.8);
+  kickPanel.lookAt(0, -1, -1);
+  group.add(kickPanel);
+
+  const fillPanel = new THREE.RectAreaLight(0x8fa8ff, 22, 2.6, 3.2);
+  fillPanel.position.set(5.2, -0.4, 2.6);
+  fillPanel.lookAt(0, -1.25, 0);
+  group.add(fillPanel);
+
+  // the key panel itself reads as a soft rectangle of light on the wall
+  const panelMat = new THREE.MeshBasicMaterial({
+    color: 0xfff0e4,
+    transparent: true,
+    opacity: 0.9,
+  });
+  const keyPanelMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8), panelMat);
+  keyPanelMesh.position.copy(keyPanel.position);
+  keyPanelMesh.lookAt(0, -1.25, 0);
+  group.add(keyPanelMesh);
+
+  scene.add(group);
+
+  return {
+    dispose() {
+      wallMat.dispose();
+      floorMat.dispose();
+      panelMat.dispose();
+      wall.geometry.dispose();
+      floor.geometry.dispose();
+      keyPanelMesh.geometry.dispose();
+      scene.remove(group);
+    },
+  };
+}
+
+export function Hero3DScene({ className }: { className?: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.setClearColor(0x000000, 0);
+    container.appendChild(renderer.domElement);
+    renderer.domElement.style.position = "absolute";
+    renderer.domElement.style.inset = "0";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050405, 0.05);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, 0.2, 10);
+
+    // canvas-generated studio environment, for reflections in the metal logo
+    const envCanvas = document.createElement("canvas");
+    envCanvas.width = 1024;
+    envCanvas.height = 512;
+    const eg = envCanvas.getContext("2d")!;
+    eg.fillStyle = "#060506";
+    eg.fillRect(0, 0, 1024, 512);
+    const paint = (x: number, y: number, r: number, c0: string) => {
+      const g = eg.createRadialGradient(x, y, 10, x, y, r);
+      g.addColorStop(0, c0);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      eg.fillStyle = g;
+      eg.fillRect(0, 0, 1024, 512);
+    };
+    paint(512, 60, 240, "#ffd8cc");
+    paint(200, 300, 200, "#ff5a3c");
+    paint(830, 320, 190, "#8a1a12");
+    const envTex = new THREE.Texture(envCanvas);
+    envTex.mapping = THREE.EquirectangularReflectionMapping;
+    envTex.colorSpace = THREE.SRGBColorSpace;
+    envTex.needsUpdate = true;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envRT = pmrem.fromEquirectangular(envTex);
+    scene.environment = envRT.texture;
+    envTex.dispose();
+    pmrem.dispose();
+
+    const logoGroup = new THREE.Group();
+    scene.add(logoGroup);
+    const logoDisposables: Array<{ dispose: () => void }> = [];
+    const texLoader = new THREE.TextureLoader();
+    texLoader.load(LOGO_TEXTURE_URL, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+      const SIZE = 3.05;
+      const LAYERS = 64;
+      const STEP = 0.0055;
+      const geo = new THREE.PlaneGeometry(SIZE, SIZE);
+      logoDisposables.push(geo);
+      for (let i = 0; i < LAYERS; i++) {
+        const isFront = i === LAYERS - 1;
+        const mat: THREE.Material = isFront
+          ? new THREE.MeshPhysicalMaterial({
+              map: tex,
+              transparent: true,
+              alphaTest: 0.5,
+              metalness: 0.85,
+              roughness: 0.16,
+              clearcoat: 1,
+              clearcoatRoughness: 0.05,
+              envMapIntensity: 1.9,
+            })
+          : new THREE.MeshStandardMaterial({
+              map: tex,
+              transparent: true,
+              alphaTest: 0.5,
+              color: new THREE.Color(0.26, 0.038, 0.03),
+              metalness: 0.94,
+              roughness: 0.34,
+              envMapIntensity: 1.25,
+            });
+        logoDisposables.push(mat);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.z = (i - (LAYERS - 1)) * STEP;
+        logoGroup.add(mesh);
+      }
+    });
+
+    const DUST_N = 420;
+    const dustPos = new Float32Array(DUST_N * 3);
+    const dustSpeed = new Float32Array(DUST_N);
+    for (let i = 0; i < DUST_N; i++) {
+      const r = Math.pow(Math.random(), 0.6) * 2.9;
+      const a = Math.random() * Math.PI * 2;
+      dustPos[i * 3] = Math.cos(a) * r;
+      dustPos[i * 3 + 1] = -2.6 + Math.random() * 7.4;
+      dustPos[i * 3 + 2] = Math.sin(a) * r - 1.2;
+      dustSpeed[i] = 0.0014 + Math.random() * 0.0036;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+    const dust = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({
+        color: 0xffb49a,
+        size: 0.03,
+        transparent: true,
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true,
+      }),
+    );
+    scene.add(dust);
+
+    const key = new THREE.SpotLight(0xfff0e4, 16, 30, Math.PI / 9, 0.42, 1.6);
+    key.position.set(0.5, 7.6, 4.2);
+    scene.add(key, key.target);
+    const kick = new THREE.SpotLight(0xff3a1e, 22, 24, Math.PI / 7, 0.6, 1.7);
+    kick.position.set(-5.2, 1.4, -3.4);
+    scene.add(kick, kick.target);
+    const fill = new THREE.SpotLight(0xbdd2ff, 5, 24, Math.PI / 6, 0.7, 1.6);
+    fill.position.set(4.6, -0.8, 3.0);
+    scene.add(fill, fill.target);
+    const back = new THREE.PointLight(0xff7a4a, 6, 10, 2);
+    back.position.set(0, 0.6, -2.2);
+    scene.add(back);
+    scene.add(new THREE.HemisphereLight(0x241c1d, 0x060405, 0.34));
+
+    const room = createRoom(scene);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(
+      new EffectPass(
+        camera,
+        new BloomEffect({
+          blendFunction: BlendFunction.ADD,
+          mipmapBlur: true,
+          luminanceThreshold: 0.78,
+          luminanceSmoothing: 0.25,
+          intensity: 0.55,
+          radius: 0.5,
+        }),
+      ),
+    );
+
+    function resize() {
+      if (!container) return;
+      const { width, height } = container.getBoundingClientRect();
+      renderer.setSize(width, height);
+      composer.setSize(width, height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      const small = width < 1080;
+      logoGroup.scale.setScalar(small ? 0.6 : 0.86);
+      logoGroup.position.y = small ? 0.1 : -1.25;
+      camera.position.z = small ? 12.5 : 10.6;
+    }
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(container);
+
+    const clock = new THREE.Clock();
+    let rafId = 0;
+
+    function frame() {
+      rafId = requestAnimationFrame(frame);
+      const t = clock.getElapsedTime();
+
+      logoGroup.rotation.y = reduced ? 0 : Math.sin(t * 0.24) * 0.62;
+
+      key.target.position.copy(logoGroup.position);
+      kick.target.position.copy(logoGroup.position);
+      fill.target.position.copy(logoGroup.position);
+
+      if (!reduced) {
+        const arr = dustGeo.attributes.position.array as Float32Array;
+        for (let i = 0; i < DUST_N; i++) {
+          arr[i * 3 + 1] += dustSpeed[i];
+          if (arr[i * 3 + 1] > 5.2) arr[i * 3 + 1] = -2.6;
+        }
+        dustGeo.attributes.position.needsUpdate = true;
+      }
+
+      composer.render();
+    }
+
+    if (reduced) {
+      composer.render();
+    } else {
+      rafId = requestAnimationFrame(frame);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      composer.dispose();
+      room.dispose();
+      logoDisposables.forEach((d) => d.dispose());
+      dustGeo.dispose();
+      envRT.dispose();
+      renderer.dispose();
+      container?.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return <div ref={containerRef} className={className} aria-hidden="true" />;
+}

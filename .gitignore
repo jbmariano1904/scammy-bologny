@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local tooling state — not project content
+.claude/worktrees/
+supabase/.temp/
