@@ -41,8 +41,11 @@ export const Route = createFileRoute("/benfica")({
         content:
           "Premium Benfica trading cards: legends, current squad, rookies, rare autos and numbered.",
       },
-      { property: "og:title", content: "Benfica Cards — Scammy Collectors" },
-      { property: "og:description", content: "The deepest Benfica card vault in Portugal." },
+      { property: "og:title", content: "E Pluribus Unum — Benfica Collection | Scammy Collectors" },
+      {
+        property: "og:description",
+        content: "SL Benfica, glória eterna. Legends, current squad, rookies and rare patch autos.",
+      },
     ],
   }),
   component: BenficaPage,
@@ -73,10 +76,10 @@ function BenficaPage() {
         <Particles count={15} />
         <div className="relative mx-auto max-w-7xl">
           <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-            Glória Eterna
+            SL Benfica · Glória Eterna
           </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-chrome leading-tight">
-            <span className="text-neon">Benfica</span> Vault
+          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground leading-tight">
+            E Pluribus Unum
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
             From Eusébio to the Seixal academy of today. Legends, current squad, rookies and rare

@@ -15,35 +15,20 @@ import {
 } from "@/components/ui/breadcrumb";
 import {
   availableCards,
-  cardMarkers,
+  badgeToneClasses,
+  cardBadges,
   cardParallel,
   cardPlayers,
   cardQuantity,
   cardsQueryOptions,
   cardLink,
   cardTeams,
-  hasCardTag,
   resolveImage,
   VINTED_URL,
-  type CardMarkerTone,
 } from "@/lib/cards";
 import { trackCardView, trackVintedClick } from "@/lib/tracking";
 
 const SITE_ORIGIN = "https://scammycollectors.lovable.app";
-
-const markerToneClasses: Record<CardMarkerTone, string> = {
-  neon: "border-[oklch(0.58_0.24_25/0.45)] bg-[oklch(0.58_0.24_25/0.12)] text-neon",
-  cyan: "border-cyan-300/60 bg-cyan-500/15 text-cyan-200",
-  amber: "border-amber-300/60 bg-amber-500/15 text-amber-200",
-  fuchsia: "border-fuchsia-300/60 bg-fuchsia-500/15 text-fuchsia-200",
-  lime: "border-lime-300/60 bg-lime-400/15 text-lime-200",
-  rose: "border-rose-300/60 bg-rose-500/15 text-rose-200",
-  violet: "border-violet-300/60 bg-violet-500/15 text-violet-200",
-  blue: "border-blue-300/60 bg-blue-500/15 text-blue-200",
-  emerald: "border-emerald-300/60 bg-emerald-500/15 text-emerald-200",
-  orange: "border-orange-300/60 bg-orange-500/15 text-orange-200",
-  slate: "border-slate-300/50 bg-slate-400/15 text-slate-200",
-};
 
 const CATEGORY_INFO: Record<
   string,
@@ -130,7 +115,7 @@ export const Route = createFileRoute("/card/$slug")({
   notFoundComponent: () => (
     <PageShell>
       <div className="mx-auto max-w-3xl px-6 py-32 text-center">
-        <h1 className="display-font text-4xl text-chrome">Card not found</h1>
+        <h1 className="display-font text-4xl text-foreground">Card not found</h1>
         <p className="mt-3 text-muted-foreground">This card may have been sold or moved.</p>
         <Link to="/" className="mt-6 inline-flex btn-neon px-6 py-3 rounded-md font-semibold">
           Back home
@@ -141,7 +126,7 @@ export const Route = createFileRoute("/card/$slug")({
   errorComponent: ({ error }) => (
     <PageShell>
       <div className="mx-auto max-w-3xl px-6 py-32 text-center">
-        <h1 className="display-font text-4xl text-chrome">Something went wrong</h1>
+        <h1 className="display-font text-4xl text-foreground">Something went wrong</h1>
         <p className="mt-3 text-muted-foreground">{error.message}</p>
       </div>
     </PageShell>
@@ -153,10 +138,10 @@ function InfoTile({ label, value, mono }: { label: string; value: string; mono?:
   if (!value) return null;
   return (
     <div className="surface-glass rounded-md p-3">
-      <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground display-font mb-1">
+      <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground display-font mb-1.5">
         {label}
       </p>
-      <p className={`text-sm text-chrome-bright ${mono ? "font-mono" : ""}`}>{value}</p>
+      <p className={`text-sm font-semibold text-foreground ${mono ? "font-mono" : ""}`}>{value}</p>
     </div>
   );
 }
@@ -176,11 +161,8 @@ function CardPage() {
 
   const gallery = [card.image_url, ...(card.extra_images ?? []).filter(Boolean)];
   const [activeImg, setActiveImg] = useState(0);
-  const tagLabels = ["Rookie", "Patch", "Special Parallel", "Insert"].filter((tag) =>
-    hasCardTag(card, tag),
-  );
   const parallel = cardParallel(card);
-  const markers = cardMarkers(card);
+  const badges = cardBadges(card);
 
   const router = useRouter();
   const canGoBack = router.history.canGoBack();
@@ -267,49 +249,40 @@ function CardPage() {
             </div>
 
             <div>
-              <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-3">
+              <p className="display-font text-xs uppercase tracking-[0.22em] text-neon mb-3">
                 {[cardTeams(card).join(", ") || card.team, card.subcategory, card.collection]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <h1 className="display-font text-3xl md:text-5xl font-black text-chrome leading-tight">
+              <h1 className="display-font text-3xl md:text-5xl font-black text-foreground leading-tight">
                 {card.title}
               </h1>
               {card.card_number && (
                 <p className="font-mono mt-2 text-sm text-muted-foreground">
-                  № <span className="text-chrome-bright">{card.card_number}</span>
+                  № <span className="text-foreground">{card.card_number}</span>
                 </p>
               )}
 
               <div className="mt-6 flex flex-wrap gap-2">
-                {markers.map((marker) => (
+                {badges.map((badge) => (
                   <span
-                    key={marker.key}
-                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border ${markerToneClasses[marker.tone]}`}
+                    key={badge.key}
+                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses[badge.tier]}`}
                   >
-                    {marker.label}
+                    {badge.label}
                   </span>
                 ))}
-                {tagLabels.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border border-[oklch(0.58_0.24_25/0.35)] bg-[oklch(0.58_0.24_25/0.12)] text-neon"
-                  >
-                    {tag}
-                  </span>
-                ))}
-                {card.is_case_hit && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] bg-cyan-500 text-black">
-                    Case Hit
-                  </span>
-                )}
                 {card.subcategory && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border border-border bg-card text-chrome-bright">
+                  <span
+                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses.common}`}
+                  >
                     {card.subcategory}
                   </span>
                 )}
                 {card.collection && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border border-border bg-card text-chrome-bright">
+                  <span
+                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses.common}`}
+                  >
                     {card.collection}
                   </span>
                 )}
@@ -317,16 +290,16 @@ function CardPage() {
 
               {card.is_nfs ? (
                 <div className="mt-8 surface-glass rounded-xl p-6 border-border">
-                  <span className="inline-flex items-center rounded-md border border-border px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                  <span className="inline-flex items-center rounded-md border border-border px-4 py-2 text-xs font-bold uppercase tracking-[0.22em] text-muted-foreground">
                     Not for sale
                   </span>
                 </div>
               ) : (
                 <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
-                  <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
+                  <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground display-font mb-2">
                     Price
                   </p>
-                  <p className="font-mono text-5xl font-black text-neon">€{card.price}</p>
+                  <p className="font-mono text-neon-crisp text-5xl font-black">€{card.price}</p>
                 </div>
               )}
 

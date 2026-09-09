@@ -37,7 +37,7 @@ function VintedPage() {
           <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Live Inventory
           </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-chrome leading-tight">
+          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground leading-tight">
             Shop our full <span className="text-neon">Vinted</span> store
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -84,7 +84,7 @@ function VintedPage() {
           </div>
 
           <div className="mt-16 surface-glass rounded-2xl p-10 text-center border-[oklch(0.58_0.24_25/0.3)]">
-            <h3 className="display-font text-2xl md:text-3xl font-bold text-chrome">
+            <h3 className="display-font text-2xl md:text-3xl font-bold text-foreground">
               That's just a taste.
             </h3>
             <p className="mt-3 text-muted-foreground">

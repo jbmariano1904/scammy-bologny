@@ -52,7 +52,7 @@ function TcgPage() {
           <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Trading Card Games
           </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-chrome">
+          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground">
             <span className="text-neon">TCG</span> Universe
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">

@@ -58,7 +58,7 @@ function BoxesCasesPage() {
           <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Sealed Product
           </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-chrome leading-tight">
+          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground leading-tight">
             Boxes <span className="text-neon">& Cases</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">

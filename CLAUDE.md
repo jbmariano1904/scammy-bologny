@@ -46,7 +46,7 @@ Os títulos grandes usam peso 800, `line-height` entre 0.9 e 1.05 conforme o tam
 
 ## Classes utilitárias do projeto
 
-**Texto.** `.text-chrome` aplica o gradiente metálico ao texto e é a escolha por defeito para títulos. `.text-neon` dá cor néon com halo de texto, para palavras em destaque dentro de um título ou para ligações.
+**Texto.** Títulos de secção e de página são brancos puros (`text-foreground`), peso 800 — não `.text-chrome`. O gradiente metálico de `.text-chrome` só lê bem quando há luz por trás a justificá-lo (o hero 3D da `/landing`, o ecrã do `/vault`); sobre fundo liso fica cinzento apagado e ilegível. `.text-neon` dá cor néon com halo de texto, para palavras em destaque dentro de um título ou para ligações.
 
 **Superfícies.** `.surface-glass` é vidro fosco com blur de 20px e contorno subtil, usado na navbar, em painéis e caixas de informação. `.surface-card` é o cartão sólido com sombra profunda que ao hover ganha contorno néon e sobe quatro pixéis.
 
@@ -62,9 +62,11 @@ Os títulos grandes usam peso 800, `line-height` entre 0.9 e 1.05 conforme o tam
 
 **Grelhas de produto.** `grid gap-6 sm:grid-cols-2 lg:grid-cols-4` na homepage, `lg:grid-cols-3` nas páginas de categoria.
 
-**Cartões de produto.** Imagem em `aspect-[3/4]` que faz zoom a 110% em 700ms no hover, gradiente escuro por cima vindo de baixo, etiquetas no canto superior esquerdo, preço em vidro escuro no canto inferior direito, e o título muda para néon quando o cartão está em hover.
+**Cartões de produto.** Imagem em `aspect-[3/4]` que faz zoom a 110% em 700ms no hover, gradiente escuro por cima vindo de baixo, até 3 etiquetas no canto superior esquerdo (por ordem de importância — `cardBadges()` em `lib/cards.ts`; o resto só aparece na página de detalhe), preço em branco sobre vidro escuro no canto inferior direito, e o título muda para néon quando o cartão está em hover.
 
-**Hero.** Altura de ecrã inteiro com imagem de fundo a 50% de opacidade, gradiente triplo por cima, grelha, partículas, e depois o título com partes em `text-chrome` alternadas com uma palavra em `text-neon italic`.
+**Etiquetas / badges.** Uma única cor de destaque — vermelho — em três intensidades, nunca por categoria: `solid` (fundo vermelho sólido, só para "Featured"), `hit` (vidro escuro, borda vermelha viva, glow subtil — para achados genuínos: case hit, numerado, graded, autógrafo), `common` (vidro escuro, borda vermelha ténue, sem glow — para o resto). A distinção entre tipos de etiqueta faz-se pelo texto, nunca pela cor. Definido em `badgeToneClasses`/`cardBadges` (`lib/cards.ts`), partilhado pela grelha (`CardItem`) e pela página de carta.
+
+**Hero.** Altura de ecrã inteiro com imagem de fundo a 50% de opacidade, gradiente triplo por cima, grelha, partículas, e depois o título com uma palavra em `text-neon italic` — o resto do título é branco (`text-foreground`); a homepage é a única excepção que ainda usa `text-chrome` num título grande, porque assenta sobre a imagem de fundo iluminada.
 
 **Filtros.** Pílulas `rounded-full` que trocam para `badge-neon` quando ativas, com o estado guardado nos parâmetros de pesquisa do URL através de `zodValidator`.
 
@@ -74,4 +76,4 @@ Confiante, direto e com humor de colecionador. O slogan da casa é "Where the on
 
 ## Regras a não quebrar
 
-Nunca usar fundos claros nem inverter o esquema para modo claro, porque o site é permanentemente escuro. Nunca introduzir uma cor de destaque que não seja o vermelho néon, salvo nas etiquetas de raridade que já têm paleta própria definida em `markerToneClasses`. Nunca usar sombras neutras onde deve haver brilho néon. Manter o crómio para títulos e o néon para ação, sem os trocar. Todas as animações usam `cubic-bezier(0.4, 0, 0.2, 1)` e duram entre 300 e 700ms.
+Nunca usar fundos claros nem inverter o esquema para modo claro, porque o site é permanentemente escuro. Nunca introduzir uma cor de destaque que não seja o vermelho néon — sem excepção; as etiquetas de raridade já não têm paleta própria, usam as três intensidades de vermelho descritas acima. Nunca usar sombras neutras onde deve haver brilho néon. O crómio fica reservado a contextos com luz por trás a justificá-lo, nunca como cor por defeito de título; o néon é para ação e para o texto que precisa de se destacar. Todas as animações usam `cubic-bezier(0.4, 0, 0.2, 1)` e duram entre 300 e 700ms.

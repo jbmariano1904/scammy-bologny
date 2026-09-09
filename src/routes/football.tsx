@@ -75,7 +75,7 @@ function FootballPage() {
           <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Worldwide
           </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-chrome">
+          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground">
             Rest of <span className="text-neon">Football</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">

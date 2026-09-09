@@ -312,6 +312,90 @@ export function cardMarkers(
   return markers;
 }
 
+/**
+ * Unified badge system: every pill on a card (grid or detail page) is one
+ * accent color — red — at one of three intensities. Color used to carry
+ * meaning (cyan/amber/fuchsia/...); now only text and intensity do.
+ */
+export type CardBadgeTier = "solid" | "hit" | "common";
+export type CardBadge = { key: string; label: string; tier: CardBadgeTier };
+
+// Markers that signal a genuine "hit" — worth the brighter border + glow.
+// Everything else (Rookie, Patch, New, jersey #, colour match...) is common.
+const HIT_MARKER_KEYS = new Set([
+  "numbered",
+  "numbered-guaranteed",
+  "pack-1-numbered",
+  "pack-2-numbered",
+  "graded",
+  "hand-signed",
+  "on-card-auto",
+  "sticker-auto",
+  "auto-guaranteed",
+  "patch-or-auto-guaranteed",
+  "pack-auto-or-patch",
+]);
+
+// Lower number = shown first, and kept when a grid card caps at 3 badges.
+const BADGE_PRIORITY: Record<string, number> = {
+  "case-hit": 1,
+  featured: 2,
+  numbered: 3,
+  "numbered-guaranteed": 3,
+  "pack-1-numbered": 3,
+  "pack-2-numbered": 3,
+  graded: 4,
+  "hand-signed": 5,
+  "on-card-auto": 5,
+  "sticker-auto": 5,
+  "auto-guaranteed": 5,
+  "patch-or-auto-guaranteed": 5,
+  "pack-auto-or-patch": 5,
+  "tag-Rookie": 6,
+  "match-worn": 7,
+  "tag-Patch": 8,
+  new: 9,
+  "tag-Special Parallel": 10,
+  "tag-Insert": 10,
+  "jersey-number": 11,
+  "colour-match": 11,
+};
+
+const EXTRA_TAG_BADGES = ["Rookie", "Patch", "Special Parallel", "Insert"] as const;
+
+/** Full, priority-ordered badge list for a card. Grid cards slice to 3; the detail page shows all. */
+export function cardBadges(card: Card): CardBadge[] {
+  const badges: CardBadge[] = [];
+
+  if (card.is_case_hit) badges.push({ key: "case-hit", label: "Case Hit", tier: "hit" });
+  if (card.featured) badges.push({ key: "featured", label: "Featured", tier: "solid" });
+
+  for (const m of cardMarkers(card)) {
+    badges.push({
+      key: m.key,
+      label: m.label,
+      tier: HIT_MARKER_KEYS.has(m.key) ? "hit" : "common",
+    });
+  }
+
+  for (const tag of EXTRA_TAG_BADGES) {
+    if (hasCardTag(card, tag)) {
+      badges.push({ key: `tag-${tag}`, label: tag === "Rookie" ? "RC" : tag, tier: "common" });
+    }
+  }
+
+  if (card.is_new) badges.push({ key: "new", label: "New", tier: "common" });
+
+  return badges.sort((a, b) => (BADGE_PRIORITY[a.key] ?? 99) - (BADGE_PRIORITY[b.key] ?? 99));
+}
+
+export const badgeToneClasses: Record<CardBadgeTier, string> = {
+  solid:
+    "border-transparent bg-[oklch(0.58_0.24_25)] text-white shadow-[0_0_12px_oklch(0.58_0.24_25/0.5)]",
+  hit: "border-[oklch(0.58_0.24_25/0.55)] bg-black/60 text-white shadow-[0_0_10px_oklch(0.58_0.24_25/0.3)]",
+  common: "border-[oklch(0.58_0.24_25/0.28)] bg-black/60 text-white",
+};
+
 export function sortCards(cards: Card[], sort: CardSort): Card[] {
   return [...cards].sort((a, b) => {
     if (sort === "price-asc") return a.price - b.price;
