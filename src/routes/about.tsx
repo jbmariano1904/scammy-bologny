@@ -10,7 +10,8 @@ export const Route = createFileRoute("/about")({
       { title: "About — Scammy Collectors" },
       {
         name: "description",
-        content: "The story of Scammy Collectors: a trusted Portuguese sports card brand built by collectors, for collectors.",
+        content:
+          "The story of Scammy Collectors: a trusted Portuguese sports card brand built by collectors, for collectors.",
       },
       { property: "og:title", content: "About Scammy Collectors" },
       {
@@ -29,7 +30,7 @@ function AboutPage() {
         <Particles count={20} />
         <div className="relative mx-auto max-w-4xl text-center">
           <LogoMark className="h-20 w-20 mx-auto mb-6 pulse-neon rounded-full" />
-          <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-4">
+          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Our Story
           </p>
           <h1 className="display-font text-5xl md:text-7xl font-black text-chrome leading-tight">
@@ -86,7 +87,7 @@ function AboutPage() {
             <h3 className="display-font text-2xl md:text-3xl font-bold text-chrome italic">
               "The only thing we're ripping off — is card packs."
             </h3>
-            <p className="mt-4 text-sm text-muted-foreground display-font uppercase tracking-widest">
+            <p className="mt-4 text-sm text-muted-foreground display-font uppercase tracking-[0.4em]">
               — Scammy Collectors
             </p>
             <Link

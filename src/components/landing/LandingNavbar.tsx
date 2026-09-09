@@ -66,7 +66,7 @@ export function LandingNavbar() {
               linkRefs.current[i] = el;
             }}
             onPointerEnter={(e) => moveTo(e.currentTarget)}
-            className="font-landing-body text-[12.5px] text-[#a9a0a1] transition-colors duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:text-foreground"
+            className="text-[12.5px] text-[#a9a0a1] transition-colors duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:text-foreground"
             style={{ textShadow: "0 1px 10px rgba(0,0,0,.8)" }}
           >
             {link.label}
@@ -78,7 +78,7 @@ export function LandingNavbar() {
         href={VINTED_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="font-landing-body inline-flex shrink-0 items-center gap-1.5 text-xs text-neon opacity-85 transition-opacity hover:opacity-100"
+        className="inline-flex shrink-0 items-center gap-1.5 text-xs text-neon opacity-85 transition-opacity hover:opacity-100"
       >
         Shop on Vinted <ExternalLink className="h-3 w-3" />
       </a>

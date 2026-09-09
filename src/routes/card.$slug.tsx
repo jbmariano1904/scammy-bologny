@@ -149,14 +149,14 @@ export const Route = createFileRoute("/card/$slug")({
   component: CardPage,
 });
 
-function InfoTile({ label, value }: { label: string; value: string }) {
+function InfoTile({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   if (!value) return null;
   return (
     <div className="surface-glass rounded-md p-3">
-      <p className="text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1">
+      <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground display-font mb-1">
         {label}
       </p>
-      <p className="text-sm text-chrome-bright">{value}</p>
+      <p className={`text-sm text-chrome-bright ${mono ? "font-mono" : ""}`}>{value}</p>
     </div>
   );
 }
@@ -267,7 +267,7 @@ function CardPage() {
             </div>
 
             <div>
-              <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-3">
+              <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-3">
                 {[cardTeams(card).join(", ") || card.team, card.subcategory, card.collection]
                   .filter(Boolean)
                   .join(" · ")}
@@ -276,7 +276,7 @@ function CardPage() {
                 {card.title}
               </h1>
               {card.card_number && (
-                <p className="mt-2 text-sm text-muted-foreground display-font tracking-wider">
+                <p className="font-mono mt-2 text-sm text-muted-foreground">
                   № <span className="text-chrome-bright">{card.card_number}</span>
                 </p>
               )}
@@ -285,7 +285,7 @@ function CardPage() {
                 {markers.map((marker) => (
                   <span
                     key={marker.key}
-                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border ${markerToneClasses[marker.tone]}`}
+                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border ${markerToneClasses[marker.tone]}`}
                   >
                     {marker.label}
                   </span>
@@ -293,23 +293,23 @@ function CardPage() {
                 {tagLabels.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-[oklch(0.58_0.24_25/0.35)] bg-[oklch(0.58_0.24_25/0.12)] text-neon"
+                    className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border border-[oklch(0.58_0.24_25/0.35)] bg-[oklch(0.58_0.24_25/0.12)] text-neon"
                   >
                     {tag}
                   </span>
                 ))}
                 {card.is_case_hit && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest bg-cyan-500 text-black">
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] bg-cyan-500 text-black">
                     Case Hit
                   </span>
                 )}
                 {card.subcategory && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border border-border bg-card text-chrome-bright">
                     {card.subcategory}
                   </span>
                 )}
                 {card.collection && (
-                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-widest border border-border bg-card text-chrome-bright">
+                  <span className="px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.4em] border border-border bg-card text-chrome-bright">
                     {card.collection}
                   </span>
                 )}
@@ -323,10 +323,10 @@ function CardPage() {
                 </div>
               ) : (
                 <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground display-font mb-2">
+                  <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
                     Price
                   </p>
-                  <p className="display-font text-5xl font-black text-neon">€{card.price}</p>
+                  <p className="font-mono text-5xl font-black text-neon">€{card.price}</p>
                 </div>
               )}
 
@@ -350,7 +350,7 @@ function CardPage() {
                 {parallel && <InfoTile label="Card type / parallel" value={parallel} />}
                 {card.patch_type && <InfoTile label="Patch" value={card.patch_type} />}
                 {card.is_numbered && (
-                  <InfoTile label="Numbered" value={card.card_number || "Numbered card"} />
+                  <InfoTile label="Numbered" value={card.card_number || "Numbered card"} mono />
                 )}
                 {card.is_graded && (
                   <InfoTile
@@ -362,6 +362,7 @@ function CardPage() {
                     ]
                       .filter(Boolean)
                       .join(" · ")}
+                    mono
                   />
                 )}
               </div>

@@ -184,7 +184,7 @@ export function Navbar() {
               </Link>
             ))}
 
-            <p className="display-font mt-2 px-4 pb-1 pt-3 text-xs uppercase tracking-[0.3em] text-neon">
+            <p className="display-font mt-2 px-4 pb-1 pt-3 text-xs uppercase tracking-[0.4em] text-neon">
               Shop
             </p>
             {shopItems.map((item) => (

@@ -54,11 +54,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** Crop the source image to the pixel rect from react-easy-crop and return a JPEG/PNG Blob */
-async function cropToBlob(
-  src: string,
-  area: Area,
-  mime: string,
-): Promise<Blob> {
+async function cropToBlob(src: string, area: Area, mime: string): Promise<Blob> {
   const img = await loadImage(src);
   const canvas = document.createElement("canvas");
   // Cap longest side at 2000px to keep file size reasonable
@@ -68,17 +64,7 @@ async function cropToBlob(
   canvas.height = Math.round(area.height * scale);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas not supported");
-  ctx.drawImage(
-    img,
-    area.x,
-    area.y,
-    area.width,
-    area.height,
-    0,
-    0,
-    canvas.width,
-    canvas.height,
-  );
+  ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height);
   const outMime = mime === "image/png" ? "image/png" : "image/jpeg";
   return new Promise((resolve, reject) => {
     canvas.toBlob(
@@ -122,13 +108,11 @@ export function ImageUploader({
       try {
         const ext = extFromType(mime);
         const key = randomKey(ext);
-        const { error: uploadError } = await supabase.storage
-          .from(BUCKET)
-          .upload(key, blob, {
-            cacheControl: "31536000",
-            contentType: mime,
-            upsert: false,
-          });
+        const { error: uploadError } = await supabase.storage.from(BUCKET).upload(key, blob, {
+          cacheControl: "31536000",
+          contentType: mime,
+          upsert: false,
+        });
         if (uploadError) throw uploadError;
         const { data } = supabase.storage.from(BUCKET).getPublicUrl(key);
         onChange(data.publicUrl);
@@ -352,7 +336,7 @@ function CropModal({
 
         <div className="p-4 border-t border-border space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] uppercase tracking-widest text-muted-foreground display-font mr-1">
+            <span className="text-[11px] uppercase tracking-[0.4em] text-muted-foreground display-font mr-1">
               Ratio
             </span>
             {(Object.keys(ASPECTS) as AspectKey[]).map((k) => (
@@ -372,7 +356,7 @@ function CropModal({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-[11px] uppercase tracking-widest text-muted-foreground display-font">
+            <span className="text-[11px] uppercase tracking-[0.4em] text-muted-foreground display-font">
               Zoom
             </span>
             <input

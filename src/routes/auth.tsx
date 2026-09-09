@@ -8,10 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
-    meta: [
-      { title: "Admin Login — Scammy Collectors" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Admin Login — Scammy Collectors" }, { name: "robots", content: "noindex" }],
   }),
   component: AuthPage,
 });
@@ -59,7 +56,7 @@ function AuthPage() {
     <PageShell>
       <section className="px-4 md:px-6 py-24 min-h-[80vh] flex items-center">
         <div className="mx-auto w-full max-w-md surface-card rounded-2xl p-8">
-          <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-3">
+          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-3">
             Restricted
           </p>
           <h1 className="display-font text-3xl font-black text-chrome mb-2">
@@ -73,7 +70,7 @@ function AuthPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-2">
+              <label className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
                 Email
               </label>
               <input
@@ -86,7 +83,7 @@ function AuthPage() {
               />
             </div>
             <div>
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-2">
+              <label className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
                 Password
               </label>
               <input
@@ -113,9 +110,7 @@ function AuthPage() {
             onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
             className="mt-6 text-sm text-muted-foreground hover:text-neon w-full text-center"
           >
-            {mode === "signin"
-              ? "No account yet? Create one"
-              : "Already have an account? Sign in"}
+            {mode === "signin" ? "No account yet? Create one" : "Already have an account? Sign in"}
           </button>
 
           <Link

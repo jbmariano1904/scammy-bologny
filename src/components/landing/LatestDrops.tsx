@@ -24,14 +24,14 @@ function DropsHeader() {
       <div>
         <div className="flex items-center gap-3">
           <i className="h-px w-[26px] bg-[#ff2d1a] shadow-[0_0_8px_rgba(255,45,26,.6)]" />
-          <span className="font-landing-mono text-[9.5px] uppercase tracking-[0.4em] text-[#9a9091]">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.4em] text-[#9a9091]">
             New drops
           </span>
         </div>
-        <h2 className="font-landing-heading mt-3.5 text-[clamp(28px,3.4vw,50px)] font-extrabold leading-none text-foreground">
+        <h2 className="display-font mt-3.5 text-[clamp(28px,3.4vw,50px)] font-extrabold leading-none text-foreground">
           Latest drops
         </h2>
-        <p className="font-landing-body mt-3.5 max-w-[52ch] text-[13px] leading-[1.75] text-[#9a9091]">
+        <p className="mt-3.5 max-w-[52ch] text-[13px] leading-[1.75] text-[#9a9091]">
           Print, cut, surface and — on graded pieces — the serial number. Only what passes makes the
           catalogue.
         </p>
@@ -39,7 +39,7 @@ function DropsHeader() {
       <Link
         to="/"
         hash="shop"
-        className="group font-landing-mono inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#9a9091] no-underline transition-colors duration-[400ms] hover:text-foreground"
+        className="group font-mono inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#9a9091] no-underline transition-colors duration-[400ms] hover:text-foreground"
       >
         View all
         <span className="transition-transform duration-[400ms] group-hover:translate-x-1">→</span>
@@ -102,7 +102,7 @@ function FanDeck({ cards }: { cards: Card[] }) {
                 style={{ opacity: isActive ? 1 : 0.86 }}
               />
               <span
-                className="font-landing-mono absolute bottom-3 left-3 rounded-full border border-white/[0.12] bg-[rgba(4,3,4,.8)] px-2.5 py-1.5 text-[11px] backdrop-blur-sm transition-opacity duration-[400ms]"
+                className="font-mono absolute bottom-3 left-3 rounded-full border border-white/[0.12] bg-[rgba(4,3,4,.8)] px-2.5 py-1.5 text-[11px] backdrop-blur-sm transition-opacity duration-[400ms]"
                 style={{ opacity: isActive ? 1 : 0 }}
               >
                 €{card.price}
@@ -113,10 +113,10 @@ function FanDeck({ cards }: { cards: Card[] }) {
       </div>
 
       <div className="mt-3.5 min-h-[44px] text-center">
-        <p className="font-landing-body text-[15px] font-semibold text-foreground">
+        <p className="text-[15px] font-semibold text-foreground">
           {activeCard ? activeCard.title : "—"}
         </p>
-        <p className="font-landing-mono mt-1.5 text-[9.5px] uppercase tracking-[0.24em] text-[#6a6162]">
+        <p className="font-mono mt-1.5 text-[9.5px] uppercase tracking-[0.24em] text-[#6a6162]">
           {activeCard ? cardSubtitle(activeCard) : "Hover or focus a card"}
         </p>
       </div>
@@ -136,7 +136,7 @@ function MobileDropsRail({ cards }: { cards: Card[] }) {
             className="group relative block aspect-[3/4] w-[220px] flex-none snap-start overflow-hidden rounded-lg border border-white/[0.12] bg-[#0e0c0d]"
           >
             {card.is_case_hit && (
-              <span className="font-landing-mono absolute left-2.5 top-2.5 z-10 rounded-full bg-[rgba(255,45,26,.92)] px-2.5 py-1 text-[7.5px] font-bold uppercase tracking-[0.22em] text-white shadow-[0_0_16px_rgba(255,45,26,.5)]">
+              <span className="font-mono absolute left-2.5 top-2.5 z-10 rounded-full bg-[rgba(255,45,26,.92)] px-2.5 py-1 text-[7.5px] font-bold uppercase tracking-[0.22em] text-white shadow-[0_0_16px_rgba(255,45,26,.5)]">
                 Case hit
               </span>
             )}
@@ -145,21 +145,19 @@ function MobileDropsRail({ cards }: { cards: Card[] }) {
               alt={card.title}
               className="h-full w-full object-cover opacity-90 transition-transform duration-[1100ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] group-active:scale-105"
             />
-            <span className="font-landing-mono absolute right-2.5 top-2.5 rounded-full border border-white/[0.12] bg-[rgba(4,3,4,.78)] px-2.5 py-1.5 text-[11px] backdrop-blur-sm">
+            <span className="font-mono absolute right-2.5 top-2.5 rounded-full border border-white/[0.12] bg-[rgba(4,3,4,.78)] px-2.5 py-1.5 text-[11px] backdrop-blur-sm">
               €{card.price}
             </span>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#040304] to-transparent p-3.5 pt-8">
-              <p className="font-landing-body text-[13px] font-semibold leading-snug text-foreground">
-                {card.title}
-              </p>
-              <p className="font-landing-mono mt-1 text-[9px] uppercase tracking-[0.22em] text-[#6a6162]">
+              <p className="text-[13px] font-semibold leading-snug text-foreground">{card.title}</p>
+              <p className="font-mono mt-1 text-[9px] uppercase tracking-[0.22em] text-[#6a6162]">
                 {card.collection ?? card.team}
               </p>
             </div>
           </Link>
         ))}
       </div>
-      <p className="font-landing-mono text-[9px] uppercase tracking-[0.3em] text-[#6a6162]">
+      <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-[#6a6162]">
         Swipe for more
       </p>
     </div>

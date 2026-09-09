@@ -33,8 +33,9 @@
   --color-chrome-bright: var(--chrome-bright);
   --color-neon: var(--neon);
   --color-neon-bright: var(--neon-bright);
-  --font-display: "Orbitron", "Inter", sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Archivo", sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 }
 
 :root {
@@ -125,6 +126,12 @@
   ::selection {
     background: var(--neon);
     color: var(--primary-foreground);
+  }
+
+  /* Números e dados técnicos usam sempre JetBrains Mono com algarismos tabulares,
+     para alinharem na vertical em listas, grelhas e tabelas. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -307,29 +314,16 @@
 
   .display-font {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
   }
 
-  /* Tipografia exclusiva da /vault — não tocar em --font-sans/--font-display globais */
+  /* /vault ainda define o corpo em Archivo (em vez do Space Grotesk global) — escolha
+     deliberada dessa rota, mantida; só o Chakra Petch das etiquetas foi banido. */
   .font-vault-body {
     font-family: "Archivo", sans-serif;
   }
 
   .font-vault-label {
-    font-family: "Chakra Petch", sans-serif;
-  }
-
-  /* Tipografia exclusiva da /landing — não tocar em --font-sans/--font-display globais */
-  .font-landing-heading {
     font-family: "Archivo", sans-serif;
-  }
-
-  .font-landing-body {
-    font-family: "Space Grotesk", sans-serif;
-  }
-
-  .font-landing-mono {
-    font-family: "JetBrains Mono", monospace;
   }
 
   .landing-neon-text {

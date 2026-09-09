@@ -30,7 +30,8 @@ export const Route = createFileRoute("/mystery-packs")({
       { property: "og:title", content: "Mystery Packs — Scammy Collectors" },
       {
         property: "og:description",
-        content: "Every pack contains a guaranteed hit. The only question is which one you'll find.",
+        content:
+          "Every pack contains a guaranteed hit. The only question is which one you'll find.",
       },
     ],
   }),
@@ -55,7 +56,7 @@ function MysteryPacksPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.2_0.18_25/0.3)] via-transparent to-transparent" />
         <Particles count={15} />
         <div className="relative mx-auto max-w-7xl">
-          <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-4">
+          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Guaranteed Hits
           </p>
           <h1 className="display-font text-5xl md:text-7xl font-black text-chrome leading-tight">

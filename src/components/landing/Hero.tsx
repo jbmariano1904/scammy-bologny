@@ -19,10 +19,10 @@ function HeroPanel({
       style={{ animationDelay: `${delayMs}ms` }}
     >
       <div>
-        <h3 className="font-landing-body text-[17.5px] font-semibold text-foreground drop-shadow-[0_1px_12px_rgba(0,0,0,.7)]">
+        <h3 className="text-[17.5px] font-semibold text-foreground drop-shadow-[0_1px_12px_rgba(0,0,0,.7)]">
           {title}
         </h3>
-        <p className="font-landing-mono mt-1.5 text-[9.5px] uppercase tracking-[0.34em] text-[#9a9091]">
+        <p className="font-mono mt-1.5 text-[9.5px] uppercase tracking-[0.34em] text-[#9a9091]">
           Collection
         </p>
       </div>
@@ -36,7 +36,7 @@ function HeroPanel({
         ) : (
           <div className="flex flex-col items-center gap-3 opacity-60">
             <img src="/brand/scammy-mark.png" alt="" aria-hidden="true" className="h-14 w-14" />
-            <span className="font-landing-mono text-[9px] uppercase tracking-[0.3em] text-[#9a9091]">
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-[#9a9091]">
               Coming soon
             </span>
           </div>
@@ -44,7 +44,7 @@ function HeroPanel({
       </div>
       <Link
         to={to}
-        className="font-landing-body self-center rounded-full border border-white/10 bg-white/[0.045] px-[19px] py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"
+        className="self-center rounded-full border border-white/10 bg-white/[0.045] px-[19px] py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"
       >
         View collection
       </Link>
@@ -73,14 +73,14 @@ export function Hero({ allCards }: { allCards: Card[] }) {
           style={{ animationDelay: "150ms" }}
         >
           <i className="h-px w-[30px] bg-[#ff2d1a] shadow-[0_0_10px_rgba(255,45,26,.55)]" />
-          <span className="font-landing-body text-[10px] uppercase tracking-[0.42em] text-[#a89e9f]">
+          <span className="text-[10px] uppercase tracking-[0.42em] text-[#a89e9f]">
             Est. MMXXV · Lisboa
           </span>
           <i className="h-px w-[30px] bg-[#ff2d1a] shadow-[0_0_10px_rgba(255,45,26,.55)]" />
         </div>
 
         <h1
-          className="font-landing-heading mt-8 text-center font-extrabold uppercase text-foreground"
+          className="display-font mt-8 text-center font-extrabold uppercase text-foreground"
           style={{
             fontSize: "clamp(40px,7vw,116px)",
             lineHeight: 0.9,
@@ -102,7 +102,7 @@ export function Hero({ allCards }: { allCards: Card[] }) {
         </h1>
 
         <p
-          className="landing-rise font-landing-body mx-auto mt-8 text-center text-[15px] leading-[1.85] text-[#efe7e7]"
+          className="landing-rise mx-auto mt-8 text-center text-[15px] leading-[1.85] text-[#efe7e7]"
           style={{
             maxWidth: "46ch",
             animationDelay: "700ms",
@@ -130,14 +130,14 @@ export function Hero({ allCards }: { allCards: Card[] }) {
             href={VINTED_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-landing-body inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[rgba(9,7,8,.92)] px-[30px] py-[15px] text-[12.5px] text-foreground no-underline shadow-[0_24px_56px_-22px_rgba(0,0,0,.95)] backdrop-blur-md transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:-translate-y-0.5 hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_34px_rgba(255,45,26,.3)]"
+            className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[rgba(9,7,8,.92)] px-[30px] py-[15px] text-[12.5px] text-foreground no-underline shadow-[0_24px_56px_-22px_rgba(0,0,0,.95)] backdrop-blur-md transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:-translate-y-0.5 hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_34px_rgba(255,45,26,.3)]"
           >
             Shop on Vinted <span className="text-neon">↗</span>
           </a>
         </div>
 
         <div
-          className="font-landing-mono landing-rise mt-auto flex flex-wrap justify-center gap-11 pt-[9vh]"
+          className="font-mono landing-rise mt-auto flex flex-wrap justify-center gap-11 pt-[9vh]"
           style={{ animationDelay: "1350ms" }}
         >
           {[`${available.length}+ authenticated`, "Front & back shot", "24h dispatch"].map(

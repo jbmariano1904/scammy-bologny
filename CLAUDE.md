@@ -34,9 +34,15 @@ Para transparências em Tailwind usar a sintaxe arbitrária: `bg-[oklch(0.58_0.2
 
 ## Tipografia
 
-Dois tipos de letra apenas. **Orbitron** para títulos, etiquetas e qualquer coisa em maiúsculas, sempre através da classe `.display-font`. **Inter** para texto corrido e interface.
+Três tipos de letra, nenhum outro. **Inter, Roboto, Helvetica e Orbitron ficam proibidos** — não voltar a introduzi-los, nem em CSS, nem em componentes, nem em `head()` de rotas.
 
-Os títulos grandes usam pesos extremos e entrelinha apertada: `display-font text-5xl md:text-7xl font-black leading-tight`. As etiquetas acima dos títulos (eyebrows) são pequenas, maiúsculas e muito espaçadas: `display-font text-xs uppercase tracking-[0.3em] text-neon`. Micro-etiquetas descem a `text-[10px]` com `tracking-widest`.
+**Archivo** — títulos, display, botões, etiquetas e qualquer texto em maiúsculas, sempre através da classe `.display-font`. Substitui o antigo Orbitron em todos os usos.
+
+**Space Grotesk** — texto corrido, parágrafos, interface e navegação. É o `--font-sans` global, aplicado ao `body`; não precisa de classe própria a não ser que se esteja a repor o corpo depois de outra fonte. Substitui o antigo Inter.
+
+**JetBrains Mono** — números e dados técnicos: preços, numerações de cartas (`02/10`), gradings, estatísticas, referências e micro-etiquetas técnicas. Usar a utilitária `font-mono`, que já aplica `font-variant-numeric: tabular-nums` globalmente (definido em `styles.css`) para os algarismos alinharem na vertical em listas, grelhas e tabelas — nunca é preciso repetir essa regra à mão.
+
+Os títulos grandes usam peso 800, `line-height` entre 0.9 e 1.05 conforme o tamanho, e tracking ligeiramente negativo (`tracking-[-0.03em]`) — o Archivo é mais largo que o Orbitron e fica melhor apertado nos títulos grandes. As etiquetas acima dos títulos (eyebrows) são pequenas, maiúsculas e espaçadas a cerca de `tracking-[0.4em]`: `display-font text-xs uppercase tracking-[0.4em] text-neon`. Micro-etiquetas descem a `text-[10px]` com o mesmo espaçamento em vez do antigo `tracking-widest`, que no Archivo fica curto demais.
 
 ## Classes utilitárias do projeto
 

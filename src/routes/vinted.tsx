@@ -34,7 +34,7 @@ function VintedPage() {
         <Particles count={15} />
 
         <div className="relative mx-auto max-w-5xl text-center">
-          <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-4">
+          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Live Inventory
           </p>
           <h1 className="display-font text-5xl md:text-7xl font-black text-chrome leading-tight">
@@ -64,8 +64,8 @@ function VintedPage() {
             ].map((s) => (
               <div key={s.sub} className="surface-glass rounded-xl p-5 text-center">
                 <s.icon className="h-5 w-5 text-neon mx-auto mb-2" />
-                <p className="display-font text-2xl font-black text-chrome-bright">{s.label}</p>
-                <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-1 display-font">
+                <p className="font-mono text-2xl font-black text-chrome-bright">{s.label}</p>
+                <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground mt-1 display-font">
                   {s.sub}
                 </p>
               </div>

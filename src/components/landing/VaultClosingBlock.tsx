@@ -109,14 +109,14 @@ export function VaultClosingBlock() {
         <div className="relative z-[4]">
           <div className="mb-[22px] flex items-center justify-center gap-3">
             <i className="h-px w-[26px] bg-[#ff2d1a] shadow-[0_0_8px_rgba(255,45,26,.6)]" />
-            <span className="font-landing-mono text-[9.5px] uppercase tracking-[0.4em] text-[#a49a9b]">
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.4em] text-[#a49a9b]">
               Private viewing
             </span>
             <i className="h-px w-[26px] bg-[#ff2d1a] shadow-[0_0_8px_rgba(255,45,26,.6)]" />
           </div>
 
           <h3
-            className="landing-neon-text font-landing-heading font-extrabold uppercase"
+            className="landing-neon-text display-font font-extrabold uppercase"
             style={{
               fontSize: "clamp(40px,6.4vw,104px)",
               lineHeight: 1,
@@ -126,14 +126,14 @@ export function VaultClosingBlock() {
             The Vault
           </h3>
 
-          <p className="font-landing-body mx-auto mt-6 max-w-[50ch] text-[14.5px] leading-[1.85] text-[#c9c0c1]">
+          <p className="mx-auto mt-6 max-w-[50ch] text-[14.5px] leading-[1.85] text-[#c9c0c1]">
             The top pieces of the collection, presented one at a time. Some are for sale. Others
             never leave.
           </p>
 
           <Link
             to="/vault"
-            className="font-landing-body mt-9 inline-flex items-center gap-2.5 rounded-full border border-white/[0.12] bg-[rgba(9,7,8,.9)] px-[34px] py-4 text-[12.5px] text-foreground no-underline backdrop-blur-md transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:-translate-y-0.5 hover:border-[rgba(255,45,26,.65)] hover:shadow-[0_0_34px_rgba(255,45,26,.32)]"
+            className="mt-9 inline-flex items-center gap-2.5 rounded-full border border-white/[0.12] bg-[rgba(9,7,8,.9)] px-[34px] py-4 text-[12.5px] text-foreground no-underline backdrop-blur-md transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:-translate-y-0.5 hover:border-[rgba(255,45,26,.65)] hover:shadow-[0_0_34px_rgba(255,45,26,.32)]"
           >
             Open the vault <span className="text-neon">↗</span>
           </Link>

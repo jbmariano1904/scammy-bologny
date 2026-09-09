@@ -54,22 +54,26 @@ export const Route = createFileRoute("/og/card/$slug")({
   <image href="${imgUrl}" x="60" y="65" width="375" height="500" preserveAspectRatio="xMidYMid slice" clip-path="url(#cardClip)"/>
   <rect x="60" y="65" width="375" height="500" rx="16" fill="none" stroke="#ff2a3a" stroke-width="2" stroke-opacity="0.6"/>
 
-  <text x="490" y="120" font-family="Orbitron, Arial Black, sans-serif" font-size="18" font-weight="700" fill="#ff2a3a" letter-spacing="6">SCAMMY COLLECTORS</text>
-  <text x="490" y="155" font-family="Inter, Arial, sans-serif" font-size="20" fill="#999" letter-spacing="2">${team.toUpperCase()}</text>
+  <text x="490" y="120" font-family="Archivo, Arial Black, sans-serif" font-size="18" font-weight="700" fill="#ff2a3a" letter-spacing="4">SCAMMY COLLECTORS</text>
+  <text x="490" y="155" font-family="Space Grotesk, Arial, sans-serif" font-size="20" fill="#999" letter-spacing="2">${team.toUpperCase()}</text>
 
-  <text x="490" y="240" font-family="Orbitron, Arial Black, sans-serif" font-size="56" font-weight="900" fill="#fff">
+  <text x="490" y="240" font-family="Archivo, Arial Black, sans-serif" font-size="56" font-weight="900" fill="#fff">
     <tspan x="490" dy="0">${escapeXml(wrapLine(card.title, 22, 0))}</tspan>
     <tspan x="490" dy="64">${escapeXml(wrapLine(card.title, 22, 1))}</tspan>
   </text>
 
   <rect x="490" y="395" width="320" height="80" rx="12" fill="none" stroke="#ff2a3a" stroke-width="2"/>
-  <text x="510" y="430" font-family="Inter, Arial, sans-serif" font-size="14" fill="#999" letter-spacing="3">PRICE</text>
-  <text x="510" y="465" font-family="Orbitron, Arial Black, sans-serif" font-size="36" font-weight="900" fill="#ff2a3a">${price}</text>
+  <text x="510" y="430" font-family="Space Grotesk, Arial, sans-serif" font-size="14" fill="#999" letter-spacing="3">PRICE</text>
+  <text x="510" y="465" font-family="JetBrains Mono, Courier New, monospace" font-size="36" font-weight="700" fill="#ff2a3a">${price}</text>
 
-  ${rarity ? `<rect x="830" y="395" width="180" height="36" rx="6" fill="#ff2a3a"/>
-  <text x="920" y="420" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="2">${rarity.toUpperCase()}</text>` : ""}
+  ${
+    rarity
+      ? `<rect x="830" y="395" width="180" height="36" rx="6" fill="#ff2a3a"/>
+  <text x="920" y="420" font-family="Space Grotesk, Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="2">${rarity.toUpperCase()}</text>`
+      : ""
+  }
 
-  <text x="490" y="555" font-family="Inter, Arial, sans-serif" font-size="18" fill="#888">scammycollectors.lovable.app</text>
+  <text x="490" y="555" font-family="Space Grotesk, Arial, sans-serif" font-size="18" fill="#888">scammycollectors.lovable.app</text>
 </svg>`;
 
         return new Response(svg, {

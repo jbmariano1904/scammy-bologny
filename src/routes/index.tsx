@@ -48,7 +48,6 @@ function HomePage() {
   const boxesCases = cards.filter((c) => c.category === "boxes-cases").slice(0, 4);
   const mysteryPacks = cards.filter((c) => c.category === "mystery-packs").slice(0, 4);
 
-
   return (
     <PageShell>
       {/* HERO */}
@@ -105,7 +104,7 @@ function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-16 flex flex-wrap gap-8 text-xs uppercase tracking-widest text-muted-foreground display-font">
+            <div className="mt-16 flex flex-wrap gap-8 text-xs uppercase tracking-[0.4em] text-muted-foreground display-font">
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-neon-bright pulse-neon" />
                 100+ CARDS LISTED
@@ -202,7 +201,6 @@ function HomePage() {
         </section>
       )}
 
-
       {/* BENFICA SPOTLIGHT */}
       <section className="relative py-24 px-4 md:px-6 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[oklch(0.15_0.1_25/0.15)] to-transparent" />
@@ -212,7 +210,7 @@ function HomePage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full badge-neon mb-4">
-                <span className="text-xs font-bold uppercase tracking-widest display-font">
+                <span className="text-xs font-bold uppercase tracking-[0.4em] display-font">
                   Spotlight
                 </span>
               </div>

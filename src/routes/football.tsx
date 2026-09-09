@@ -72,7 +72,7 @@ function FootballPage() {
     <PageShell>
       <section className="relative py-20 px-4 md:px-6">
         <div className="mx-auto max-w-7xl">
-          <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-4">
+          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
             Worldwide
           </p>
           <h1 className="display-font text-5xl md:text-7xl font-black text-chrome">

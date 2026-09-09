@@ -24,12 +24,6 @@ export const Route = createFileRoute("/vault")({
       },
       { property: "og:type", content: "website" },
     ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Chakra+Petch:wght@400;500;600&display=swap",
-      },
-    ],
   }),
   component: VaultPage,
 });

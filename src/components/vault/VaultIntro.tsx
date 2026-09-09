@@ -143,7 +143,7 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
 
       {phase === "blocked" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-          <p className="display-font text-center text-lg uppercase tracking-[0.3em] text-neon">
+          <p className="display-font text-center text-lg uppercase tracking-[0.4em] text-neon">
             Clica para entrar no vault
           </p>
         </div>
@@ -157,7 +157,7 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
             style={{ width: `${progress * 100}%`, boxShadow: "var(--glow-neon)" }}
           />
         </div>
-        <p className="display-font text-xs tracking-[0.3em] text-neon">
+        <p className="display-font text-xs tracking-[0.4em] text-neon">
           {Math.round(progress * 100)}%
         </p>
       </div>

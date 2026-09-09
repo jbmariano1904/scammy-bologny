@@ -81,11 +81,11 @@ export function CardItem({ card }: { card: Card }) {
           <ExternalLink className="h-3 w-3 text-neon" />
         </div>
         <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-md bg-black/70 backdrop-blur border border-[oklch(0.58_0.24_25/0.3)]">
-          <span className="text-sm font-bold text-neon">€{card.price}</span>
+          <span className="font-mono text-sm font-bold text-neon">€{card.price}</span>
         </div>
       </div>
       <div className="p-4">
-        <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1 display-font">
+        <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground mb-1 display-font">
           {cardTeams(card).join(", ") || card.team}
         </p>
         <h3 className="font-semibold text-foreground group-hover:text-neon transition-colors line-clamp-1">

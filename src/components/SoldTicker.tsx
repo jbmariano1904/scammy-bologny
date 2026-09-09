@@ -22,9 +22,7 @@ export function SoldTicker({ cards }: { cards: Card[] }) {
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[oklch(0.58_0.24_25/0.15)] border border-[oklch(0.58_0.24_25/0.4)]">
             <Flame className="h-3.5 w-3.5 text-neon" />
           </span>
-          <p className="display-font text-xs uppercase tracking-[0.3em] text-neon">
-            Recently sold
-          </p>
+          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon">Recently sold</p>
           <span className="text-xs text-muted-foreground">live from our shelves</span>
         </div>
       </div>
@@ -52,16 +50,14 @@ export function SoldTicker({ cards }: { cards: Card[] }) {
                 className="h-12 w-9 object-cover rounded border border-border"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] uppercase tracking-widest text-muted-foreground display-font truncate">
+                <p className="text-[11px] uppercase tracking-[0.4em] text-muted-foreground display-font truncate">
                   {c.team || c.category}
                 </p>
-                <p className="text-sm font-semibold text-chrome-bright truncate">
-                  {c.title}
-                </p>
+                <p className="text-sm font-semibold text-chrome-bright truncate">{c.title}</p>
               </div>
               <div className="text-right shrink-0">
                 <p className="text-[10px] uppercase text-muted-foreground">Sold</p>
-                <p className="text-sm font-bold text-neon">€{c.price}</p>
+                <p className="font-mono text-sm font-bold text-neon">€{c.price}</p>
               </div>
               <span className="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[oklch(0.58_0.24_25)] text-white shadow-[0_0_8px_oklch(0.58_0.24_25/0.6)]">
                 Sold

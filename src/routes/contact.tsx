@@ -27,7 +27,7 @@ function ContactPage() {
       <section className="px-4 md:px-6 py-20">
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-16">
-            <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-4">
+            <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
               Talk to us
             </p>
             <h1 className="display-font text-5xl md:text-7xl font-black text-chrome">
@@ -57,7 +57,7 @@ function ContactPage() {
                   }}
                 >
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground display-font mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
                       Name
                     </label>
                     <input
@@ -68,7 +68,7 @@ function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground display-font mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
                       Email
                     </label>
                     <input
@@ -79,7 +79,7 @@ function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground display-font mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
                       Topic
                     </label>
                     <select className="w-full bg-input border border-border rounded-md px-4 py-3 focus:outline-none focus:border-[var(--neon)] transition-colors">
@@ -90,7 +90,7 @@ function ContactPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground display-font mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
                       Message
                     </label>
                     <textarea
@@ -100,10 +100,7 @@ function ContactPage() {
                       placeholder="What's on your mind?"
                     />
                   </div>
-                  <button
-                    type="submit"
-                    className="w-full px-6 py-4 rounded-md font-bold btn-neon"
-                  >
+                  <button type="submit" className="w-full px-6 py-4 rounded-md font-bold btn-neon">
                     Send message
                   </button>
                 </form>
@@ -119,7 +116,9 @@ function ContactPage() {
               >
                 <ExternalLink className="h-5 w-5 text-neon mb-3" />
                 <h3 className="display-font font-bold text-lg text-chrome-bright">Vinted Store</h3>
-                <p className="text-sm text-muted-foreground mt-1">Fastest way to buy. Buyer protection included.</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Fastest way to buy. Buyer protection included.
+                </p>
               </a>
               <a
                 href="https://instagram.com"

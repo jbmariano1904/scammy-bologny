@@ -40,8 +40,7 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
     return sortCards(filtered, sort);
   }, [cards, query, tag, condition, parallel, sort]);
 
-  const isDefaultView =
-    !query.trim() && tag === "All" && condition === "All" && parallel === "All";
+  const isDefaultView = !query.trim() && tag === "All" && condition === "All" && parallel === "All";
   const displayed = isDefaultView ? results.slice(0, 4) : results;
 
   return (
@@ -75,7 +74,7 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
               </button>
             )}
           </div>
-          <p className="mt-3 text-xs uppercase tracking-widest text-muted-foreground display-font">
+          <p className="mt-3 text-xs uppercase tracking-[0.4em] text-muted-foreground display-font">
             {results.length} {results.length === 1 ? "result" : "results"}
             {query && (
               <>
@@ -101,7 +100,7 @@ export function ShopSearch({ cards }: { cards: Card[] }) {
             options={["All", ...CARD_TYPES]}
           />
           <label className="block">
-            <span className="block text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+            <span className="block text-[10px] uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
               Sort
             </span>
             <select
@@ -151,7 +150,7 @@ function FilterSelect({
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+      <span className="block text-[10px] uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
         {label}
       </span>
       <select

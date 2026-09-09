@@ -355,7 +355,7 @@ function AdminDashboard({ email }: { email: string }) {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <p className="display-font text-xs uppercase tracking-[0.3em] text-neon mb-2">
+              <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-2">
                 Admin
               </p>
               <h1 className="display-font text-4xl md:text-5xl font-black text-chrome">
@@ -477,7 +477,7 @@ function AdminDashboard({ email }: { email: string }) {
                     onDragEnd={handleDragEnd}
                   >
                     <table className="w-full text-sm">
-                      <thead className="bg-card/50 text-xs uppercase tracking-widest text-muted-foreground display-font">
+                      <thead className="bg-card/50 text-xs uppercase tracking-[0.4em] text-muted-foreground display-font">
                         <tr>
                           <th className="w-8 px-2 py-3"></th>
                           <th className="text-left px-4 py-3">Card</th>
@@ -1252,7 +1252,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+      <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
         {label}
         {required && <span className="text-neon ml-1">*</span>}
       </span>
@@ -1374,7 +1374,7 @@ function SortableRow({
         ) : (
           <button
             onClick={() => setEditingPrice(true)}
-            className="text-neon font-bold hover:underline"
+            className="font-mono text-neon font-bold hover:underline"
             title="Click to edit price"
           >
             €{card.price}

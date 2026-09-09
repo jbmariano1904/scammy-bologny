@@ -53,9 +53,7 @@ export function TestimonialsStrip({ items }: { items: Testimonial[] }) {
                 </a>
               )}
 
-              <p className="text-sm text-foreground leading-relaxed flex-1">
-                "{t.content}"
-              </p>
+              <p className="text-sm text-foreground leading-relaxed flex-1">"{t.content}"</p>
 
               <div className="flex items-center gap-2 pt-2 border-t border-border">
                 <div className="h-8 w-8 rounded-full bg-[oklch(0.58_0.24_25/0.15)] border border-[oklch(0.58_0.24_25/0.3)] flex items-center justify-center text-xs font-bold text-neon">
@@ -63,7 +61,7 @@ export function TestimonialsStrip({ items }: { items: Testimonial[] }) {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-chrome-bright">{t.author_name}</p>
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground display-font">
+                  <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground display-font">
                     Verified Vinted buyer
                   </p>
                 </div>

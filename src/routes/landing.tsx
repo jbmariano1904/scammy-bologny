@@ -21,14 +21,6 @@ export const Route = createFileRoute("/landing")({
           "Real cards, sold direct. Every card in our own vault, verified by hand and shipped in 24h.",
       },
     ],
-    links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap",
-      },
-    ],
   }),
   component: LandingPage,
 });

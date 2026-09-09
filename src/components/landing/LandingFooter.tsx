@@ -21,7 +21,7 @@ export function LandingFooter() {
       <div className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.4fr_1fr_1fr_auto]">
         <div>
           <LogoMark className="h-9 w-9" glow={false} />
-          <p className="font-landing-body mt-5 max-w-[34ch] text-[13px] leading-[1.85] text-[#a49a9b]">
+          <p className="mt-5 max-w-[34ch] text-[13px] leading-[1.85] text-[#a49a9b]">
             Portugal&rsquo;s vault for sports cards, Benfica collectibles and curated TCG. Where the
             only thing we&rsquo;re ripping off is card packs.
           </p>
@@ -46,10 +46,8 @@ export function LandingFooter() {
         </div>
 
         <div>
-          <p className="font-landing-mono text-[9.5px] uppercase tracking-[0.34em] text-[#6d6465]">
-            Shop
-          </p>
-          <ul className="font-landing-body mt-4 space-y-2.5 text-[13px]">
+          <p className="font-mono text-[9.5px] uppercase tracking-[0.34em] text-[#6d6465]">Shop</p>
+          <ul className="mt-4 space-y-2.5 text-[13px]">
             {shopLinks.map((link) => (
               <li key={link.to}>
                 <Link
@@ -64,10 +62,8 @@ export function LandingFooter() {
         </div>
 
         <div>
-          <p className="font-landing-mono text-[9.5px] uppercase tracking-[0.34em] text-[#6d6465]">
-            Brand
-          </p>
-          <ul className="font-landing-body mt-4 space-y-2.5 text-[13px]">
+          <p className="font-mono text-[9.5px] uppercase tracking-[0.34em] text-[#6d6465]">Brand</p>
+          <ul className="mt-4 space-y-2.5 text-[13px]">
             {brandLinks.map((link) => (
               <li key={link.to}>
                 <Link
@@ -86,7 +82,7 @@ export function LandingFooter() {
             href={VINTED_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-landing-body inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.045] px-5 py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.045] px-5 py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"
           >
             Shop on Vinted <ExternalLink className="h-3 w-3" />
           </a>
@@ -94,10 +90,10 @@ export function LandingFooter() {
       </div>
 
       <div className="mx-auto mt-12 flex max-w-[1400px] flex-col items-center justify-between gap-3 border-t border-white/[0.12] pt-6 md:flex-row">
-        <p className="font-landing-mono text-[9px] uppercase tracking-[0.28em] text-[#6d6465]">
+        <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#6d6465]">
           © {new Date().getFullYear()} Scammy Collectors · Lisboa
         </p>
-        <p className="font-landing-mono text-[9px] uppercase tracking-[0.28em] text-[#6d6465]">
+        <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#6d6465]">
           The only thing we rip off — is packs.
         </p>
       </div>

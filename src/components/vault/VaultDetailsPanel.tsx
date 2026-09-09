@@ -66,7 +66,7 @@ export function VaultDetailsPanel({
           <X className="h-4 w-4" />
         </button>
 
-        <p className="display-font text-xs uppercase tracking-[0.3em] text-neon">Ficha da peça</p>
+        <p className="display-font text-xs uppercase tracking-[0.4em] text-neon">Ficha da peça</p>
         <h3 className="display-font mt-1 max-w-[85%] text-2xl font-black text-chrome md:text-3xl">
           {card?.title}
         </h3>
@@ -106,12 +106,7 @@ export function VaultDetailsPanel({
                     <p className="font-vault-label text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
                       Preço
                     </p>
-                    <p
-                      className="display-font text-4xl font-black text-neon"
-                      style={{ fontVariantNumeric: "tabular-nums" }}
-                    >
-                      €{card.price}
-                    </p>
+                    <p className="font-mono text-4xl font-black text-neon">€{card.price}</p>
                   </div>
                   <a
                     href={buyUrl}

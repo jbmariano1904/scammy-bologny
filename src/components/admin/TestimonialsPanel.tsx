@@ -62,10 +62,7 @@ export function TestimonialsPanel() {
 
   const toggleVisible = useMutation({
     mutationFn: async ({ id, is_visible }: { id: string; is_visible: boolean }) => {
-      const { error } = await supabase
-        .from("testimonials")
-        .update({ is_visible })
-        .eq("id", id);
+      const { error } = await supabase.from("testimonials").update({ is_visible }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["testimonials"] }),
@@ -98,7 +95,9 @@ export function TestimonialsPanel() {
                     <Star
                       key={i}
                       className={`h-3 w-3 ${
-                        i < t.rating ? "fill-[oklch(0.85_0.18_85)] text-[oklch(0.85_0.18_85)]" : "text-muted-foreground/30"
+                        i < t.rating
+                          ? "fill-[oklch(0.85_0.18_85)] text-[oklch(0.85_0.18_85)]"
+                          : "text-muted-foreground/30"
                       }`}
                     />
                   ))}
@@ -108,11 +107,17 @@ export function TestimonialsPanel() {
                 <button
                   onClick={() => toggleVisible.mutate({ id: t.id, is_visible: !t.is_visible })}
                   className={`h-8 w-8 inline-flex items-center justify-center rounded border ${
-                    t.is_visible ? "border-[var(--neon)] text-neon" : "border-border text-muted-foreground"
+                    t.is_visible
+                      ? "border-[var(--neon)] text-neon"
+                      : "border-border text-muted-foreground"
                   }`}
                   title={t.is_visible ? "Hide from site" : "Show on site"}
                 >
-                  {t.is_visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  {t.is_visible ? (
+                    <Eye className="h-3.5 w-3.5" />
+                  ) : (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  )}
                 </button>
                 <button
                   onClick={() => setEditing({ ...t })}
@@ -190,13 +195,19 @@ function Editor({
           <h2 className="display-font text-xl font-bold text-chrome">
             {form.id ? "Edit testimonial" : "New testimonial"}
           </h2>
-          <button onClick={onClose} className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:text-neon" aria-label="Close">
+          <button
+            onClick={onClose}
+            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:text-neon"
+            aria-label="Close"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
         <form onSubmit={handle} className="p-6 space-y-4">
           <label className="block">
-            <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">Author name *</span>
+            <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
+              Author name *
+            </span>
             <input
               required
               value={form.author_name}
@@ -206,7 +217,9 @@ function Editor({
             />
           </label>
           <label className="block">
-            <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">Review *</span>
+            <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
+              Review *
+            </span>
             <textarea
               required
               rows={4}
@@ -218,19 +231,25 @@ function Editor({
           </label>
           <div className="grid grid-cols-2 gap-4">
             <label className="block">
-              <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">Rating</span>
+              <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
+                Rating
+              </span>
               <select
                 value={form.rating}
                 onChange={(e) => set("rating", Number(e.target.value))}
                 className="w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]"
               >
                 {[5, 4, 3, 2, 1].map((n) => (
-                  <option key={n} value={n}>{n} ★</option>
+                  <option key={n} value={n}>
+                    {n} ★
+                  </option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">Sort order</span>
+              <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
+                Sort order
+              </span>
               <input
                 type="number"
                 value={form.sort_order}
@@ -240,7 +259,7 @@ function Editor({
             </label>
           </div>
           <div>
-            <span className="block text-xs uppercase tracking-widest text-muted-foreground display-font mb-1.5">
+            <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
               Screenshot (optional)
             </span>
             <ImageUploader

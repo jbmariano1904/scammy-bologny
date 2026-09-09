@@ -1,5 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Mail, ExternalLink, Star, Package, MapPin, ShieldCheck, Truck, MessageCircle } from "lucide-react";
+import {
+  Instagram,
+  Mail,
+  ExternalLink,
+  Star,
+  Package,
+  MapPin,
+  ShieldCheck,
+  Truck,
+  MessageCircle,
+} from "lucide-react";
 import { LogoMark, LogoText } from "./Logo";
 import { VINTED_URL } from "@/lib/data";
 
@@ -17,7 +27,9 @@ export function Footer() {
             </div>
             <div>
               <div className="display-font text-sm font-bold text-chrome">5.0 ★ Vinted</div>
-              <div className="text-xs text-muted-foreground">Top-rated seller, 100% positive reviews</div>
+              <div className="text-xs text-muted-foreground">
+                Top-rated seller, 100% positive reviews
+              </div>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -25,7 +37,9 @@ export function Footer() {
               <Package className="h-5 w-5" />
             </div>
             <div>
-              <div className="display-font text-sm font-bold text-chrome">Tracked & Protected Shipping</div>
+              <div className="display-font text-sm font-bold text-chrome">
+                Tracked & Protected Shipping
+              </div>
               <div className="text-xs text-muted-foreground">Every order, every time</div>
             </div>
           </div>
@@ -38,7 +52,9 @@ export function Footer() {
                 Based in Portugal
                 <PortugalFlag className="h-3.5 w-5 rounded-[2px] shadow-sm" />
               </div>
-              <div className="text-xs text-muted-foreground">Ships nationwide &amp; across the EU</div>
+              <div className="text-xs text-muted-foreground">
+                Ships nationwide &amp; across the EU
+              </div>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -47,7 +63,9 @@ export function Footer() {
             </div>
             <div>
               <div className="display-font text-sm font-bold text-chrome">Buyer Protection</div>
-              <div className="text-xs text-muted-foreground">Secure checkout via Vinted guarantee</div>
+              <div className="text-xs text-muted-foreground">
+                Secure checkout via Vinted guarantee
+              </div>
             </div>
           </div>
         </div>
@@ -71,7 +89,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-neon" />
-                 <span>Every card sleeved, top-loaded &amp; bubble-wrapped</span>
+                <span>Every card sleeved, top-loaded &amp; bubble-wrapped</span>
               </div>
               <div className="flex items-center gap-2">
                 <MessageCircle className="h-3.5 w-3.5 text-neon" />
@@ -108,37 +126,117 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="display-font text-sm font-bold uppercase tracking-widest text-chrome mb-4">
+            <h4 className="display-font text-sm font-bold uppercase tracking-[0.4em] text-chrome mb-4">
               Shop
             </h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/benfica" className="text-muted-foreground hover:text-neon transition-colors">Benfica</Link></li>
-              <li><Link to="/football" className="text-muted-foreground hover:text-neon transition-colors">Football</Link></li>
-              <li><Link to="/tcg" className="text-muted-foreground hover:text-neon transition-colors">TCG</Link></li>
-              <li><Link to="/vinted" className="text-muted-foreground hover:text-neon transition-colors">Vinted Store</Link></li>
+              <li>
+                <Link
+                  to="/benfica"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Benfica
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/football"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Football
+                </Link>
+              </li>
+              <li>
+                <Link to="/tcg" className="text-muted-foreground hover:text-neon transition-colors">
+                  TCG
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/vinted"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Vinted Store
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="display-font text-sm font-bold uppercase tracking-widest text-chrome mb-4">
+            <h4 className="display-font text-sm font-bold uppercase tracking-[0.4em] text-chrome mb-4">
               Brand
             </h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/about" className="text-muted-foreground hover:text-neon transition-colors">Our Story</Link></li>
-              <li><Link to="/contact" className="text-muted-foreground hover:text-neon transition-colors">Contact</Link></li>
-              <li><a href={VINTED_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-neon transition-colors">Sell to Us</a></li>
+              <li>
+                <Link
+                  to="/about"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Our Story
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={VINTED_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Sell to Us
+                </a>
+              </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="display-font text-sm font-bold uppercase tracking-widest text-chrome mb-4">
+            <h4 className="display-font text-sm font-bold uppercase tracking-[0.4em] text-chrome mb-4">
               Help
             </h4>
             <ul className="space-y-2 text-sm">
-              <li><a href={VINTED_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-neon transition-colors">Shipping &amp; Returns</a></li>
-              <li><a href={VINTED_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-neon transition-colors">Buyer Protection</a></li>
-              <li><Link to="/contact" className="text-muted-foreground hover:text-neon transition-colors">Authenticity</Link></li>
-              <li><Link to="/contact" className="text-muted-foreground hover:text-neon transition-colors">FAQ</Link></li>
+              <li>
+                <a
+                  href={VINTED_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Shipping &amp; Returns
+                </a>
+              </li>
+              <li>
+                <a
+                  href={VINTED_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Buyer Protection
+                </a>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  Authenticity
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="text-muted-foreground hover:text-neon transition-colors"
+                >
+                  FAQ
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -146,10 +244,10 @@ export function Footer() {
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5 flex-wrap">
             © {new Date().getFullYear()} Scammy Collectors · Lisboa, Portugal
-            <PortugalFlag className="h-3 w-[18px] rounded-[2px] inline-block" />
-            · All trademarks belong to their respective owners.
+            <PortugalFlag className="h-3 w-[18px] rounded-[2px] inline-block" />· All trademarks
+            belong to their respective owners.
           </p>
-          <p className="text-xs text-muted-foreground display-font tracking-widest uppercase">
+          <p className="text-xs text-muted-foreground display-font tracking-[0.4em] uppercase">
             The only thing we rip off — is packs.
           </p>
         </div>

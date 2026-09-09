@@ -26,7 +26,7 @@ export function CollectionsMarquee() {
         {items.map((name, i) => (
           <span
             key={`${name}-${i}`}
-            className={`font-landing-body mr-11 flex items-center whitespace-nowrap text-[12.5px] uppercase tracking-[0.3em] ${
+            className={`mr-11 flex items-center whitespace-nowrap text-[12.5px] uppercase tracking-[0.3em] ${
               i % 3 === 1 ? "text-foreground" : "text-[#6d6465]"
             }`}
           >
