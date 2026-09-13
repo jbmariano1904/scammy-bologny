@@ -72,6 +72,10 @@ export type Card = {
   is_rookie: boolean;
   is_autograph_or_hit: boolean;
   is_case_hit: boolean;
+  /** Manually-entered pull odds (%) for boxes & cases. Null = not published yet, never a placeholder. */
+  odds_auto: number | null;
+  odds_numbered: number | null;
+  odds_hits: number | null;
   price: number;
   image_url: string;
   extra_images: string[];
@@ -161,6 +165,29 @@ export function cardTeams(card: Pick<Card, "team" | "teams">): string[] {
 
 export function cardParallel(card: Pick<Card, "card_type" | "card_type_other">): string | null {
   return card.card_type === "Other" ? card.card_type_other || "Other" : card.card_type;
+}
+
+/** Counts of each non-empty `collection` value across a set of cards, e.g. for edition filters. */
+export function editionCounts(
+  cards: Pick<Card, "collection">[],
+): { name: string; count: number }[] {
+  const map = new Map<string, number>();
+  for (const c of cards) {
+    const collection = c.collection?.trim();
+    if (collection) map.set(collection, (map.get(collection) ?? 0) + 1);
+  }
+  return Array.from(map.entries()).map(([name, count]) => ({ name, count }));
+}
+
+const DIACRITICS_RE = new RegExp("[\\u0300-\\u036f]", "g");
+
+export function slugifyName(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(DIACRITICS_RE, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export function hasCardTag(

@@ -1,20 +1,18 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
-import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
+import { BoxRow } from "@/components/boxes/BoxRow";
 import { availableCards, cardsQueryOptions, sortCards } from "@/lib/cards";
 
 const subcategories = ["All", "Boxes", "Cases"] as const;
 type Sub = (typeof subcategories)[number];
-const sorts = ["recommended", "price-asc", "price-desc", "alpha"] as const;
 
 const searchSchema = z.object({
   filter: fallback(z.enum(subcategories), "All").default("All"),
-  sort: fallback(z.enum(sorts), "recommended").default("recommended"),
 });
 
 export const Route = createFileRoute("/boxes-cases")({
@@ -39,14 +37,13 @@ export const Route = createFileRoute("/boxes-cases")({
 });
 
 function BoxesCasesPage() {
-  const navigate = useNavigate({ from: "/boxes-cases" });
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const cards = availableCards(allCards);
-  const { filter, sort } = Route.useSearch();
+  const { filter } = Route.useSearch();
   const items = cards.filter((c) => c.category === "boxes-cases");
   const visible = sortCards(
     filter === "All" ? items : items.filter((c) => c.subcategory === filter),
-    sort,
+    "recommended",
   );
 
   return (
@@ -82,20 +79,6 @@ function BoxesCasesPage() {
               </Link>
             ))}
           </div>
-          <div className="mt-5 max-w-xs">
-            <select
-              value={sort}
-              onChange={(e) =>
-                navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })
-              }
-              className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
-            >
-              <option value="recommended">Recommended</option>
-              <option value="price-asc">Price: lowest to highest</option>
-              <option value="price-desc">Price: highest to lowest</option>
-              <option value="alpha">Alphabetical order (A–Z)</option>
-            </select>
-          </div>
         </div>
       </section>
 
@@ -110,9 +93,9 @@ function BoxesCasesPage() {
             }
           />
           {visible.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex flex-col gap-5">
               {visible.map((c) => (
-                <CardItem key={c.id} card={c} />
+                <BoxRow key={c.id} card={c} />
               ))}
             </div>
           ) : (

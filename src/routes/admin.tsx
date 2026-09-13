@@ -163,6 +163,9 @@ const emptyForm: CardForm = {
   is_rookie: false,
   is_autograph_or_hit: false,
   is_case_hit: false,
+  odds_auto: null,
+  odds_numbered: null,
+  odds_hits: null,
   price: 0,
   image_url: "",
   extra_images: [],
@@ -1018,6 +1021,56 @@ function CardEditor({
                 </label>
               ))}
           </div>
+
+          {isBox && (
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Field
+                label="Odds — Auto (%)"
+                hint="deixa em branco até confirmares o número real; sem valor não aparece barra na loja"
+              >
+                <input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  max={100}
+                  value={form.odds_auto ?? ""}
+                  onChange={(e) =>
+                    set("odds_auto", e.target.value === "" ? null : Number(e.target.value))
+                  }
+                  className={inputCls}
+                />
+              </Field>
+              <Field
+                label="Odds — Numbered (%)"
+                hint="deixa em branco até confirmares o número real"
+              >
+                <input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  max={100}
+                  value={form.odds_numbered ?? ""}
+                  onChange={(e) =>
+                    set("odds_numbered", e.target.value === "" ? null : Number(e.target.value))
+                  }
+                  className={inputCls}
+                />
+              </Field>
+              <Field label="Odds — Hits (%)" hint="deixa em branco até confirmares o número real">
+                <input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  max={100}
+                  value={form.odds_hits ?? ""}
+                  onChange={(e) =>
+                    set("odds_hits", e.target.value === "" ? null : Number(e.target.value))
+                  }
+                  className={inputCls}
+                />
+              </Field>
+            </div>
+          )}
 
           {form.in_vault && (
             <div className="grid gap-3 sm:grid-cols-2">

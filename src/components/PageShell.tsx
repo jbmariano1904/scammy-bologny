@@ -17,7 +17,12 @@ export function PageShell({
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className={`flex-1 ${fullBleed ? "" : "pt-20"}`}>{children}</main>
+      <main
+        className={`relative flex-1 ${fullBleed ? "" : "pt-20"}`}
+        style={{ transform: "translateZ(0)" }}
+      >
+        {children}
+      </main>
       <Footer />
       {!hideStickyCta && <StickyMobileCta />}
     </div>

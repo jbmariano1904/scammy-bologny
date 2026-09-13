@@ -34,3 +34,6 @@ dist-ssr
 # Local tooling state — not project content
 .claude/worktrees/
 supabase/.temp/
+
+# Protótipos de trabalho, não fazem parte do produto
+scammy-entrega/

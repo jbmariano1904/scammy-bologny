@@ -1,33 +1,23 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
-import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Particles } from "@/components/Particles";
+import { PlayerRow, type PlayerGroup } from "@/components/benfica/PlayerRow";
+import { PlayerPanel } from "@/components/benfica/PlayerPanel";
 import {
   availableCards,
+  cardPlayers,
   cardsQueryOptions,
-  hasCardTag,
-  isPatchAutoCard,
-  sortCards,
+  slugifyName,
+  type Card,
 } from "@/lib/cards";
 
-const subcategories = [
-  "All",
-  "Players",
-  "Former Players",
-  "Legends",
-  "Rookies",
-  "Patch / Auto",
-] as const;
-type Sub = (typeof subcategories)[number];
-const sorts = ["recommended", "price-asc", "price-desc", "alpha"] as const;
-
 const searchSchema = z.object({
-  filter: fallback(z.enum(subcategories), "All").default("All"),
-  sort: fallback(z.enum(sorts), "recommended").default("recommended"),
+  player: fallback(z.string(), "").default(""),
+  edition: fallback(z.string(), "All").default("All"),
 });
 
 export const Route = createFileRoute("/benfica")({
@@ -51,28 +41,30 @@ export const Route = createFileRoute("/benfica")({
   component: BenficaPage,
 });
 
+function groupByPlayer(cards: Card[]): PlayerGroup[] {
+  const map = new Map<string, Card[]>();
+  for (const card of cards) {
+    for (const player of cardPlayers(card)) {
+      const name = player.trim();
+      if (!name) continue;
+      if (!map.has(name)) map.set(name, []);
+      map.get(name)!.push(card);
+    }
+  }
+  return Array.from(map.entries())
+    .map(([name, playerCards]) => ({ name, slug: slugifyName(name), cards: playerCards }))
+    .sort((a, b) => b.cards.length - a.cards.length || a.name.localeCompare(b.name));
+}
+
 function BenficaPage() {
-  const navigate = useNavigate({ from: "/benfica" });
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
-  const cards = availableCards(allCards);
-  const { filter, sort } = Route.useSearch();
-  const benfica = cards.filter((c) => c.category === "benfica");
-  const visible = sortCards(
-    filter === "All"
-      ? benfica
-      : benfica.filter(
-          (c) =>
-            c.subcategory === filter ||
-            (filter === "Rookies" && hasCardTag(c, "Rookie")) ||
-            (filter === "Patch / Auto" && isPatchAutoCard(c)),
-        ),
-    sort,
-  );
+  const { player, edition } = Route.useSearch();
+  const benfica = availableCards(allCards).filter((c) => c.category === "benfica");
+  const groups = groupByPlayer(benfica);
 
   return (
     <PageShell>
       <section className="relative py-20 px-4 md:px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.2_0.18_25/0.3)] via-transparent to-transparent" />
         <Particles count={15} />
         <div className="relative mx-auto max-w-7xl">
           <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
@@ -82,86 +74,40 @@ function BenficaPage() {
             E Pluribus Unum
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            From Eusébio to the Seixal academy of today. Legends, current squad, rookies and rare
-            patch autos — all authentic, all curated.
+            One player, every edition. Pick a name below to see their whole collection in one place
+            — no more hunting across sets for the same face.
           </p>
-
-          <div className="mt-10 flex flex-wrap gap-2">
-            {subcategories.map((cat) => (
-              <Link
-                key={cat}
-                to="/benfica"
-                search={(prev) => ({ ...prev, filter: cat as Sub })}
-                replace
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                  filter === cat
-                    ? "badge-neon border-transparent"
-                    : "border-border hover:border-[var(--neon)] hover:text-neon"
-                }`}
-              >
-                {cat}
-              </Link>
-            ))}
-          </div>
-          <div className="mt-5 max-w-xs">
-            <select
-              value={sort}
-              onChange={(e) =>
-                navigate({ search: (prev) => ({ ...prev, sort: e.target.value as typeof sort }) })
-              }
-              className="w-full h-11 rounded-md surface-glass border border-border px-3 text-sm focus:border-[var(--neon)] focus:outline-none"
-            >
-              <option value="recommended">Recommended</option>
-              <option value="price-asc">Price: lowest to highest</option>
-              <option value="price-desc">Price: highest to lowest</option>
-              <option value="alpha">Alphabetical order (A–Z)</option>
-            </select>
-          </div>
         </div>
       </section>
 
       <section className="px-4 md:px-6 pb-24">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
-            title="The Collection"
-            eyebrow={
-              filter === "All"
-                ? `${benfica.length} cards in stock`
-                : `${visible.length} of ${benfica.length} — ${filter}`
-            }
+            title="Browse by Player"
+            eyebrow={`${groups.length} players · ${benfica.length} cards in stock`}
           />
-          {visible.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((c) => (
-                <CardItem key={c.id} card={c} />
-              ))}
+          {groups.length > 0 ? (
+            <div className="border-t border-border">
+              {groups.map((group, i) => {
+                const isOpen = player === group.slug;
+                return (
+                  <div key={group.slug} className="border-b border-border">
+                    <PlayerRow index={i + 1} group={group} open={isOpen} />
+                    {isOpen && <PlayerPanel group={group} edition={edition} />}
+                  </div>
+                );
+              })}
             </div>
           ) : (
-            <EmptyFilter filter={filter} />
+            <div className="surface-glass rounded-xl p-12 text-center border-dashed">
+              <p className="display-font text-xl text-chrome-bright">
+                No cards in stock right now.
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">Check back soon.</p>
+            </div>
           )}
         </div>
       </section>
     </PageShell>
-  );
-}
-
-function EmptyFilter({ filter }: { filter: string }) {
-  return (
-    <div className="surface-glass rounded-xl p-12 text-center border-dashed">
-      <p className="display-font text-xl text-chrome-bright">
-        No cards in <span className="text-neon">{filter}</span> right now.
-      </p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Check back soon, or browse another category.
-      </p>
-      <Link
-        to="/benfica"
-        search={{ filter: "All" }}
-        replace
-        className="mt-5 inline-flex btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
-      >
-        Show all
-      </Link>
-    </div>
   );
 }

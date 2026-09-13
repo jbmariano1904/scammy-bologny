@@ -97,6 +97,9 @@ export type Database = {
           is_nfs: boolean
           is_numbered: boolean
           is_rookie: boolean
+          odds_auto: number | null
+          odds_hits: number | null
+          odds_numbered: number | null
           patch_type: string | null
           player: string
           players: string[]
@@ -144,6 +147,9 @@ export type Database = {
           is_nfs?: boolean
           is_numbered?: boolean
           is_rookie?: boolean
+          odds_auto?: number | null
+          odds_hits?: number | null
+          odds_numbered?: number | null
           patch_type?: string | null
           player: string
           players?: string[]
@@ -191,6 +197,9 @@ export type Database = {
           is_nfs?: boolean
           is_numbered?: boolean
           is_rookie?: boolean
+          odds_auto?: number | null
+          odds_hits?: number | null
+          odds_numbered?: number | null
           patch_type?: string | null
           player?: string
           players?: string[]
