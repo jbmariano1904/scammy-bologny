@@ -1,0 +1,198 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+/**
+ * Editable site content (Phase 6). Every block has a default here, so /about, /contact and
+ * /vinted render correctly before the migration is applied or while a key is still missing
+ * from site_settings — the admin only overrides what it has actually been given.
+ *
+ * Reputation numbers default to empty on purpose: Vinted has no public API and scraping it
+ * breaks their terms, so they are typed in by hand and render as "—" until they are.
+ */
+
+export type VintedSettings = {
+  handle: string;
+  location: string;
+  since: string;
+  url: string;
+  logo_url: string;
+  rating: string;
+  reviews_count: string;
+  sales: string;
+  positive: string;
+  dispatch: string;
+};
+
+export type ContactSettings = {
+  instagram: string;
+  instagram_url: string;
+  vinted_handle: string;
+  email: string;
+  instagram_reply: string;
+  vinted_reply: string;
+  email_reply: string;
+};
+
+export type AboutSettings = {
+  eyebrow: string;
+  lead: string;
+  numbers: { n: string; k: string }[];
+  timeline: { y: string; h: string; p: string }[];
+  /** The four rules. `no` is the struck-through "what we don't do" line. */
+  rules: { n: string; h: string; no: string; p: string }[];
+  /** The personal-collection blocks. */
+  pc: { n: string; h: string; p: string }[];
+};
+
+export type TrustSettings = { claims: string[] };
+
+export const DEFAULT_VINTED: VintedSettings = {
+  handle: "scammycollectors",
+  location: "Portugal",
+  since: "2024",
+  url: "https://www.vinted.pt/member/281605045",
+  logo_url: "",
+  rating: "5.0",
+  reviews_count: "",
+  sales: "",
+  positive: "",
+  dispatch: "Fast",
+};
+
+export const DEFAULT_CONTACT: ContactSettings = {
+  instagram: "@scammycollectors",
+  instagram_url: "https://instagram.com/scammycollectors",
+  vinted_handle: "scammycollectors",
+  email: "scammycollectors@gmail.com",
+  instagram_reply: "Usually same day",
+  vinted_reply: "Usually same day",
+  email_reply: "As fast as we can",
+};
+
+export const DEFAULT_ABOUT: AboutSettings = {
+  eyebrow: "Who we are",
+  lead: "It started at a card show in 2023 and became official over a Merlin 23/24 blaster, opened between friends. Out came a Garnacho rookie auto, blue, numbered to 75 — it came back from PSA a 9, and it's still the piece that set the tone for everything here.",
+  numbers: [
+    { n: "2023", k: "First card show" },
+    { n: "100%", k: "Shot front and back" },
+    { n: "1/1", k: "Best pull to date" },
+    { n: "PSA 9", k: "The one that started it" },
+  ],
+  timeline: [
+    {
+      y: "2023",
+      h: "First card show",
+      p: "We walked in as buyers and left hooked. It became official with a Merlin 23/24 blaster break — the Garnacho rookie auto /75 that came back PSA 9.",
+    },
+    {
+      y: "2024",
+      h: "Instagram, Vinted, and the other side of the table",
+      p: "We opened the shop and stood behind a table at a card show for the first time. Selling to collectors face to face changed how we describe a card.",
+    },
+    {
+      y: "2026",
+      h: "The site",
+      p: "A proper catalogue, sorted by player and set, with a full write-up on every piece and the Vault for the ones worth staring at.",
+    },
+    {
+      y: "Next",
+      h: "Breaks, then checkout",
+      p: "Live breaks first — it's the part we enjoy most — and after that, buying straight from this site.",
+    },
+  ],
+  rules: [
+    {
+      n: "01",
+      h: "Real photography",
+      no: "Stock photos",
+      p: "The card you see is the card you get. Front and back, lit so the surface shows what it has to show.",
+    },
+    {
+      n: "02",
+      h: "Full description",
+      no: '"Everything\'s mint"',
+      p: "Set, parallel, numbering, condition, and anything worth flagging. If a corner is touched, it's written down.",
+    },
+    {
+      n: "03",
+      h: "Packed like it's ours",
+      no: "Envelope and a prayer",
+      p: "Sleeve, toploader, team bag and a rigid box. Graded cards travel in their own case, braced. This is the part we obsess over.",
+    },
+    {
+      n: "04",
+      h: "We collect what we sell",
+      no: "Faceless reselling",
+      p: "Benfica and the Minnesota Vikings live in our own PC. We break, we chase, we keep some — so we know what a card is worth holding.",
+    },
+  ],
+  pc: [
+    {
+      n: "Club",
+      h: "SL Benfica",
+      p: "From Eusébio to whatever comes out of Seixal next. The heart of the personal collection and the reason the Vault exists.",
+    },
+    {
+      n: "NFL",
+      h: "Minnesota Vikings",
+      p: "Purple on the other side of the shelf. Rookies, autos, and the patience that comes with supporting them.",
+    },
+    {
+      n: "Best pull",
+      h: "Dean Huijsen 1/1",
+      p: "Los Blancos set. One in the world, pulled in a break. Nothing has topped it yet.",
+    },
+    {
+      n: "Runner-up",
+      h: "Ronaldo /10",
+      p: "Topps Reverence, numbered to ten. The kind of card you check twice because you don't believe it.",
+    },
+  ],
+};
+
+export const DEFAULT_TRUST: TrustSettings = {
+  claims: ["Verified by hand", "Front & back photographed", "Tracked shipping", "Buyer protection"],
+};
+
+export type SiteSettings = {
+  vinted: VintedSettings;
+  contact: ContactSettings;
+  about: AboutSettings;
+  trust: TrustSettings;
+};
+
+const DEFAULTS: SiteSettings = {
+  vinted: DEFAULT_VINTED,
+  contact: DEFAULT_CONTACT,
+  about: DEFAULT_ABOUT,
+  trust: DEFAULT_TRUST,
+};
+
+async function fetchSiteSettings(): Promise<SiteSettings> {
+  const { data, error } = await supabase.from("site_settings").select("key, value");
+  // Missing table (migration not applied yet) or any read failure falls back to the defaults
+  // rather than blanking the pages.
+  if (error) return DEFAULTS;
+
+  const rows = (data ?? []) as { key: string; value: Record<string, unknown> }[];
+  const byKey = new Map(rows.map((r) => [r.key, r.value]));
+  return {
+    vinted: { ...DEFAULTS.vinted, ...(byKey.get("vinted") ?? {}) },
+    contact: { ...DEFAULTS.contact, ...(byKey.get("contact") ?? {}) },
+    about: { ...DEFAULTS.about, ...(byKey.get("about") ?? {}) },
+    trust: { ...DEFAULTS.trust, ...(byKey.get("trust") ?? {}) },
+  };
+}
+
+export const siteSettingsQueryOptions = () =>
+  queryOptions({
+    queryKey: ["site-settings"],
+    queryFn: fetchSiteSettings,
+  });
+
+export async function saveSiteSetting(key: string, value: unknown) {
+  const { error } = await supabase
+    .from("site_settings")
+    .upsert({ key, value } as never, { onConflict: "key" });
+  if (error) throw error;
+}

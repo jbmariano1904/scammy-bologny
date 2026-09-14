@@ -20,6 +20,7 @@ import {
   LayoutGrid,
   Vault,
   Lock,
+  FileText,
 } from "lucide-react";
 import {
   DndContext,
@@ -69,13 +70,16 @@ import {
 
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
+import { SiteContentPanel } from "@/components/admin/SiteContentPanel";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
+import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 
 export const Route = createFileRoute("/admin")({
   loader: ({ context: { queryClient } }) => {
     void queryClient.ensureQueryData(testimonialsQueryOptions());
     void queryClient.ensureQueryData(analyticsQueryOptions());
+    void queryClient.ensureQueryData(siteSettingsQueryOptions());
     return queryClient.ensureQueryData(cardsQueryOptions());
   },
   head: () => ({
@@ -200,7 +204,7 @@ function AdminDashboard({ email }: { email: string }) {
   const [editing, setEditing] = useState<CardForm | null>(null);
   const [filter, setFilter] = useState<"all" | CardCategory>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | CardStatus>("available");
-  const [tab, setTab] = useState<"cards" | "analytics" | "testimonials">("cards");
+  const [tab, setTab] = useState<"cards" | "analytics" | "testimonials" | "content">("cards");
 
   const filtered = useMemo(() => {
     let list = cards;
@@ -421,7 +425,22 @@ function AdminDashboard({ email }: { email: string }) {
             >
               Testimonials
             </TabBtn>
+            <TabBtn active={tab === "content"} onClick={() => setTab("content")} icon={FileText}>
+              Site content
+            </TabBtn>
           </div>
+
+          {tab === "content" && (
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
+              <SiteContentPanel />
+            </Suspense>
+          )}
 
           {tab === "analytics" && (
             <Suspense

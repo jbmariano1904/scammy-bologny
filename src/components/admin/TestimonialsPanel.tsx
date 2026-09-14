@@ -9,11 +9,13 @@ import { testimonialsQueryOptions, type Testimonial } from "@/lib/testimonials";
 type Form = Omit<Testimonial, "id" | "created_at" | "updated_at"> & { id?: string };
 
 const empty: Form = {
-  author_name: "",
+  author_name: "verified buyer",
   content: "",
   rating: 5,
   image_url: null,
   is_visible: true,
+  shown_at: null,
+  translation: null,
   sort_order: 0,
 };
 
@@ -30,6 +32,8 @@ export function TestimonialsPanel() {
         rating: Number(form.rating) || 5,
         image_url: form.image_url?.trim() || null,
         is_visible: form.is_visible,
+        shown_at: form.shown_at?.trim() || null,
+        translation: form.translation?.trim() || null,
         sort_order: Number(form.sort_order) || 0,
       };
       if (form.id) {
@@ -258,6 +262,33 @@ function Editor({
               />
             </label>
           </div>
+          <label className="block">
+            <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
+              Date label (optional)
+            </span>
+            <input
+              value={form.shown_at ?? ""}
+              onChange={(e) => set("shown_at", e.target.value)}
+              placeholder="Mar 2026"
+              className="w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]"
+            />
+          </label>
+          <label className="block">
+            <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
+              English translation (optional)
+            </span>
+            <textarea
+              rows={2}
+              value={form.translation ?? ""}
+              onChange={(e) => set("translation", e.target.value)}
+              placeholder="Only for reviews left in another language"
+              className="w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]"
+            />
+            <span className="mt-1.5 block text-[11px] leading-relaxed text-muted-foreground">
+              The original quote is always kept as the buyer wrote it. This shows underneath it,
+              smaller and in italics.
+            </span>
+          </label>
           <div>
             <span className="block text-xs uppercase tracking-[0.4em] text-muted-foreground display-font mb-1.5">
               Screenshot (optional)

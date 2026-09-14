@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, ShieldCheck, Truck } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardDive } from "@/components/card/CardDive";
+import { BoxFiche } from "@/components/card/BoxFiche";
+import { MysteryFiche } from "@/components/card/MysteryFiche";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import {
@@ -24,6 +26,7 @@ import {
   cardsQueryOptions,
   cardLink,
   cardTeams,
+  recentlySold,
   resolveImage,
   VINTED_URL,
 } from "@/lib/cards";
@@ -159,6 +162,18 @@ function CardPage() {
     .slice(0, 3);
   const categoryInfo = CATEGORY_INFO[card.category];
 
+  const isBox = card.category === "boxes-cases";
+  const isPack = card.category === "mystery-packs";
+  // Chase pieces: the most expensive cards we actually have from the same set as this box.
+  const chasePieces = isBox
+    ? availableCards(allCards)
+        .filter((c) => c.id !== card.id && !!card.collection && c.collection === card.collection)
+        .sort((a, b) => b.price - a.price)
+        .slice(0, 6)
+    : [];
+  // Recent pulls: cards genuinely marked sold, newest first, with their real sale date.
+  const recentPulls = isPack ? recentlySold(allCards, 6) : [];
+
   const buyUrl = cardLink(card);
   const usingVintedFallback = !card.vinted_url || card.vinted_url.trim() === "";
 
@@ -264,163 +279,177 @@ function CardPage() {
             </div>
           )}
 
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="relative">
-              <div className="absolute -inset-8 bg-[oklch(0.58_0.24_25/0.25)] blur-3xl rounded-full" />
-              <div className="relative surface-card rounded-2xl overflow-hidden scan-line">
-                <img
-                  src={resolveImage(gallery[activeImg] ?? card.image_url)}
-                  alt={card.title}
-                  width={768}
-                  height={1024}
-                  className="w-full h-auto"
-                />
-              </div>
-              {gallery.length > 1 && (
-                <div className="relative mt-4 grid grid-cols-5 gap-2">
-                  {gallery.map((src, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setActiveImg(i)}
-                      className={`aspect-[3/4] rounded-md overflow-hidden border-2 transition-colors ${
-                        i === activeImg
-                          ? "border-[var(--neon)]"
-                          : "border-border hover:border-[oklch(0.58_0.24_25/0.5)]"
-                      }`}
-                      aria-label={`View photo ${i + 1}`}
-                    >
-                      <img src={resolveImage(src)} alt="" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
+          {isBox && (
+            <div className="-mx-4 md:-mx-6">
+              <BoxFiche card={card} chase={chasePieces} />
             </div>
+          )}
 
-            <div>
-              <p className="display-font text-xs uppercase tracking-[0.22em] text-neon mb-3">
-                {[cardTeams(card).join(", ") || card.team, card.subcategory, card.collection]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              <h1 className="display-font text-3xl md:text-5xl font-black text-foreground leading-tight">
-                {card.title}
-              </h1>
-              {card.card_number && (
-                <p className="font-mono mt-2 text-sm text-muted-foreground">
-                  № <span className="text-foreground">{card.card_number}</span>
-                </p>
-              )}
+          {isPack && <MysteryFiche card={card} recentPulls={recentPulls} />}
 
-              <div className="mt-6 flex flex-wrap gap-2">
-                {badges.map((badge) => (
-                  <span
-                    key={badge.key}
-                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses[badge.tier]}`}
-                  >
-                    {badge.label}
-                  </span>
-                ))}
-                {card.subcategory && (
-                  <span
-                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses.common}`}
-                  >
-                    {card.subcategory}
-                  </span>
-                )}
-                {card.collection && (
-                  <span
-                    className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses.common}`}
-                  >
-                    {card.collection}
-                  </span>
-                )}
-              </div>
-
-              {card.is_nfs ? (
-                <div className="mt-8 surface-glass rounded-xl p-6 border-border">
-                  <span className="inline-flex items-center rounded-md border border-border px-4 py-2 text-xs font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                    Not for sale
-                  </span>
-                </div>
-              ) : (
-                <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
-                  <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground display-font mb-2">
-                    Price
-                  </p>
-                  <p className="font-mono text-neon-crisp text-5xl font-black">€{card.price}</p>
-                </div>
-              )}
-
-              <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
-
-              <div className="mt-8 grid sm:grid-cols-2 gap-3">
-                <InfoTile
-                  label="Available"
-                  value={`${cardQuantity(card)} unit${cardQuantity(card) > 1 ? "s" : ""}`}
-                />
-                {cardPlayers(card).length > 0 && (
-                  <InfoTile label="Players" value={cardPlayers(card).join(", ")} />
-                )}
-                {cardTeams(card).length > 0 && (
-                  <InfoTile label="Clubs" value={cardTeams(card).join(", ")} />
-                )}
-                {card.competitions?.length > 0 && (
-                  <InfoTile label="Competitions" value={card.competitions.join(", ")} />
-                )}
-                {card.condition && <InfoTile label="Condition" value={card.condition} />}
-                {parallel && <InfoTile label="Card type / parallel" value={parallel} />}
-                {card.patch_type && <InfoTile label="Patch" value={card.patch_type} />}
-                {card.is_numbered && (
-                  <InfoTile label="Numbered" value={card.card_number || "Numbered card"} mono />
-                )}
-                {card.is_graded && (
-                  <InfoTile
-                    label="Grading"
-                    value={[
-                      card.grading_company,
-                      card.grade_value,
-                      card.certification_number && `Cert ${card.certification_number}`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    mono
+          {!isBox && !isPack && (
+            <div className="grid lg:grid-cols-2 gap-12">
+              <div className="relative">
+                <div className="absolute -inset-8 bg-[oklch(0.58_0.24_25/0.25)] blur-3xl rounded-full" />
+                <div className="relative surface-card rounded-2xl overflow-hidden scan-line">
+                  <img
+                    src={resolveImage(gallery[activeImg] ?? card.image_url)}
+                    alt={card.title}
+                    width={768}
+                    height={1024}
+                    className="w-full h-auto"
                   />
+                </div>
+                {gallery.length > 1 && (
+                  <div className="relative mt-4 grid grid-cols-5 gap-2">
+                    {gallery.map((src, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setActiveImg(i)}
+                        className={`aspect-[3/4] rounded-md overflow-hidden border-2 transition-colors ${
+                          i === activeImg
+                            ? "border-[var(--neon)]"
+                            : "border-border hover:border-[oklch(0.58_0.24_25/0.5)]"
+                        }`}
+                        aria-label={`View photo ${i + 1}`}
+                      >
+                        <img
+                          src={resolveImage(src)}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
 
-              {!card.is_nfs && (
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <a
-                    href={buyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackVintedClick(card.id)}
-                    className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md font-bold btn-neon"
-                  >
-                    {usingVintedFallback ? "Browse on Vinted" : "Buy on Vinted"}
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </div>
-              )}
-
-              <div className="mt-8 grid grid-cols-2 gap-3">
-                <div className="flex items-center gap-3 surface-glass rounded-md p-3">
-                  <ShieldCheck className="h-4 w-4 text-neon flex-shrink-0" />
-                  <span className="text-xs">100% authentic</span>
-                </div>
-                <div className="flex items-center gap-3 surface-glass rounded-md p-3">
-                  <Truck className="h-4 w-4 text-neon flex-shrink-0" />
-                  <span className="text-xs">Tracked shipping</span>
-                </div>
-              </div>
-
-              {!card.is_nfs && usingVintedFallback && (
-                <p className="mt-4 text-[11px] text-muted-foreground">
-                  No direct listing link set yet — opens our full Vinted store: {VINTED_URL}
+              <div>
+                <p className="display-font text-xs uppercase tracking-[0.22em] text-neon mb-3">
+                  {[cardTeams(card).join(", ") || card.team, card.subcategory, card.collection]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
-              )}
+                <h1 className="display-font text-3xl md:text-5xl font-black text-foreground leading-tight">
+                  {card.title}
+                </h1>
+                {card.card_number && (
+                  <p className="font-mono mt-2 text-sm text-muted-foreground">
+                    № <span className="text-foreground">{card.card_number}</span>
+                  </p>
+                )}
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {badges.map((badge) => (
+                    <span
+                      key={badge.key}
+                      className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses[badge.tier]}`}
+                    >
+                      {badge.label}
+                    </span>
+                  ))}
+                  {card.subcategory && (
+                    <span
+                      className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses.common}`}
+                    >
+                      {card.subcategory}
+                    </span>
+                  )}
+                  {card.collection && (
+                    <span
+                      className={`px-3 py-1 rounded text-xs font-bold uppercase tracking-[0.18em] border ${badgeToneClasses.common}`}
+                    >
+                      {card.collection}
+                    </span>
+                  )}
+                </div>
+
+                {card.is_nfs ? (
+                  <div className="mt-8 surface-glass rounded-xl p-6 border-border">
+                    <span className="inline-flex items-center rounded-md border border-border px-4 py-2 text-xs font-bold uppercase tracking-[0.22em] text-muted-foreground">
+                      Not for sale
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mt-8 surface-glass rounded-xl p-6 border-[oklch(0.58_0.24_25/0.2)]">
+                    <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground display-font mb-2">
+                      Price
+                    </p>
+                    <p className="font-mono text-neon-crisp text-5xl font-black">€{card.price}</p>
+                  </div>
+                )}
+
+                <p className="mt-8 text-muted-foreground leading-relaxed">{card.description}</p>
+
+                <div className="mt-8 grid sm:grid-cols-2 gap-3">
+                  <InfoTile
+                    label="Available"
+                    value={`${cardQuantity(card)} unit${cardQuantity(card) > 1 ? "s" : ""}`}
+                  />
+                  {cardPlayers(card).length > 0 && (
+                    <InfoTile label="Players" value={cardPlayers(card).join(", ")} />
+                  )}
+                  {cardTeams(card).length > 0 && (
+                    <InfoTile label="Clubs" value={cardTeams(card).join(", ")} />
+                  )}
+                  {card.competitions?.length > 0 && (
+                    <InfoTile label="Competitions" value={card.competitions.join(", ")} />
+                  )}
+                  {card.condition && <InfoTile label="Condition" value={card.condition} />}
+                  {parallel && <InfoTile label="Card type / parallel" value={parallel} />}
+                  {card.patch_type && <InfoTile label="Patch" value={card.patch_type} />}
+                  {card.is_numbered && (
+                    <InfoTile label="Numbered" value={card.card_number || "Numbered card"} mono />
+                  )}
+                  {card.is_graded && (
+                    <InfoTile
+                      label="Grading"
+                      value={[
+                        card.grading_company,
+                        card.grade_value,
+                        card.certification_number && `Cert ${card.certification_number}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      mono
+                    />
+                  )}
+                </div>
+
+                {!card.is_nfs && (
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <a
+                      href={buyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackVintedClick(card.id)}
+                      className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md font-bold btn-neon"
+                    >
+                      {usingVintedFallback ? "Browse on Vinted" : "Buy on Vinted"}
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  </div>
+                )}
+
+                <div className="mt-8 grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-3 surface-glass rounded-md p-3">
+                    <ShieldCheck className="h-4 w-4 text-neon flex-shrink-0" />
+                    <span className="text-xs">100% authentic</span>
+                  </div>
+                  <div className="flex items-center gap-3 surface-glass rounded-md p-3">
+                    <Truck className="h-4 w-4 text-neon flex-shrink-0" />
+                    <span className="text-xs">Tracked shipping</span>
+                  </div>
+                </div>
+
+                {!card.is_nfs && usingVintedFallback && (
+                  <p className="mt-4 text-[11px] text-muted-foreground">
+                    No direct listing link set yet — opens our full Vinted store: {VINTED_URL}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 

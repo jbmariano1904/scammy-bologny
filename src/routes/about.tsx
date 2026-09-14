@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart, ShieldCheck, Sparkles, MapPin } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
-import { Particles } from "@/components/Particles";
-import { LogoMark } from "@/components/Logo";
+import { ProtoWrap } from "@/components/CategoryHeader";
+import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 
 export const Route = createFileRoute("/about")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
   head: () => ({
     meta: [
       { title: "About — Scammy Collectors" },
@@ -23,82 +24,91 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
 });
 
+function Eyebrow({ children }: { children: string }) {
+  return (
+    <div className="mb-[14px] flex items-center gap-[11px]">
+      <i className="h-px w-6 bg-[#ff2d1a] shadow-[0_0_9px_rgba(255,45,26,0.7)]" />
+      <span className="text-[9px] uppercase tracking-[0.38em] text-[#968c8d]">{children}</span>
+    </div>
+  );
+}
+
+/** Literal port of entrega/prototipos/08-about-contact-vinted.html, the About section. */
 function AboutPage() {
+  const { data: settings } = useSuspenseQuery(siteSettingsQueryOptions());
+  const about = settings.about;
+
   return (
     <PageShell>
-      <section className="relative py-24 px-4 md:px-6 overflow-hidden">
-        <Particles count={20} />
-        <div className="relative mx-auto max-w-4xl text-center">
-          <LogoMark className="h-20 w-20 mx-auto mb-6 pulse-neon rounded-full" />
-          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-            Our Story
-          </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-chrome leading-tight">
-            Built by <span className="text-neon">collectors</span>.
-            <br />
-            For collectors.
+      <ProtoWrap>
+        <div className="manifesto">
+          <Eyebrow>{about.eyebrow}</Eyebrow>
+          <h1 className="display-font">
+            The only thing we're <em>ripping off</em> is card packs
           </h1>
-          <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
-            Scammy Collectors started where every great Portuguese story starts — with a love for
-            Benfica and a stack of cards on the kitchen table. What began as a personal collection
-            grew into a trusted source for serious sports card and TCG collectors across Portugal.
-          </p>
+          <p className="lead">{about.lead}</p>
         </div>
-      </section>
+      </ProtoWrap>
 
-      <section className="px-4 md:px-6 pb-24">
-        <div className="mx-auto max-w-5xl">
-          <div className="grid gap-6 md:grid-cols-2">
-            {[
-              {
-                icon: Heart,
-                title: "Benfica at heart",
-                desc: "We bleed red. The deepest Benfica card vault in Portugal — legends, rookies, autos and rare numbered.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "Authenticity first",
-                desc: "Every card hand-verified. We'd rather lose a sale than ship a fake. Your trust is the whole product.",
-              },
-              {
-                icon: Sparkles,
-                title: "Curated, not flooded",
-                desc: "We don't list everything. We list what we'd buy ourselves — sharp, clean, chase-worthy.",
-              },
-              {
-                icon: MapPin,
-                title: "Made in Portugal",
-                desc: "Independent Portuguese brand. Direct contact, fair prices, fast shipping nationwide.",
-              },
-            ].map((f) => (
-              <div key={f.title} className="surface-card rounded-xl p-6">
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-[oklch(0.58_0.24_25/0.15)] border border-[oklch(0.58_0.24_25/0.3)] mb-4">
-                  <f.icon className="h-5 w-5 text-neon" />
-                </div>
-                <h3 className="display-font font-bold text-xl text-chrome-bright mb-2">
-                  {f.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+      <div className="nums font-mono">
+        {about.numbers.map((item) => (
+          <div key={item.k}>
+            <p className="n display-font">{item.n}</p>
+            <p className="k">{item.k}</p>
+          </div>
+        ))}
+      </div>
+
+      <ProtoWrap>
+        <section className="proto-sec">
+          <Eyebrow>The road so far</Eyebrow>
+          <h2 className="display-font text-[clamp(22px,2.6vw,38px)] font-extrabold uppercase tracking-[-0.03em]">
+            How we got here
+          </h2>
+          <div className="time">
+            {about.timeline.map((ev) => (
+              <div className="tev" key={ev.y + ev.h}>
+                <p className="y font-mono">{ev.y}</p>
+                <h4>{ev.h}</h4>
+                <p>{ev.p}</p>
               </div>
             ))}
           </div>
+        </section>
 
-          <div className="mt-16 surface-glass rounded-2xl p-10 text-center border-[oklch(0.58_0.24_25/0.3)]">
-            <h3 className="display-font text-2xl md:text-3xl font-bold text-chrome italic">
-              "The only thing we're ripping off — is card packs."
-            </h3>
-            <p className="mt-4 text-sm text-muted-foreground display-font uppercase tracking-[0.4em]">
-              — Scammy Collectors
-            </p>
-            <Link
-              to="/contact"
-              className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-md font-semibold btn-neon"
-            >
-              Get in touch
-            </Link>
+        <section className="proto-sec">
+          <Eyebrow>How we work</Eyebrow>
+          <h2 className="display-font text-[clamp(22px,2.6vw,38px)] font-extrabold uppercase tracking-[-0.03em]">
+            Four rules
+          </h2>
+          <div className="vals">
+            {about.rules.map((r) => (
+              <div key={r.n}>
+                <p className="n font-mono">{r.n}</p>
+                <h4>{r.h}</h4>
+                <p className="no">{r.no}</p>
+                <p>{r.p}</p>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section className="proto-sec pb-[70px]">
+          <Eyebrow>Our own PC</Eyebrow>
+          <h2 className="display-font text-[clamp(22px,2.6vw,38px)] font-extrabold uppercase tracking-[-0.03em]">
+            What we chase
+          </h2>
+          <div className="vals">
+            {about.pc.map((item) => (
+              <div key={item.h}>
+                <p className="n font-mono">{item.n}</p>
+                <h4>{item.h}</h4>
+                <p>{item.p}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </ProtoWrap>
     </PageShell>
   );
 }

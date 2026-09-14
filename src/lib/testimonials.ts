@@ -8,6 +8,11 @@ export type Testimonial = {
   rating: number;
   image_url: string | null;
   is_visible: boolean;
+  /** Free-text date label shown next to the review, e.g. "Mar 2026". Optional. */
+  shown_at: string | null;
+  /** Optional English rendering shown under a review left in another language. The original
+   * quote is always kept — this sits below it, never in its place. */
+  translation: string | null;
   sort_order: number;
   created_at: string;
   updated_at: string;

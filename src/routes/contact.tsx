@@ -1,149 +1,152 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Mail, Instagram, ExternalLink, MessageCircle } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
 import { PageShell } from "@/components/PageShell";
-import { VINTED_URL } from "@/lib/data";
+import { ProtoWrap } from "@/components/CategoryHeader";
+import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 
 export const Route = createFileRoute("/contact")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
   head: () => ({
     meta: [
       { title: "Contact — Scammy Collectors" },
       {
         name: "description",
-        content: "Get in touch with Scammy Collectors. Buy, sell, trade, or just talk cards.",
+        content:
+          "Questions, trades and want lists — reach Scammy Collectors on Instagram, Vinted or email.",
       },
       { property: "og:title", content: "Contact — Scammy Collectors" },
-      { property: "og:description", content: "Get in touch — buy, sell, or trade cards." },
+      {
+        property: "og:description",
+        content: "Chasing a specific card? Write to us, we answer everything.",
+      },
     ],
   }),
   component: ContactPage,
 });
 
+const SUBJECTS = [
+  "Question about a card",
+  "Looking for a specific piece",
+  "Trade offer",
+  "Problem with an order",
+  "Breaks",
+  "Something else",
+];
+
+/** Literal port of entrega/prototipos/08-about-contact-vinted.html, the Contact section. */
 function ContactPage() {
+  const { data: settings } = useSuspenseQuery(siteSettingsQueryOptions());
+  const c = settings.contact;
   const [sent, setSent] = useState(false);
+
+  const channels = [
+    {
+      t: "Instagram",
+      s: `${c.instagram} — fastest way to reach us`,
+      r: c.instagram_reply,
+      href: c.instagram_url,
+    },
+    {
+      t: "Vinted",
+      s: `${c.vinted_handle} — for anything about an order`,
+      r: c.vinted_reply,
+      href: settings.vinted.url,
+    },
+    { t: "Email", s: c.email, r: c.email_reply, href: `mailto:${c.email}` },
+  ];
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setSent(true);
+  };
 
   return (
     <PageShell>
-      <section className="px-4 md:px-6 py-20">
-        <div className="mx-auto max-w-6xl">
-          <div className="text-center mb-16">
-            <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-              Talk to us
-            </p>
-            <h1 className="display-font text-5xl md:text-7xl font-black text-chrome">
-              Let's <span className="text-neon">talk cards</span>
+      <ProtoWrap>
+        <div className="cgrid">
+          <div>
+            <div className="mb-[14px] flex items-center gap-[11px]">
+              <i className="h-px w-6 bg-[#ff2d1a] shadow-[0_0_9px_rgba(255,45,26,0.7)]" />
+              <span className="text-[9px] uppercase tracking-[0.38em] text-[#968c8d]">
+                Get in touch
+              </span>
+            </div>
+            <h1 className="display-font">
+              Questions, trades
+              <br />
+              and want lists
             </h1>
-            <p className="mt-6 text-lg text-muted-foreground max-w-xl mx-auto">
-              Buy, sell, trade, or just nerd out about the hobby. We answer fast.
+            <p className="sub">
+              Chasing a specific card? Want more photos before you buy? Write to us — we answer
+              everything, even when the answer is that we don't have it.
             </p>
-          </div>
 
-          <div className="grid lg:grid-cols-5 gap-8">
-            <div className="lg:col-span-3 surface-card rounded-2xl p-8">
-              {sent ? (
-                <div className="text-center py-12">
-                  <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[oklch(0.58_0.24_25/0.15)] border border-[oklch(0.58_0.24_25/0.3)] mb-4 pulse-neon">
-                    <MessageCircle className="h-7 w-7 text-neon" />
-                  </div>
-                  <h3 className="display-font text-2xl font-bold text-chrome">Message sent.</h3>
-                  <p className="mt-2 text-muted-foreground">
-                    We'll get back to you as fast as we can.
-                  </p>
-                </div>
-              ) : (
-                <form
-                  className="space-y-5"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setSent(true);
-                  }}
+            <div className="chans">
+              {channels.map((ch) => (
+                <a
+                  key={ch.t}
+                  className="chan"
+                  href={ch.href}
+                  target={ch.href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
                 >
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
-                      Name
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      className="w-full bg-input border border-border rounded-md px-4 py-3 focus:outline-none focus:border-[var(--neon)] transition-colors"
-                      placeholder="Your name"
-                    />
+                    <p className="t">{ch.t}</p>
+                    <p className="s">{ch.s}</p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
-                      Email
-                    </label>
-                    <input
-                      required
-                      type="email"
-                      className="w-full bg-input border border-border rounded-md px-4 py-3 focus:outline-none focus:border-[var(--neon)] transition-colors"
-                      placeholder="you@email.com"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
-                      Topic
-                    </label>
-                    <select className="w-full bg-input border border-border rounded-md px-4 py-3 focus:outline-none focus:border-[var(--neon)] transition-colors">
-                      <option>Buy a card</option>
-                      <option>Sell to you</option>
-                      <option>Trade</option>
-                      <option>General question</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground display-font mb-2">
-                      Message
-                    </label>
-                    <textarea
-                      required
-                      rows={5}
-                      className="w-full bg-input border border-border rounded-md px-4 py-3 focus:outline-none focus:border-[var(--neon)] transition-colors resize-none"
-                      placeholder="What's on your mind?"
-                    />
-                  </div>
-                  <button type="submit" className="w-full px-6 py-4 rounded-md font-bold btn-neon">
-                    Send message
-                  </button>
-                </form>
-              )}
-            </div>
-
-            <div className="lg:col-span-2 space-y-4">
-              <a
-                href={VINTED_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block surface-card rounded-xl p-6 group"
-              >
-                <ExternalLink className="h-5 w-5 text-neon mb-3" />
-                <h3 className="display-font font-bold text-lg text-chrome-bright">Vinted Store</h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Fastest way to buy. Buyer protection included.
-                </p>
-              </a>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block surface-card rounded-xl p-6 group"
-              >
-                <Instagram className="h-5 w-5 text-neon mb-3" />
-                <h3 className="display-font font-bold text-lg text-chrome-bright">Instagram</h3>
-                <p className="text-sm text-muted-foreground mt-1">DMs open. New drops daily.</p>
-              </a>
-              <a
-                href="mailto:hello@scammycollectors.pt"
-                className="block surface-card rounded-xl p-6 group"
-              >
-                <Mail className="h-5 w-5 text-neon mb-3" />
-                <h3 className="display-font font-bold text-lg text-chrome-bright">Email</h3>
-                <p className="text-sm text-muted-foreground mt-1">hello@scammycollectors.pt</p>
-              </a>
+                  <p className="r font-mono">
+                    Reply<b>{ch.r}</b>
+                  </p>
+                </a>
+              ))}
             </div>
           </div>
+
+          <div className="proto-form">
+            {sent ? (
+              <div className="py-8 text-center">
+                <p className="ct font-mono">Message sent</p>
+                <h3 className="display-font text-2xl font-bold text-chrome">Thanks — got it.</h3>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  We'll get back to you as fast as we can.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={onSubmit}>
+                <p className="ct font-mono">Send a message</p>
+                <div className="fld">
+                  <label htmlFor="c-name">Name</label>
+                  <input id="c-name" placeholder="What we should call you" required />
+                </div>
+                <div className="fld">
+                  <label htmlFor="c-email">Email</label>
+                  <input id="c-email" type="email" placeholder="So we can reply" required />
+                </div>
+                <div className="fld">
+                  <label htmlFor="c-subject">Subject</label>
+                  <select id="c-subject">
+                    {SUBJECTS.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="fld">
+                  <label htmlFor="c-msg">Message</label>
+                  <textarea id="c-msg" placeholder="Tell us what you need" required />
+                </div>
+                <button className="subm" type="submit">
+                  Send
+                </button>
+                <p className="fnote">
+                  If it's about a specific card, give us the player and the set — we'll get there
+                  faster.
+                </p>
+              </form>
+            )}
+          </div>
         </div>
-      </section>
+      </ProtoWrap>
     </PageShell>
   );
 }
