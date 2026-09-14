@@ -37,3 +37,10 @@ supabase/.temp/
 
 # Protótipos de trabalho, não fazem parte do produto
 scammy-entrega/
+
+# Screenshots de comparação protótipo vs site, para revisão — não fazem parte do produto
+comparisons/
+
+# Artefactos do Playwright MCP (snapshots, logs de consola)
+.playwright-mcp/
+

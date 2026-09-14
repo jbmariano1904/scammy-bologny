@@ -94,6 +94,25 @@ export type Card = {
   vault_order: number | null;
   vault_emblem_url: string | null;
   is_nfs: boolean;
+  dive_enabled: boolean;
+  focal_points: FocalPoint[];
+  /** TCG card-page ambient background color. 'auto' extracts from the image, 'manual' is
+   * admin-picked (accent_color), 'brand' always uses the Scammy red regardless of accent_color. */
+  accent_mode: "auto" | "manual" | "brand";
+  accent_color: string | null;
+  accent_intensity: number;
+};
+
+export type FocalPointKind = "rookie" | "serial" | "auto" | "patch" | "finish";
+
+/** x/y are percentages (0-100) of the card image; z is the zoom scale at that stop. */
+export type FocalPoint = {
+  k: string;
+  x: number;
+  y: number;
+  z: number;
+  title: string;
+  text: string;
 };
 
 // Map seeded local asset paths back to imported URLs so existing cards still display.
@@ -128,7 +147,20 @@ async function fetchAllCards(): Promise<Card[]> {
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as Card[];
+  // dive_enabled/focal_points default here too, not just in the DB: until the Phase 3
+  // migration is applied, the columns don't exist yet and would otherwise come back
+  // undefined instead of false/[].
+  return (data ?? []).map((row) => {
+    const partial = row as unknown as Partial<Card>;
+    return {
+      ...row,
+      dive_enabled: partial.dive_enabled ?? false,
+      focal_points: partial.focal_points ?? [],
+      accent_mode: partial.accent_mode ?? "auto",
+      accent_color: partial.accent_color ?? null,
+      accent_intensity: partial.accent_intensity ?? 100,
+    };
+  }) as Card[];
 }
 
 export const cardsQueryOptions = () =>

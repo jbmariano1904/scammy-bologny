@@ -3,8 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
-import { SectionHeader } from "@/components/SectionHeader";
-import { Particles } from "@/components/Particles";
+import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { PlayerRow, type PlayerGroup } from "@/components/benfica/PlayerRow";
 import { PlayerPanel } from "@/components/benfica/PlayerPanel";
 import {
@@ -64,34 +63,24 @@ function BenficaPage() {
 
   return (
     <PageShell>
-      <section className="relative py-20 px-4 md:px-6 overflow-hidden">
-        <Particles count={15} />
-        <div className="relative mx-auto max-w-7xl">
-          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-            SL Benfica · Glória Eterna
-          </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground leading-tight">
-            E Pluribus Unum
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            One player, every edition. Pick a name below to see their whole collection in one place
-            — no more hunting across sets for the same face.
-          </p>
-        </div>
+      <section className="relative">
+        <ProtoWrap>
+          <CategoryHead
+            eyebrow="SL Benfica · Glória Eterna"
+            title="E Pluribus Unum"
+            description="Pick a player to see their whole collection. Then narrow it down by edition."
+          />
+        </ProtoWrap>
       </section>
 
-      <section className="px-4 md:px-6 pb-24">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            title="Browse by Player"
-            eyebrow={`${groups.length} players · ${benfica.length} cards in stock`}
-          />
+      <section className="pb-24">
+        <ProtoWrap>
           {groups.length > 0 ? (
-            <div className="border-t border-border">
+            <div className="benfica-roster">
               {groups.map((group, i) => {
                 const isOpen = player === group.slug;
                 return (
-                  <div key={group.slug} className="border-b border-border">
+                  <div key={group.slug}>
                     <PlayerRow index={i + 1} group={group} open={isOpen} />
                     {isOpen && <PlayerPanel group={group} edition={edition} />}
                   </div>
@@ -99,14 +88,14 @@ function BenficaPage() {
               })}
             </div>
           ) : (
-            <div className="surface-glass rounded-xl p-12 text-center border-dashed">
+            <div className="surface-glass rounded-xl p-12 text-center border-dashed mt-8">
               <p className="display-font text-xl text-chrome-bright">
                 No cards in stock right now.
               </p>
               <p className="mt-2 text-sm text-muted-foreground">Check back soon.</p>
             </div>
           )}
-        </div>
+        </ProtoWrap>
       </section>
     </PageShell>
   );

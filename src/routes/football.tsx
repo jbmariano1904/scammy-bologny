@@ -3,7 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
-import { SectionHeader } from "@/components/SectionHeader";
+import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
+import { FilterChip } from "@/components/FilterChip";
 import { ClubSection } from "@/components/football/ClubSection";
 import {
   availableCards,
@@ -77,48 +78,31 @@ function FootballPage() {
 
   return (
     <PageShell>
-      <section className="relative py-20 px-4 md:px-6">
-        <div className="mx-auto max-w-7xl">
-          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-            Worldwide
-          </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground">
-            Rest of <span className="text-neon">Football</span>
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            Every league. Every legend. From Old Trafford to the Bernabéu — the world's best
-            football cards, grouped by club.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-2">
+      <section className="relative">
+        <ProtoWrap>
+          <CategoryHead
+            eyebrow="Worldwide"
+            title="Rest of Football"
+            description="Every league. Every legend. From Old Trafford to the Bernabéu — the world's best football cards, grouped by club."
+          />
+          <div className="flex flex-wrap gap-2 pb-[26px]">
             {filters.map((cat) => (
-              <Link
+              <FilterChip
                 key={cat}
                 to="/football"
                 search={{ filter: cat as Filter }}
                 replace
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                  filter === cat
-                    ? "badge-neon border-transparent"
-                    : "border-border hover:border-[var(--neon)] hover:text-neon"
-                }`}
+                active={filter === cat}
               >
                 {cat}
-              </Link>
+              </FilterChip>
             ))}
           </div>
-        </div>
+        </ProtoWrap>
       </section>
 
-      <section className="pb-24 px-4 md:px-6">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            title="Football Inventory"
-            eyebrow={
-              filter === "All"
-                ? `${clubs.length} clubs · ${football.length} cards available`
-                : `${filtered.length} of ${football.length} — ${filter}`
-            }
-          />
+      <section className="pb-24">
+        <ProtoWrap>
           {clubs.length > 0 ? (
             <div>
               {clubs.map((group) => (
@@ -140,7 +124,7 @@ function FootballPage() {
               </Link>
             </div>
           )}
-        </div>
+        </ProtoWrap>
       </section>
     </PageShell>
   );

@@ -23,7 +23,7 @@ const steps = [
   {
     n: "04",
     bad: "Weeks of waiting",
-    good: "Shipped in 24h, fully tracked, door to door.",
+    good: "Shipped fast, fully tracked, door to door.",
   },
 ];
 

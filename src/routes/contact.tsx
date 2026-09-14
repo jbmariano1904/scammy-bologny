@@ -46,7 +46,9 @@ function ContactPage() {
                     <MessageCircle className="h-7 w-7 text-neon" />
                   </div>
                   <h3 className="display-font text-2xl font-bold text-chrome">Message sent.</h3>
-                  <p className="mt-2 text-muted-foreground">We'll get back to you within 24h.</p>
+                  <p className="mt-2 text-muted-foreground">
+                    We'll get back to you as fast as we can.
+                  </p>
                 </div>
               ) : (
                 <form

@@ -6,7 +6,7 @@ import { getShopEntry, type Card } from "@/lib/cards";
 import { HeroShader } from "./HeroShader";
 import { HeroCards } from "./HeroCards";
 
-const stats = ["100+ CARDS VERIFIED", "SHIPPED FROM PORTUGAL", "24H DISPATCH"];
+const stats = ["100+ CARDS VERIFIED", "SHIPPED FROM PORTUGAL", "TRACKED DISPATCH"];
 
 export function HeroSection({ cards }: { cards: Card[] }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -36,15 +36,14 @@ export function HeroSection({ cards }: { cards: Card[] }) {
             <br />
             thing
             <br />
-            we're{" "}
-            <span className="landing-neon-text italic">ripping off</span>
+            we're <span className="landing-neon-text italic">ripping off</span>
             <br />
             is card packs.
           </h1>
 
           <p className="font-landing-body mt-8 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Every card in this vault is ours — no middlemen, no marketplace noise. Verified by
-            hand, shot front and back, shipped in 24h.
+            Every card in this vault is ours — no middlemen, no marketplace noise. Verified by hand,
+            shot front and back, shipped with care.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-4">

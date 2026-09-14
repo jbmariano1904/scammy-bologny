@@ -321,7 +321,7 @@ function HomePage() {
               {
                 icon: Truck,
                 title: "Fast Shipping",
-                desc: "Tracked, protected, dispatched in 24h.",
+                desc: "Tracked, protected, dispatched fast.",
               },
             ].map((f) => (
               <div

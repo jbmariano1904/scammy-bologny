@@ -3,8 +3,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
-import { CardItem } from "@/components/CardItem";
-import { SectionHeader } from "@/components/SectionHeader";
+import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
+import { FilterChip } from "@/components/FilterChip";
+import { TcgTile } from "@/components/tcg/TcgTile";
 import { availableCards, cardsQueryOptions, sortCards } from "@/lib/cards";
 
 const filters = ["All", "Pokémon", "Lorcana", "Sealed"] as const;
@@ -44,52 +45,36 @@ function TcgPage() {
 
   return (
     <PageShell>
-      <section className="relative py-20 px-4 md:px-6">
-        <div className="mx-auto max-w-7xl">
-          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-            Trading Card Games
-          </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground">
-            <span className="text-neon">TCG</span> Universe
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            Pokémon and Disney Lorcana — holos, enchanted rares, secret rares and sealed product.
-            Authentic and chase-worthy.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-2">
+      <section className="relative">
+        <ProtoWrap>
+          <CategoryHead
+            eyebrow="Trading Card Games"
+            title="TCG Universe"
+            description="Pokémon and Disney Lorcana — holos, enchanted rares, secret rares and sealed product. Authentic and chase-worthy."
+          />
+          <div className="flex flex-wrap gap-2 pb-[26px]">
             {filters.map((cat) => (
-              <Link
+              <FilterChip
                 key={cat}
                 to="/tcg"
                 search={{ filter: cat as Filter }}
                 replace
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                  filter === cat
-                    ? "badge-neon border-transparent"
-                    : "border-border hover:border-[var(--neon)] hover:text-neon"
-                }`}
+                active={filter === cat}
+                count={cat === "All" ? tcg.length : tcg.filter((c) => c.subcategory === cat).length}
               >
                 {cat}
-              </Link>
+              </FilterChip>
             ))}
           </div>
-        </div>
+        </ProtoWrap>
       </section>
 
-      <section className="px-4 md:px-6 pb-24">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            title="TCG Inventory"
-            eyebrow={
-              filter === "All"
-                ? `${tcg.length} cards available`
-                : `${visible.length} of ${tcg.length} — ${filter}`
-            }
-          />
+      <section className="pb-24">
+        <ProtoWrap>
           {visible.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="tcg-art pb-[60px]">
               {visible.map((c) => (
-                <CardItem key={c.id} card={c} variant="art" />
+                <TcgTile key={c.id} card={c} />
               ))}
             </div>
           ) : (
@@ -107,7 +92,7 @@ function TcgPage() {
               </Link>
             </div>
           )}
-        </div>
+        </ProtoWrap>
       </section>
     </PageShell>
   );

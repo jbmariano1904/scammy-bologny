@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, ShieldCheck, Truck } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { CardDive } from "@/components/card/CardDive";
 import { CardItem } from "@/components/CardItem";
 import { SectionHeader } from "@/components/SectionHeader";
 import {
@@ -27,6 +28,8 @@ import {
   VINTED_URL,
 } from "@/lib/cards";
 import { trackCardView, trackVintedClick } from "@/lib/tracking";
+import { setFluidAccentTarget } from "@/lib/fluidAccent";
+import { extractAccentColor } from "@/lib/extractAccentColor";
 
 const SITE_ORIGIN = "https://scammycollectors.lovable.app";
 
@@ -171,6 +174,45 @@ function CardPage() {
     trackCardView(card.id);
   }, [card.id]);
 
+  // Phase 5: the fluid background's ambient tint herds toward the TCG card's accent color.
+  // Brand rule stays intact — this never touches btn-neon/badge colors, only the ambient glow.
+  useEffect(() => {
+    if (card.category !== "tcg") return;
+    if (card.accent_mode === "brand") return;
+
+    let cancelled = false;
+
+    if (card.accent_mode === "manual") {
+      if (card.accent_color) setFluidAccentTarget(card.accent_color, card.accent_intensity);
+      return () => setFluidAccentTarget(null);
+    }
+
+    // auto: the color is extracted and stored when an admin saves the card, so normally it's
+    // already here. Visitors never write to the database — if the stored value is missing (card
+    // saved before this existed, or extraction failed then), we extract locally just to render
+    // this page and throw the result away.
+    if (card.accent_color) {
+      setFluidAccentTarget(card.accent_color, card.accent_intensity);
+    } else {
+      extractAccentColor(resolveImage(card.image_url)).then((hex) => {
+        if (cancelled || !hex) return;
+        setFluidAccentTarget(hex, card.accent_intensity);
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      setFluidAccentTarget(null);
+    };
+  }, [
+    card.id,
+    card.category,
+    card.accent_mode,
+    card.accent_color,
+    card.accent_intensity,
+    card.image_url,
+  ]);
+
   return (
     <PageShell>
       <section className="px-4 md:px-6 py-12">
@@ -214,6 +256,12 @@ function CardPage() {
             >
               <ArrowLeft className="h-4 w-4" /> Back to {categoryInfo?.label ?? "Home"}
             </Link>
+          )}
+
+          {card.dive_enabled && card.focal_points.length > 0 && (
+            <div className="-mx-4 mb-12 md:-mx-6">
+              <CardDive card={card} />
+            </div>
           )}
 
           <div className="grid lg:grid-cols-2 gap-12">
@@ -362,7 +410,7 @@ function CardPage() {
                 </div>
                 <div className="flex items-center gap-3 surface-glass rounded-md p-3">
                   <Truck className="h-4 w-4 text-neon flex-shrink-0" />
-                  <span className="text-xs">Ships in 24h</span>
+                  <span className="text-xs">Tracked shipping</span>
                 </div>
               </div>
 

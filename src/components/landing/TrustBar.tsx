@@ -4,7 +4,7 @@ import { Reveal } from "./Reveal";
 const points = [
   { icon: CheckCircle2, label: "Verified by hand" },
   { icon: Camera, label: "Front & back photographed" },
-  { icon: Truck, label: "Shipped in 24h, tracked" },
+  { icon: Truck, label: "Tracked shipping" },
   { icon: ShieldCheck, label: "Buyer protection" },
 ];
 

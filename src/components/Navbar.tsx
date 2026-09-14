@@ -1,10 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Menu, Search, X, ExternalLink, Shield } from "lucide-react";
-import { useState, useEffect } from "react";
-import { LogoMark, LogoText } from "./Logo";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { LogoMark } from "./Logo";
 import { VINTED_URL } from "@/lib/cards";
 import { useAuth } from "@/hooks/useAuth";
-import { useNavigate, useLocation } from "@tanstack/react-router";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -21,37 +20,97 @@ const shopItems = [
   { to: "/mystery-packs", label: "Mystery Packs" },
 ] as const;
 
-const navItems = [
+const mainLinks = [
   { to: "/", label: "Home" },
   { to: "/benfica", label: "Benfica" },
   { to: "/vault", label: "The Vault" },
 ] as const;
 
-const navItemsAfterShop = [
+const afterShopLinks = [
   { to: "/vinted", label: "Vinted" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
+/** Number of desktop nav slots before the Shop trigger — used to index itemRefs. */
+const SHOP_SLOT = mainLinks.length;
+
+function isPathActive(pathname: string, to: string, exact = false) {
+  return exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
+}
+
+function isShopActive(pathname: string) {
+  return shopItems.some((item) => isPathActive(pathname, item.to));
+}
+
 const navLinkClass =
-  "whitespace-nowrap px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors relative group";
-const navLinkActiveClass = "whitespace-nowrap px-4 py-2 text-sm font-medium text-neon relative";
+  "text-[12.5px] text-[#a9a0a1] transition-colors duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:text-foreground";
+const navLinkActiveClass =
+  "text-[12.5px] text-foreground transition-colors duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)]";
 
 const shopTriggerClass =
-  "group inline-flex h-9 w-max items-center justify-center gap-1 whitespace-nowrap rounded-md bg-transparent px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground focus:bg-transparent focus:text-foreground focus:outline-none data-[state=open]:bg-transparent data-[state=open]:text-neon data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent";
+  "group inline-flex h-auto w-max items-center justify-center gap-1 whitespace-nowrap bg-transparent px-0 py-0 text-[12.5px] font-normal transition-colors duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:bg-transparent hover:text-foreground focus:bg-transparent focus:text-foreground focus:outline-none data-[state=open]:bg-transparent data-[state=open]:text-foreground data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent";
+
+const mobileLinkClass =
+  "px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors";
+const mobileLinkActiveClass =
+  "px-4 py-3 text-sm font-medium text-neon bg-accent/40 rounded-md border border-[oklch(0.58_0.24_25/0.3)]";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const rowRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Array<HTMLElement | null>>([]);
+  const [beamLeft, setBeamLeft] = useState<number | null>(null);
+
+  const moveTo = useCallback((el: HTMLElement | null) => {
+    const row = rowRef.current;
+    if (!row || !el) return;
+    const rowRect = row.getBoundingClientRect();
+    const targetRect = el.getBoundingClientRect();
+    setBeamLeft(targetRect.left - rowRect.left + targetRect.width / 2);
+  }, []);
+
+  const moveToActive = useCallback(() => {
+    const pathname = location.pathname;
+
+    const mainIndex = mainLinks.findIndex((link, i) => isPathActive(pathname, link.to, i === 0));
+    if (mainIndex !== -1) {
+      moveTo(itemRefs.current[mainIndex]);
+      return;
+    }
+    if (isShopActive(pathname)) {
+      moveTo(itemRefs.current[SHOP_SLOT]);
+      return;
+    }
+    const afterIndex = afterShopLinks.findIndex((link) => isPathActive(pathname, link.to));
+    if (afterIndex !== -1) {
+      moveTo(itemRefs.current[SHOP_SLOT + 1 + afterIndex]);
+      return;
+    }
+    setBeamLeft(null);
+  }, [location.pathname, moveTo]);
+
+  useEffect(() => {
+    moveToActive();
+    window.addEventListener("resize", moveToActive);
+    return () => window.removeEventListener("resize", moveToActive);
+  }, [moveToActive]);
+
+  // Keep the beam pinned under "Shop" for as long as its dropdown is open, regardless of
+  // where the pointer wanders inside the panel.
+  useEffect(() => {
+    if (shopOpen) moveTo(itemRefs.current[SHOP_SLOT]);
+  }, [shopOpen, moveTo]);
 
   const handleSearchClick = async () => {
     if (location.pathname !== "/") {
       await navigate({ to: "/" });
     }
-    // Wait a tick for navigation/render, then scroll + focus
     requestAnimationFrame(() => {
       const shop = document.getElementById("shop");
       if (shop) shop.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -62,43 +121,71 @@ export function Navbar() {
     });
   };
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "surface-glass border-b border-border/60" : "bg-transparent"
-      }`}
+      className="fixed inset-x-0 top-0 z-50"
+      style={{
+        background: "linear-gradient(180deg, rgba(4,3,4,.86), rgba(4,3,4,.2) 70%, transparent)",
+        backdropFilter: "blur(14px)",
+      }}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 md:px-6">
-        <Link to="/" className="group ml-4 flex shrink-0 items-center gap-3 md:ml-8">
-          <LogoMark className="h-16 w-16 shrink-0 transition-transform group-hover:scale-110 md:h-20 md:w-20" />
-          <LogoText className="hidden h-12 shrink-0 sm:block md:h-16" />
+      <div ref={rowRef} className="relative flex items-center justify-between px-6 py-5 md:px-12">
+        <Link
+          to="/"
+          className="flex shrink-0 items-center opacity-90 transition-opacity hover:opacity-100"
+        >
+          <img
+            src="/brand/scammy-text.png"
+            alt="Scammy Collectors"
+            className="hidden h-7 w-auto sm:block xl:h-8"
+          />
+          <LogoMark className="h-8 w-8 sm:hidden" glow={false} />
         </Link>
 
-        <nav className="hidden lg:flex lg:shrink-0 items-center gap-1">
-          {navItems.map((item) => (
+        <nav
+          aria-label="Primary"
+          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 lg:flex"
+          onPointerLeave={() => {
+            if (!shopOpen) moveToActive();
+          }}
+        >
+          {mainLinks.map((link, i) => (
             <Link
-              key={item.to}
-              to={item.to}
-              className={navLinkClass}
-              activeProps={{ className: navLinkActiveClass }}
-              activeOptions={{ exact: item.to === "/" }}
+              key={link.to}
+              to={link.to}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
+              onPointerEnter={(e) => moveTo(e.currentTarget)}
+              className={
+                isPathActive(location.pathname, link.to, i === 0)
+                  ? navLinkActiveClass
+                  : navLinkClass
+              }
+              style={{ textShadow: "0 1px 10px rgba(0,0,0,.8)" }}
             >
-              {item.label}
-              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-px w-0 bg-[var(--neon-bright)] group-hover:w-3/4 transition-all duration-300" />
+              {link.label}
             </Link>
           ))}
 
-          <NavigationMenu>
+          <NavigationMenu
+            value={shopOpen ? "shop" : ""}
+            onValueChange={(value) => setShopOpen(value === "shop")}
+          >
             <NavigationMenuList>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger className={shopTriggerClass}>Shop</NavigationMenuTrigger>
+              <NavigationMenuItem value="shop">
+                <NavigationMenuTrigger
+                  ref={(el) => {
+                    itemRefs.current[SHOP_SLOT] = el;
+                  }}
+                  onPointerEnter={(e) => moveTo(e.currentTarget)}
+                  className={`${shopTriggerClass} ${
+                    isShopActive(location.pathname) ? "text-foreground" : "text-[#a9a0a1]"
+                  }`}
+                  style={{ textShadow: "0 1px 10px rgba(0,0,0,.8)" }}
+                >
+                  Shop
+                </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <div className="surface-glass min-w-[220px] rounded-md border border-border p-1.5">
                     {shopItems.map((item) => (
@@ -117,31 +204,36 @@ export function Navbar() {
             </NavigationMenuList>
           </NavigationMenu>
 
-          {navItemsAfterShop.map((item) => (
+          {afterShopLinks.map((link, i) => (
             <Link
-              key={item.to}
-              to={item.to}
-              className={navLinkClass}
-              activeProps={{ className: navLinkActiveClass }}
+              key={link.to}
+              to={link.to}
+              ref={(el) => {
+                itemRefs.current[SHOP_SLOT + 1 + i] = el;
+              }}
+              onPointerEnter={(e) => moveTo(e.currentTarget)}
+              className={
+                isPathActive(location.pathname, link.to) ? navLinkActiveClass : navLinkClass
+              }
+              style={{ textShadow: "0 1px 10px rgba(0,0,0,.8)" }}
             >
-              {item.label}
-              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-px w-0 bg-[var(--neon-bright)] group-hover:w-3/4 transition-all duration-300" />
+              {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-4">
           <button
             aria-label="Search"
             onClick={handleSearchClick}
-            className="hidden md:inline-flex h-10 w-10 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-[var(--neon)] transition-colors"
+            className="hidden lg:inline-flex h-8 w-8 items-center justify-center text-[#a9a0a1] transition-colors hover:text-foreground"
           >
             <Search className="h-4 w-4" />
           </button>
           {isAdmin && (
             <Link
               to="/admin"
-              className="hidden md:inline-flex items-center gap-2 px-3 py-2 rounded-md text-sm font-semibold border border-[var(--neon)] text-neon hover:bg-[oklch(0.58_0.24_25/0.1)] whitespace-nowrap"
+              className="hidden lg:inline-flex items-center gap-1.5 text-xs text-neon opacity-85 transition-opacity hover:opacity-100"
             >
               <Shield className="h-3.5 w-3.5" /> Admin
             </Link>
@@ -150,37 +242,39 @@ export function Navbar() {
             href={VINTED_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold btn-neon whitespace-nowrap"
+            className="hidden lg:inline-flex items-center gap-1.5 text-xs text-neon opacity-85 transition-opacity hover:opacity-100"
           >
-            Shop on Vinted
-            <ExternalLink className="h-3.5 w-3.5" />
+            Shop on Vinted <ExternalLink className="h-3 w-3" />
           </a>
           <button
             onClick={() => setOpen(!open)}
-            className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-md border border-border"
+            className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-md border border-border"
             aria-label="Toggle menu"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
+        </div>
+
+        <div className="landing-navbeam">
+          {beamLeft !== null && <i style={{ left: `${beamLeft}px` }} />}
         </div>
       </div>
 
       {open && (
         <div className="lg:hidden surface-glass border-t border-border">
           <nav className="flex flex-col p-4 gap-1">
-            {navItems.map((item) => (
+            {mainLinks.map((link, i) => (
               <Link
-                key={item.to}
-                to={item.to}
+                key={link.to}
+                to={link.to}
                 onClick={() => setOpen(false)}
-                className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
-                activeProps={{
-                  className:
-                    "px-4 py-3 text-sm font-medium text-neon bg-accent/40 rounded-md border border-[oklch(0.58_0.24_25/0.3)]",
-                }}
-                activeOptions={{ exact: item.to === "/" }}
+                className={
+                  isPathActive(location.pathname, link.to, i === 0)
+                    ? mobileLinkActiveClass
+                    : mobileLinkClass
+                }
               >
-                {item.label}
+                {link.label}
               </Link>
             ))}
 
@@ -192,11 +286,9 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
-                activeProps={{
-                  className:
-                    "px-4 py-3 text-sm font-medium text-neon bg-accent/40 rounded-md border border-[oklch(0.58_0.24_25/0.3)]",
-                }}
+                className={
+                  isPathActive(location.pathname, item.to) ? mobileLinkActiveClass : mobileLinkClass
+                }
               >
                 {item.label}
               </Link>
@@ -204,18 +296,16 @@ export function Navbar() {
 
             <div className="divider-neon my-2" />
 
-            {navItemsAfterShop.map((item) => (
+            {afterShopLinks.map((link) => (
               <Link
-                key={item.to}
-                to={item.to}
+                key={link.to}
+                to={link.to}
                 onClick={() => setOpen(false)}
-                className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
-                activeProps={{
-                  className:
-                    "px-4 py-3 text-sm font-medium text-neon bg-accent/40 rounded-md border border-[oklch(0.58_0.24_25/0.3)]",
-                }}
+                className={
+                  isPathActive(location.pathname, link.to) ? mobileLinkActiveClass : mobileLinkClass
+                }
               >
-                {item.label}
+                {link.label}
               </Link>
             ))}
 

@@ -3,8 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
-import { SectionHeader } from "@/components/SectionHeader";
-import { Particles } from "@/components/Particles";
+import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
+import { FilterChip } from "@/components/FilterChip";
 import { BoxRow } from "@/components/boxes/BoxRow";
 import { availableCards, cardsQueryOptions, sortCards } from "@/lib/cards";
 
@@ -48,52 +48,36 @@ function BoxesCasesPage() {
 
   return (
     <PageShell>
-      <section className="relative py-20 px-4 md:px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.2_0.18_25/0.3)] via-transparent to-transparent" />
-        <Particles count={15} />
-        <div className="relative mx-auto max-w-7xl">
-          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-            Sealed Product
-          </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground leading-tight">
-            Boxes <span className="text-neon">& Cases</span>
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            The products that make us dream of pulling the Holy Grail.
-          </p>
-
-          <div className="mt-10 flex flex-wrap gap-2">
+      <section className="relative">
+        <ProtoWrap>
+          <CategoryHead
+            eyebrow="Sealed Product"
+            title="Boxes & Cases"
+            description="Boxes aren't cards: the format is different, and what matters is what's inside."
+          />
+          <div className="flex flex-wrap gap-2 pb-[26px]">
             {subcategories.map((cat) => (
-              <Link
+              <FilterChip
                 key={cat}
                 to="/boxes-cases"
                 search={(prev) => ({ ...prev, filter: cat as Sub })}
                 replace
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                  filter === cat
-                    ? "badge-neon border-transparent"
-                    : "border-border hover:border-[var(--neon)] hover:text-neon"
-                }`}
+                active={filter === cat}
+                count={
+                  cat === "All" ? items.length : items.filter((c) => c.subcategory === cat).length
+                }
               >
                 {cat}
-              </Link>
+              </FilterChip>
             ))}
           </div>
-        </div>
+        </ProtoWrap>
       </section>
 
-      <section className="px-4 md:px-6 pb-24">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            title="The Collection"
-            eyebrow={
-              filter === "All"
-                ? `${items.length} in stock`
-                : `${visible.length} of ${items.length} — ${filter}`
-            }
-          />
+      <section className="pb-[60px]">
+        <ProtoWrap>
           {visible.length > 0 ? (
-            <div className="flex flex-col gap-5">
+            <div className="boxes-list">
               {visible.map((c) => (
                 <BoxRow key={c.id} card={c} />
               ))}
@@ -113,7 +97,7 @@ function BoxesCasesPage() {
               </Link>
             </div>
           )}
-        </div>
+        </ProtoWrap>
       </section>
     </PageShell>
   );

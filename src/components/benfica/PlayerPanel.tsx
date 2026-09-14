@@ -1,9 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { X } from "lucide-react";
-import { CardItem } from "@/components/CardItem";
+import type { ReactNode } from "react";
+import { BenficaCard } from "@/components/benfica/BenficaCard";
+import { FilterChip } from "@/components/FilterChip";
 import { editionCounts, sortCards } from "@/lib/cards";
 import type { PlayerGroup } from "./PlayerRow";
 
+/**
+ * Literal port of `.pbody`/`.pbar`/`.sets-row`/`.cards` from
+ * entrega/prototipos/02-benfica-jogadores.html, level 2 (player panel).
+ */
 export function PlayerPanel({ group, edition }: { group: PlayerGroup; edition: string }) {
   const editions = editionCounts(group.cards);
   const visible = sortCards(
@@ -14,57 +19,81 @@ export function PlayerPanel({ group, edition }: { group: PlayerGroup; edition: s
   );
 
   return (
-    <div className="pb-10 pl-12 pr-1 animate-in fade-in slide-in-from-top-2 duration-500 ease-in-out">
-      <div className="flex items-center justify-between mb-5 pt-1">
-        <p className="text-sm text-muted-foreground">
-          {group.cards.length} card{group.cards.length === 1 ? "" : "s"} · {editions.length} edition
-          {editions.length === 1 ? "" : "s"}
-        </p>
-        <Link
-          to="/benfica"
-          search={{ player: "", edition: "All" }}
-          replace
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-neon transition-colors"
-        >
-          Close <X className="h-3 w-3" />
-        </Link>
-      </div>
-
-      <div className="flex flex-wrap gap-2 mb-6">
-        <Link
-          to="/benfica"
-          search={{ player: group.slug, edition: "All" }}
-          replace
-          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-            edition === "All"
-              ? "badge-neon border-transparent"
-              : "border-border hover:border-[var(--neon)] hover:text-neon"
-          }`}
-        >
-          All ({group.cards.length})
-        </Link>
-        {editions.map((e) => (
+    <div className="benfica-panelwrap">
+      <div className="benfica-pbody">
+        <div className="benfica-pbar">
+          <div>
+            <p className="big display-font">{group.name}</p>
+            <p className="sub font-mono">
+              {group.cards.length} piece{group.cards.length === 1 ? "" : "s"} · {editions.length}{" "}
+              edition{editions.length === 1 ? "" : "s"}
+            </p>
+          </div>
           <Link
-            key={e.name}
             to="/benfica"
-            search={{ player: group.slug, edition: e.name }}
+            search={{ player: "", edition: "All" }}
             replace
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-              edition === e.name
-                ? "badge-neon border-transparent"
-                : "border-border hover:border-[var(--neon)] hover:text-neon"
-            }`}
+            className="benfica-close font-mono"
           >
-            {e.name} ({e.count})
+            Close ✕
           </Link>
-        ))}
-      </div>
+        </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((c) => (
-          <CardItem key={c.id} card={c} />
-        ))}
+        <div className="flex flex-wrap gap-2 mb-[26px]">
+          <FilterChipLocal
+            slug={group.slug}
+            edition="All"
+            active={edition === "All"}
+            count={group.cards.length}
+          >
+            All
+          </FilterChipLocal>
+          {editions.map((e) => (
+            <FilterChipLocal
+              key={e.name}
+              slug={group.slug}
+              edition={e.name}
+              active={edition === e.name}
+              count={e.count}
+            >
+              {e.name}
+            </FilterChipLocal>
+          ))}
+        </div>
+
+        <div className="benfica-cards">
+          {visible.map((c) => (
+            <BenficaCard key={c.id} card={c} />
+          ))}
+        </div>
       </div>
     </div>
+  );
+}
+
+/** Thin wrapper around the shared FilterChip so callers don't repeat the /benfica search shape. */
+function FilterChipLocal({
+  slug,
+  edition,
+  active,
+  count,
+  children,
+}: {
+  slug: string;
+  edition: string;
+  active: boolean;
+  count: number;
+  children: ReactNode;
+}) {
+  return (
+    <FilterChip
+      to="/benfica"
+      search={{ player: slug, edition }}
+      replace
+      active={active}
+      count={count}
+    >
+      {children}
+    </FilterChip>
   );
 }

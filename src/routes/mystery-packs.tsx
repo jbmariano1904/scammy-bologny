@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
-import { SectionHeader } from "@/components/SectionHeader";
-import { Particles } from "@/components/Particles";
+import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { TierCard } from "@/components/mystery/TierCard";
 import { availableCards, cardsQueryOptions, sortCards, type Card } from "@/lib/cards";
 import { SUBCATEGORIES } from "@/lib/card-options";
@@ -30,9 +29,14 @@ export const Route = createFileRoute("/mystery-packs")({
 
 type Tier = { name: string; cards: Card[] };
 
+/**
+ * Always seeds the three canonical tiers (even empty) so the staircase layout renders with its
+ * own branded empty state instead of collapsing away — the mystery-packs category has been
+ * empty in this data set, and the page should still look intentional.
+ */
 function groupByTier(cards: Card[]): Tier[] {
   const knownOrder = SUBCATEGORIES["mystery-packs"] ?? [];
-  const byName = new Map<string, Card[]>();
+  const byName = new Map<string, Card[]>(knownOrder.map((name) => [name, []]));
   for (const card of cards) {
     const key = card.subcategory || "Mystery Pack";
     if (!byName.has(key)) byName.set(key, []);
@@ -44,7 +48,7 @@ function groupByTier(cards: Card[]): Tier[] {
     if (ia !== -1 && ib !== -1) return ia - ib;
     if (ia !== -1) return -1;
     if (ib !== -1) return 1;
-    const avg = (list: Card[]) => list.reduce((s, c) => s + c.price, 0) / list.length;
+    const avg = (list: Card[]) => list.reduce((s, c) => s + c.price, 0) / (list.length || 1);
     return avg(byName.get(a)!) - avg(byName.get(b)!);
   });
   return ordered.map((name) => ({ name, cards: sortCards(byName.get(name)!, "price-asc") }));
@@ -57,47 +61,29 @@ function MysteryPacksPage() {
 
   return (
     <PageShell>
-      <section className="relative py-20 px-4 md:px-6 overflow-hidden">
-        <Particles count={15} />
-        <div className="relative mx-auto max-w-7xl">
-          <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-4">
-            Guaranteed Hits
-          </p>
-          <h1 className="display-font text-5xl md:text-7xl font-black text-foreground leading-tight">
-            Mystery <span className="text-neon">Packs</span>
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            It's not a catalogue, it's a bet. Three tiers, and what's in each one.
-          </p>
-        </div>
+      <section className="relative">
+        <ProtoWrap>
+          <CategoryHead
+            eyebrow="Curated Luck"
+            title="Mystery Packs"
+            description="It's not a catalogue, it's an offer. Three tiers, and what's in each one."
+          />
+        </ProtoWrap>
       </section>
 
-      <section className="px-4 md:px-6 pb-24">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            title="Pick Your Tier"
-            eyebrow={`${tiers.length} tiers · ${items.length} packs available`}
-          />
-          {tiers.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-start pt-4">
-              {tiers.map((tier, i) => (
-                <TierCard
-                  key={tier.name}
-                  tier={tier.name}
-                  cards={tier.cards}
-                  highlighted={i === tiers.length - 1 && tiers.length > 1}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="surface-glass rounded-xl p-12 text-center border-dashed">
-              <p className="display-font text-xl text-chrome-bright">
-                No packs in stock right now.
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">Check back soon.</p>
-            </div>
-          )}
-        </div>
+      <section className="pb-24">
+        <ProtoWrap>
+          <div className="mystery-tiers pt-[22px] pb-[80px]">
+            {tiers.map((tier, i) => (
+              <TierCard
+                key={tier.name}
+                tier={tier.name}
+                cards={tier.cards}
+                step={i === tiers.length - 1 && tiers.length > 1 ? "t3" : i === 0 ? "t1" : "t2"}
+              />
+            ))}
+          </div>
+        </ProtoWrap>
       </section>
     </PageShell>
   );

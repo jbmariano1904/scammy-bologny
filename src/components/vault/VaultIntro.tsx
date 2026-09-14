@@ -26,6 +26,13 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
     const video = videoRef.current;
     if (!video) return;
 
+    // Wall-clock deadline instead of a bare setTimeout: background tabs can throttle or delay
+    // timers (and video timeupdate/decoding, which rides the same compositor clock as rAF), so a
+    // single setTimeout(..., SAFETY_TIMEOUT_MS) can sit unfired for a long time if the tab loses
+    // focus while the vault is loading. Re-checking this deadline on visibilitychange guarantees
+    // we still close out promptly the moment the tab comes back, even if timers were starved.
+    const deadline = Date.now() + SAFETY_TIMEOUT_MS;
+
     const closeAndUnmount = () => {
       if (phaseRef.current === "done") return;
       setPhaseBoth("closing");
@@ -74,10 +81,29 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
       if (phaseRef.current !== "closing" && phaseRef.current !== "done") closeAndUnmount();
     }, SAFETY_TIMEOUT_MS);
 
+    // If the tab was backgrounded while the video was still loading/playing, resync progress
+    // immediately on return, retry play if it never actually started, and honor the deadline
+    // even if the setTimeout above got starved while hidden.
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      if (phaseRef.current === "done" || phaseRef.current === "closing") return;
+
+      const duration = video.duration || 0;
+      if (duration > 0) setProgress(Math.min(1, video.currentTime / duration));
+
+      if (Date.now() >= deadline) {
+        closeAndUnmount();
+        return;
+      }
+      if (video.paused && phaseRef.current === "loading") tryPlay();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       video.removeEventListener("loadeddata", tryPlay);
       video.removeEventListener("timeupdate", onTimeUpdate);
       video.removeEventListener("ended", onEnded);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.clearTimeout(safety);
       document.body.style.overflow = "";
     };

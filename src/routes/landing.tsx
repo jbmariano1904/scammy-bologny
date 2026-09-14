@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import "lenis/dist/lenis.css";
 import { availableCards, cardsQueryOptions } from "@/lib/cards";
 import { useLenisScroll } from "@/components/landing/useLenisScroll";
-import { LandingNavbar } from "@/components/landing/LandingNavbar";
+import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/landing/Hero";
 import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
 import { LatestDrops } from "@/components/landing/LatestDrops";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/landing")({
       {
         name: "description",
         content:
-          "Real cards, sold direct. Every card in our own vault, verified by hand and shipped in 24h.",
+          "Real cards, sold direct. Every card in our own vault, verified by hand and shipped with care.",
       },
     ],
   }),
@@ -33,7 +33,7 @@ function LandingPage() {
   return (
     <div className="min-h-screen bg-[#040304] text-foreground">
       <div className="landing-grain z-[400]" aria-hidden="true" />
-      <LandingNavbar />
+      <Navbar />
       <Hero allCards={allCards} />
       <div className="relative z-[16] bg-[#040304]">
         <CollectionsMarquee />

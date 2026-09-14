@@ -1,14 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import { cardMarkers, sortCards, type Card } from "@/lib/cards";
 
+/**
+ * Literal port of the `.tier` staircase from entrega/prototipos/03-football-tcg-boxes-mystery.html,
+ * section D. Guarantees are real, computed from each pack's markers — the prototype's bullet
+ * copy was just placeholder text for the mock.
+ */
 export function TierCard({
   tier,
   cards,
-  highlighted,
+  step,
 }: {
   tier: string;
   cards: Card[];
-  highlighted: boolean;
+  /** Position in the staircase: "t1" (base), "t2" (raised), "t3" (tallest, highlighted). */
+  step: "t1" | "t2" | "t3";
 }) {
   const sorted = sortCards(cards, "price-asc");
   const fromPrice = sorted[0]?.price ?? null;
@@ -17,53 +23,54 @@ export function TierCard({
   );
 
   return (
-    <div
-      className={`relative flex flex-col rounded-2xl p-6 sm:p-8 transition-all duration-500 ease-in-out ${
-        highlighted
-          ? "surface-card border border-[oklch(0.58_0.24_25/0.6)] shadow-[var(--glow-neon)] sm:-translate-y-6"
-          : "surface-card"
-      }`}
-    >
-      {highlighted && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 badge-neon px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.3em] display-font whitespace-nowrap">
-          Top Tier
-        </span>
-      )}
-
-      <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-2">
-        {cards.length} pack{cards.length === 1 ? "" : "s"} available
+    <div className={`mystery-tier ${step !== "t1" ? step : ""}`}>
+      <div className="glow" />
+      <p className="lvl font-mono">
+        {cards.length > 0
+          ? `${cards.length} pack${cards.length === 1 ? "" : "s"} available`
+          : "Coming soon"}
       </p>
-      <h3 className="display-font text-2xl md:text-3xl font-extrabold tracking-[-0.02em] text-foreground mb-3">
-        {tier}
-      </h3>
-      {fromPrice != null && (
-        <p className="font-mono text-3xl font-bold text-foreground mb-5">from €{fromPrice}</p>
-      )}
+      <h3 className="display-font">{tier}</h3>
+      <p className="p display-font font-mono">{fromPrice != null ? `from €${fromPrice}` : "—"}</p>
 
-      {guarantees.length > 0 && (
-        <ul className="space-y-2 mb-6">
+      {guarantees.length > 0 ? (
+        <ul>
           {guarantees.map((g) => (
-            <li key={g} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <span className="text-neon mt-0.5">✦</span>
-              <span>{g}</span>
+            <li key={g}>
+              <i />
+              {g}
             </li>
           ))}
         </ul>
+      ) : (
+        <ul>
+          <li>
+            <i />
+            Being curated — check back soon
+          </li>
+        </ul>
       )}
 
-      <div className="mt-auto space-y-2 pt-2">
-        {sorted.map((c) => (
-          <Link
-            key={c.id}
-            to="/card/$slug"
-            params={{ slug: c.slug }}
-            className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-sm transition-colors duration-300 ease-in-out hover:border-[var(--neon)] hover:text-neon"
-          >
-            <span className="truncate">{c.title}</span>
-            <span className="font-mono shrink-0">€{c.price}</span>
-          </Link>
-        ))}
-      </div>
+      {/* Every pack in the tier gets its own link — the tier must never be the only way in,
+          or packs beyond the cheapest become unreachable. */}
+      {sorted.length > 0 && (
+        <div className="mystery-tier-packs">
+          {sorted.map((c) => (
+            <Link key={c.id} to="/card/$slug" params={{ slug: c.slug }}>
+              <span className="nm">{c.title}</span>
+              <span className="pr font-mono">€{c.price}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {sorted[0] ? (
+        <Link to="/card/$slug" params={{ slug: sorted[0].slug }} className="cta">
+          Choose
+        </Link>
+      ) : (
+        <span className="cta pointer-events-none opacity-40">Not available yet</span>
+      )}
     </div>
   );
 }

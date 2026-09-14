@@ -111,7 +111,7 @@ export function Hero({ allCards }: { allCards: Card[] }) {
           }}
         >
           Authenticated one by one. Rookies, autos, numbered cards and case hits — shot front and
-          back, shipped in 24 hours.
+          back, shipped with care.
         </p>
 
         <div className="mt-[9vh] grid w-full max-w-[1380px] items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(420px,1.5fr)_minmax(0,1fr)] lg:gap-12">
@@ -140,7 +140,7 @@ export function Hero({ allCards }: { allCards: Card[] }) {
           className="font-mono landing-rise mt-auto flex flex-wrap justify-center gap-11 pt-[9vh]"
           style={{ animationDelay: "1350ms" }}
         >
-          {[`${available.length}+ authenticated`, "Front & back shot", "24h dispatch"].map(
+          {[`${available.length}+ authenticated`, "Front & back shot", "Tracked dispatch"].map(
             (stat) => (
               <span
                 key={stat}

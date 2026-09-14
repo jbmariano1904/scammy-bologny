@@ -8,9 +8,14 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
+        // import.meta.env.VITE_* is inlined at build time by Vite, so it's available in every
+        // runtime the built worker ships to — unlike process.env, which on Cloudflare Workers
+        // is not populated from Wrangler vars/secrets the way it is under Node, and silently
+        // left this route with zero card entries in production. process.env is kept as a
+        // fallback for local `vite dev`/Node SSR, mirroring integrations/supabase/client.ts.
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
         const supabaseKey =
-          process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+          import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 
         let cardEntries: { slug: string; updated_at: string }[] = [];
         if (supabaseUrl && supabaseKey) {

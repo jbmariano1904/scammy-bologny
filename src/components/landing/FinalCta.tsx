@@ -102,7 +102,7 @@ export function FinalCta() {
               The Vault
             </h2>
             <p className="font-landing-body mt-4 text-muted-foreground max-w-xl mx-auto text-lg">
-              Every card ours, verified by hand, shipped in 24h. No middlemen. No noise.
+              Every card ours, verified by hand, shipped with care. No middlemen. No noise.
             </p>
             <div className="mt-8 flex justify-center">
               <Link

@@ -40,6 +40,8 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
+import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
+import { extractAccentColor } from "@/lib/extractAccentColor";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -184,6 +186,11 @@ const emptyForm: CardForm = {
   vault_order: null,
   vault_emblem_url: null,
   is_nfs: false,
+  dive_enabled: false,
+  focal_points: [],
+  accent_mode: "auto",
+  accent_color: null,
+  accent_intensity: 100,
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -213,8 +220,17 @@ function AdminDashboard({ email }: { email: string }) {
 
   const upsertMutation = useMutation({
     mutationFn: async (form: CardForm) => {
+      // The ambient accent color for TCG cards is extracted here, on save, so the public card
+      // page never writes to the database — cards stays admin-only. If extraction fails (bad
+      // URL, CORS), we keep whatever was stored rather than wiping it.
+      let accentColor = form.accent_color;
+      if (form.category === "tcg" && form.accent_mode === "auto" && form.image_url.trim()) {
+        accentColor = (await extractAccentColor(resolveImage(form.image_url))) ?? accentColor;
+      }
+
       const payload = {
         ...form,
+        accent_color: accentColor,
         slug: form.slug || slugify(form.title),
         tags: Array.from(new Set((form.tags ?? []).filter(Boolean))),
         patch_type: form.tags?.includes("Patch") ? form.patch_type || "Unknown" : null,
@@ -572,12 +588,14 @@ function CardEditor({
 }) {
   const kind = categoryKind(form.category);
   const isCard = kind === "card";
+  const isTcg = form.category === "tcg";
   const isBox = kind === "box";
   const isPack = kind === "pack";
   const itemNoun = isPack ? "pack" : isBox ? "box/case" : "card";
   const imageLabel = isPack ? "Pack image" : isBox ? "Box/Case image" : "Card image";
   const conditionOptions = isBox ? BOX_CONDITIONS : MANUAL_CONDITIONS;
 
+  const [focalEditorOpen, setFocalEditorOpen] = useState(false);
   const set = <K extends keyof CardForm>(k: K, v: CardForm[K]) => onChange({ ...form, [k]: v });
   const toggleTag = (tag: string) => {
     const tags = form.tags ?? [];
@@ -804,6 +822,77 @@ function CardEditor({
               onChange={(imgs) => set("extra_images", imgs)}
             />
           </Field>
+
+          {isCard && (
+            <Field label="Dive / focal points" hint="the zoomed-in story stops on the card page">
+              <button
+                type="button"
+                disabled={!form.image_url.trim()}
+                onClick={() => setFocalEditorOpen(true)}
+                className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm hover:border-[var(--neon)] hover:text-neon disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {form.focal_points.length > 0
+                  ? `Edit ${form.focal_points.length} focal point${form.focal_points.length === 1 ? "" : "s"}`
+                  : "Add focal points"}
+                {form.dive_enabled ? " · dive on" : ""}
+              </button>
+            </Field>
+          )}
+
+          {isTcg && (
+            <Field
+              label="Ambient color"
+              hint="tints the fluid background on this card's page — never the buttons or UI"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <select
+                  value={form.accent_mode}
+                  onChange={(e) => set("accent_mode", e.target.value as CardForm["accent_mode"])}
+                  className={`${inputCls} w-auto`}
+                >
+                  <option value="auto">Auto (from card art)</option>
+                  <option value="manual">Manual</option>
+                  <option value="brand">Brand red</option>
+                </select>
+                {form.accent_mode === "manual" && (
+                  <input
+                    type="color"
+                    value={form.accent_color ?? "#ff2d1a"}
+                    onChange={(e) => set("accent_color", e.target.value)}
+                    className="h-10 w-14 rounded border border-border bg-transparent"
+                  />
+                )}
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  Intensity
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={form.accent_intensity}
+                    onChange={(e) => set("accent_intensity", Number(e.target.value))}
+                    className="accent-[var(--neon)]"
+                  />
+                  {form.accent_intensity}%
+                </label>
+                {form.accent_mode !== "brand" && (
+                  <span
+                    className="h-8 w-8 rounded-full border border-border"
+                    style={{
+                      background:
+                        (form.accent_color ?? null) || "linear-gradient(135deg, #ff2d1a, #333)",
+                    }}
+                    title={
+                      form.accent_mode === "auto"
+                        ? form.accent_color
+                          ? `Extracted: ${form.accent_color} — re-extracted on save`
+                          : "Extracted from the card art when you save"
+                        : undefined
+                    }
+                  />
+                )}
+              </div>
+            </Field>
+          )}
 
           <Field label="Vinted listing URL" hint="leave empty to use the main Vinted store">
             <input
@@ -1117,6 +1206,17 @@ function CardEditor({
           </div>
         </form>
       </div>
+
+      {focalEditorOpen && (
+        <FocalPointEditor
+          imageUrl={resolveImage(form.image_url)}
+          points={form.focal_points}
+          diveEnabled={form.dive_enabled}
+          onChange={(points) => set("focal_points", points)}
+          onToggleDive={(enabled) => set("dive_enabled", enabled)}
+          onClose={() => setFocalEditorOpen(false)}
+        />
+      )}
     </div>
   );
 }
