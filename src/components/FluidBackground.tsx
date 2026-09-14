@@ -136,9 +136,13 @@ export function FluidBackground() {
       pause();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
-      renderer.dispose();
       geometry.dispose();
       material.dispose();
+      // forceContextLoss before dispose: dispose alone frees Three's own objects but can leave
+      // the GL context alive until GC. Browsers cap simultaneous contexts, and the homepage has
+      // its own scene, so the context is handed back explicitly on every route change out.
+      renderer.forceContextLoss();
+      renderer.dispose();
       container.removeChild(renderer.domElement);
     };
   }, []);

@@ -2,6 +2,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -88,9 +89,15 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // The homepage runs its own WebGL scene (the 3D logo with the god rays), so the fluid
+  // background is unmounted there rather than hidden — unmounting is what stops its rAF loop
+  // and releases the GL context, so the two never compete for the GPU.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const fluidBackground = pathname !== "/";
+
   return (
     <QueryClientProvider client={queryClient}>
-      <FluidBackground />
+      {fluidBackground && <FluidBackground />}
       <Outlet />
       <Toaster theme="dark" position="top-right" richColors />
     </QueryClientProvider>

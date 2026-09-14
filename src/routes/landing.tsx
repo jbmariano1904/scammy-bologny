@@ -1,46 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import "lenis/dist/lenis.css";
-import { availableCards, cardsQueryOptions } from "@/lib/cards";
-import { useLenisScroll } from "@/components/landing/useLenisScroll";
-import { Navbar } from "@/components/Navbar";
-import { Hero } from "@/components/landing/Hero";
-import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
-import { LatestDrops } from "@/components/landing/LatestDrops";
-import { VaultClosingBlock } from "@/components/landing/VaultClosingBlock";
-import { LandingFooter } from "@/components/landing/LandingFooter";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+/**
+ * /landing is now the homepage, so this route only exists to keep shared links alive.
+ * Permanent redirect (301) so search engines move the ranking across to "/" instead of
+ * treating the two as duplicates.
+ */
 export const Route = createFileRoute("/landing")({
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
-  head: () => ({
-    meta: [
-      { title: "Scammy Collectors — The Vault" },
-      {
-        name: "description",
-        content:
-          "Real cards, sold direct. Every card in our own vault, verified by hand and shipped with care.",
-      },
-    ],
-  }),
-  component: LandingPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true, statusCode: 301 });
+  },
 });
-
-function LandingPage() {
-  useLenisScroll();
-  const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
-  const dropsPool = availableCards(allCards);
-
-  return (
-    <div className="min-h-screen bg-[#040304] text-foreground">
-      <div className="landing-grain z-[400]" aria-hidden="true" />
-      <Navbar />
-      <Hero allCards={allCards} />
-      <div className="relative z-[16] bg-[#040304]">
-        <CollectionsMarquee />
-        <LatestDrops cards={dropsPool} />
-        <VaultClosingBlock />
-        <LandingFooter />
-      </div>
-    </div>
-  );
-}
