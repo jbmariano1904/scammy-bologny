@@ -159,6 +159,9 @@ async function fetchAllCards(): Promise<Card[]> {
       accent_mode: partial.accent_mode ?? "auto",
       accent_color: partial.accent_color ?? null,
       accent_intensity: partial.accent_intensity ?? 100,
+      odds_auto: partial.odds_auto ?? null,
+      odds_numbered: partial.odds_numbered ?? null,
+      odds_hits: partial.odds_hits ?? null,
     };
   }) as Card[];
 }
