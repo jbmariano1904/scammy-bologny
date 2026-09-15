@@ -2786,3 +2786,182 @@
     animation: none !important;
   }
 }
+
+/* ═══ back office (/admin e /auth) ═══
+   Mesmo vocabulário das fichas: painéis de vidro escuro sobre o fundo fluido, hairlines a
+   rgba(255,255,255,.11), micro-etiquetas em JetBrains Mono e o vermelho reservado ao que está
+   ativo. Nenhuma superfície clara, nenhum cinzento lavado, e nada que levante no hover — isto é
+   uma ferramenta, não uma montra. */
+@layer components {
+  .admin-panel {
+    position: relative;
+    background: rgba(10, 8, 9, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 6px;
+  }
+  .admin-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .admin-panel-head h2 {
+    font-size: clamp(18px, 2.2vw, 26px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  /* etiqueta de campo: a mesma micro-etiqueta das `.specs` da ficha */
+  .admin-label {
+    display: block;
+    font-size: 8px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #5f5657;
+    margin-bottom: 8px;
+  }
+  .admin-hint {
+    margin-top: 7px;
+    font-size: 11px;
+    line-height: 1.65;
+    color: #5f5657;
+  }
+
+  .admin-input {
+    width: 100%;
+    background: rgba(5, 4, 5, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #f4f1f1;
+    transition:
+      border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .admin-input::placeholder {
+    color: #5f5657;
+  }
+  .admin-input:focus {
+    outline: none;
+    border-color: #ff2d1a;
+    box-shadow: 0 0 0 1px rgba(255, 45, 26, 0.35);
+  }
+  select.admin-input option {
+    background: #0a0809;
+    color: #f4f1f1;
+  }
+
+  /* botões: primário sólido, secundário fantasma. Os mesmos de `.buy` e `.close` das fichas. */
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 2px;
+    background: #ff2d1a;
+    border: 1px solid #ff2d1a;
+    color: #fff;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    box-shadow: 0 0 20px rgba(255, 45, 26, 0.28);
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .admin-btn:hover:not(:disabled) {
+    box-shadow: 0 0 34px rgba(255, 45, 26, 0.55);
+  }
+  .admin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .admin-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #968c8d;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.4s;
+  }
+  .admin-btn-ghost:hover:not(:disabled) {
+    border-color: #ff2d1a;
+    color: #fff;
+  }
+  .admin-btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* barra de separadores: a mesma pílula dos filtros de categoria */
+  .admin-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .admin-tab {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #968c8d;
+    cursor: pointer;
+    background: none;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .admin-tab:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .admin-tab.on {
+    color: #fff;
+    border-color: #ff2d1a;
+    background: rgba(255, 45, 26, 0.12);
+    box-shadow: 0 0 18px rgba(255, 45, 26, 0.18);
+  }
+
+  /* tabela: hairlines, cabeçalho em micro-etiqueta, sem zebra nem superfícies claras */
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .admin-table th {
+    text-align: left;
+    padding: 13px 16px;
+    font-size: 8px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #5f5657;
+    font-weight: 400;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+    white-space: nowrap;
+  }
+  .admin-table td {
+    padding: 13px 16px;
+    font-size: 12.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    vertical-align: middle;
+  }
+  .admin-table tbody tr {
+    transition: background 0.4s;
+  }
+  .admin-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.022);
+  }
+}

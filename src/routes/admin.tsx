@@ -112,7 +112,9 @@ function AdminPage() {
     return (
       <PageShell>
         <div className="mx-auto max-w-xl px-6 py-32 text-center">
-          <h1 className="display-font text-3xl text-chrome">Not authorized</h1>
+          <h1 className="display-font text-[clamp(22px,2.8vw,34px)] font-extrabold uppercase tracking-[-0.035em] text-foreground">
+            Not authorized
+          </h1>
           <p className="mt-3 text-muted-foreground">
             Your account doesn't have admin access. Contact the site owner.
           </p>
@@ -121,7 +123,7 @@ function AdminPage() {
               await supabase.auth.signOut();
               navigate({ to: "/auth" });
             }}
-            className="mt-6 inline-flex items-center gap-2 btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
+            className="admin-btn-ghost mt-6"
           >
             <LogOut className="h-4 w-4" /> Sign out
           </button>
@@ -379,36 +381,31 @@ function AdminDashboard({ email }: { email: string }) {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <p className="display-font text-xs uppercase tracking-[0.4em] text-neon mb-2">
-                Admin
-              </p>
-              <h1 className="display-font text-4xl md:text-5xl font-black text-chrome">
+              <div className="mb-[14px] flex items-center gap-[11px]">
+                <i className="h-px w-6 bg-[#ff2d1a] shadow-[0_0_9px_rgba(255,45,26,0.7)]" />
+                <span className="text-[9px] uppercase tracking-[0.38em] text-[#968c8d]">Admin</span>
+              </div>
+              <h1 className="display-font text-[clamp(32px,5vw,64px)] font-extrabold uppercase leading-[0.95] tracking-[-0.045em] text-foreground">
                 Mission Control
               </h1>
-              <p className="text-sm text-muted-foreground mt-2">
-                Signed in as <span className="text-foreground">{email}</span>
+              <p className="font-mono mt-3 text-[10px] uppercase tracking-[0.2em] text-[#5f5657]">
+                Signed in as <span className="text-[#968c8d]">{email}</span>
               </p>
             </div>
             <div className="flex gap-2">
               {tab === "cards" && (
-                <button
-                  onClick={() => setEditing({ ...emptyForm })}
-                  className="inline-flex items-center gap-2 btn-neon px-5 py-2.5 rounded-md font-semibold text-sm"
-                >
+                <button onClick={() => setEditing({ ...emptyForm })} className="admin-btn">
                   <Plus className="h-4 w-4" /> New card
                 </button>
               )}
-              <button
-                onClick={handleSignOut}
-                className="inline-flex items-center gap-2 btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
-              >
+              <button onClick={handleSignOut} className="admin-btn-ghost">
                 <LogOut className="h-4 w-4" /> Sign out
               </button>
             </div>
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 mb-8 surface-card rounded-xl p-1 w-fit">
+          <div className="admin-tabs mb-8">
             <TabBtn active={tab === "cards"} onClick={() => setTab("cards")} icon={LayoutGrid}>
               Cards
             </TabBtn>
@@ -476,7 +473,7 @@ function AdminDashboard({ email }: { email: string }) {
                     onClick={() => setFilter(f)}
                     className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                       filter === f
-                        ? "badge-neon border-transparent"
+                        ? "border-[#ff2d1a] bg-[rgba(255,45,26,0.12)] text-white"
                         : "border-border hover:border-[var(--neon)] hover:text-neon"
                     }`}
                   >
@@ -508,23 +505,23 @@ function AdminDashboard({ email }: { email: string }) {
                 ))}
               </div>
 
-              <div className="surface-card rounded-xl overflow-hidden">
+              <div className="admin-panel overflow-hidden">
                 <div className="overflow-x-auto">
                   <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}
                     onDragEnd={handleDragEnd}
                   >
-                    <table className="w-full text-sm">
-                      <thead className="bg-card/50 text-xs uppercase tracking-[0.4em] text-muted-foreground display-font">
+                    <table className="admin-table">
+                      <thead>
                         <tr>
-                          <th className="w-8 px-2 py-3"></th>
-                          <th className="text-left px-4 py-3">Card</th>
-                          <th className="text-left px-4 py-3">Status</th>
-                          <th className="text-left px-4 py-3">Category</th>
-                          <th className="text-left px-4 py-3">Price</th>
-                          <th className="text-left px-4 py-3">Vinted</th>
-                          <th className="text-right px-4 py-3">Actions</th>
+                          <th className="w-8"></th>
+                          <th>Card</th>
+                          <th>Status</th>
+                          <th>Category</th>
+                          <th>Price</th>
+                          <th>Vinted</th>
+                          <th className="text-right">Actions</th>
                         </tr>
                       </thead>
                       <SortableContext
@@ -642,14 +639,12 @@ function CardEditor({
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start md:items-center justify-center p-4 overflow-y-auto">
-      <div className="surface-card rounded-2xl w-full max-w-2xl my-8">
-        <div className="flex items-center justify-between p-6 border-b border-border">
-          <h2 className="display-font text-2xl font-bold text-chrome">
-            {form.id ? `Edit ${itemNoun}` : `New ${itemNoun}`}
-          </h2>
+      <div className="admin-panel my-8 w-full max-w-2xl">
+        <div className="admin-panel-head">
+          <h2 className="display-font">{form.id ? `Edit ${itemNoun}` : `New ${itemNoun}`}</h2>
           <button
             onClick={onClose}
-            className="h-9 w-9 inline-flex items-center justify-center rounded border border-border hover:text-neon"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(255,255,255,0.11)] text-[#968c8d] transition-colors duration-500 hover:border-[#ff2d1a] hover:text-white"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -1226,11 +1221,7 @@ function CardEditor({
           )}
 
           <div className="flex gap-3 pt-2">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-2 btn-neon px-6 py-3 rounded-md font-semibold disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting} className="admin-btn">
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {form.id ? "Save changes" : `Create ${itemNoun}`}
             </button>
@@ -1259,8 +1250,7 @@ function CardEditor({
   );
 }
 
-const inputCls =
-  "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
+const inputCls = "admin-input";
 
 function MultiValueEditor({
   values,
@@ -1354,7 +1344,7 @@ function ExtraImagesEditor({
     <div className="space-y-3">
       {images.length === 0 && <p className="text-xs text-muted-foreground">No extra photos yet.</p>}
       {images.map((url, i) => (
-        <div key={i} className="surface-card rounded-lg p-3">
+        <div key={i} className="admin-panel p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] display-font uppercase tracking-wider text-muted-foreground">
               Photo {i + 2}
@@ -1418,11 +1408,7 @@ function TabBtn({
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-        active
-          ? "bg-[oklch(0.58_0.24_25/0.15)] text-neon border border-[oklch(0.58_0.24_25/0.4)]"
-          : "text-muted-foreground hover:text-foreground border border-transparent"
-      }`}
+      className={`admin-tab inline-flex items-center gap-2 ${active ? "on" : ""}`}
     >
       <Icon className="h-4 w-4" />
       {children}
@@ -1496,7 +1482,7 @@ function SortableRow({
 
   return (
     <tr ref={setNodeRef} style={style} className="border-t border-border">
-      <td className="px-2 py-3">
+      <td>
         <button
           {...attributes}
           {...listeners}
@@ -1506,7 +1492,7 @@ function SortableRow({
           <GripVertical className="h-4 w-4" />
         </button>
       </td>
-      <td className="px-4 py-3">
+      <td>
         <div className="flex items-center gap-3">
           <img
             src={resolveImage(card.image_url)}
@@ -1531,15 +1517,15 @@ function SortableRow({
           </div>
         </div>
       </td>
-      <td className="px-4 py-3">
+      <td>
         <StatusControl status={card.status} onSetStatus={onSetStatus} />
       </td>
-      <td className="px-4 py-3">
-        <span className="badge-neon px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
+      <td>
+        <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#5f5657]">
           {card.category}
         </span>
       </td>
-      <td className="px-4 py-3">
+      <td>
         {editingPrice ? (
           <div className="inline-flex items-center gap-1">
             <span className="text-neon font-bold">€</span>
@@ -1572,7 +1558,7 @@ function SortableRow({
           </button>
         )}
       </td>
-      <td className="px-4 py-3">
+      <td>
         {card.vinted_url ? (
           <a
             href={card.vinted_url}
@@ -1586,7 +1572,7 @@ function SortableRow({
           <span className="text-xs text-muted-foreground">— fallback</span>
         )}
       </td>
-      <td className="px-4 py-3 text-right">
+      <td className="text-right">
         <div className="inline-flex gap-1">
           <button
             onClick={onEdit}
