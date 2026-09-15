@@ -86,6 +86,8 @@ export type Database = {
           grade_value: string | null;
           grading_company: string | null;
           guaranteed_value: number | null;
+          scan_back_url: string | null;
+          scan_front_url: string | null;
           id: string;
           image_url: string;
           in_vault: boolean;
@@ -142,6 +144,8 @@ export type Database = {
           grade_value?: string | null;
           grading_company?: string | null;
           guaranteed_value?: number | null;
+          scan_back_url?: string | null;
+          scan_front_url?: string | null;
           id?: string;
           image_url: string;
           in_vault?: boolean;
@@ -198,6 +202,8 @@ export type Database = {
           grade_value?: string | null;
           grading_company?: string | null;
           guaranteed_value?: number | null;
+          scan_back_url?: string | null;
+          scan_front_url?: string | null;
           id?: string;
           image_url?: string;
           in_vault?: boolean;

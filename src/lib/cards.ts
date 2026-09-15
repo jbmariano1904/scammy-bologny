@@ -79,6 +79,9 @@ export type Card = {
   /** Mystery packs only: the minimum market value of the pieces in a pack. Null = not set, and
    * the guarantee block simply doesn't render — never a placeholder number. */
   guaranteed_value: number | null;
+  /** Digitalização de bordo a bordo, para a malha 3D do vault. Null = cai para `image_url`. */
+  scan_front_url: string | null;
+  scan_back_url: string | null;
   price: number;
   image_url: string;
   extra_images: string[];
@@ -166,6 +169,8 @@ async function fetchAllCards(): Promise<Card[]> {
       odds_numbered: partial.odds_numbered ?? null,
       odds_hits: partial.odds_hits ?? null,
       guaranteed_value: partial.guaranteed_value ?? null,
+      scan_front_url: partial.scan_front_url ?? null,
+      scan_back_url: partial.scan_back_url ?? null,
     };
   }) as Card[];
 }

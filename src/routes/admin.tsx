@@ -21,6 +21,7 @@ import {
   Vault,
   Lock,
   FileText,
+  ScanLine,
 } from "lucide-react";
 import {
   DndContext,
@@ -41,6 +42,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
+import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { supabase } from "@/integrations/supabase/client";
@@ -191,6 +193,8 @@ const emptyForm: CardForm = {
   available_quantity: null,
   in_vault: false,
   vault_order: null,
+  scan_front_url: null,
+  scan_back_url: null,
   vault_emblem_url: null,
   is_nfs: false,
   dive_enabled: false,
@@ -256,6 +260,8 @@ function AdminDashboard({ email }: { email: string }) {
         price: Number(form.price) || 0,
         sort_order: Number(form.sort_order) || 0,
         in_vault: !!form.in_vault,
+        scan_front_url: form.scan_front_url?.trim() || null,
+        scan_back_url: form.scan_back_url?.trim() || null,
         vault_order:
           form.in_vault && form.vault_order != null && String(form.vault_order) !== ""
             ? Number(form.vault_order)
@@ -1217,6 +1223,24 @@ function CardEditor({
                   placeholder="/brand/exemplo.png"
                 />
               </Field>
+              <Field
+                label="Digitalização — frente"
+                hint="a face da carta de bordo a bordo, sem toploader nem fundo; vazio usa a fotografia do anúncio, que na malha 3D mostra o suporte e a secretária"
+              >
+                <ImageUploader
+                  value={form.scan_front_url ?? ""}
+                  onChange={(url) => set("scan_front_url", url || null)}
+                />
+              </Field>
+              <Field
+                label="Digitalização — verso"
+                hint="vazio cai para a primeira imagem extra e, sem ela, para o verso genérico"
+              >
+                <ImageUploader
+                  value={form.scan_back_url ?? ""}
+                  onChange={(url) => set("scan_back_url", url || null)}
+                />
+              </Field>
             </div>
           )}
 
@@ -1504,6 +1528,13 @@ function SortableRow({
               {card.in_vault && (
                 <span title="In Vault">
                   <Vault className="h-3.5 w-3.5 shrink-0 text-neon" />
+                </span>
+              )}
+              {/* Peça em palco sem digitalização: vai mostrar a fotografia do anúncio na malha
+                  3D, com toploader e secretária. Fica assinalada até ser digitalizada. */}
+              {vaultCardNeedsScan(card) && (
+                <span title="No Vault, sem digitalização — vai usar a fotografia do anúncio">
+                  <ScanLine className="h-3.5 w-3.5 shrink-0 text-[#e0a11a]" />
                 </span>
               )}
               {card.is_nfs && (

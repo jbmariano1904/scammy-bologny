@@ -25,19 +25,6 @@ export type VaultCard = {
 };
 
 /**
- * A única peça com direito às digitalizações locais exclusivas — identificada
- * pelo link do Vinted, que é único por anúncio (o Supabase tem várias cartas
- * do Prestianni, uma por paralelo; um "título contém Prestianni" apanhava-as
- * todas e dava-lhes a mesma textura errada).
- */
-const PRESTIANNI_LOCAL_MEDIA = {
-  vintedUrl:
-    "https://www.vinted.pt/items/8214231218-gianluca-prestianni-rc-2425-topps-chrome-10-logofractor",
-  frontImage: "/cards/prestianni-front.jpg",
-  backImage: "/cards/prestianni-back.jpg",
-};
-
-/**
  * Verso genérico para peças reais sem `extra_images`: superfície escura com o
  * wordmark Scammy em néon. Nunca emprestar o verso de outra carta — antes disto
  * fica só sem verso "próprio", o que é preferível a mostrar dados errados.
@@ -56,33 +43,17 @@ const GENERIC_BACK_DATA_URI =
       `</svg>`,
   );
 
-function isPrestianniCard(card: Card): boolean {
-  return card.vinted_url?.trim() === PRESTIANNI_LOCAL_MEDIA.vintedUrl;
-}
-
 /**
- * `image_url`/`extra_images` do Supabase são a peça real anunciada — cada
- * peça do vault mostra sempre a SUA própria foto e os SEUS próprios dados,
- * nunca os de outra. Quando existir uma coluna de scan limpo (ex.:
- * `scan_front_url`/`scan_back_url`) no Supabase, o código já a lê primeiro e
- * só cai para `image_url`/`extra_images[0]` enquanto ela estiver vazia.
+ * A malha 3D quer a face da carta de bordo a bordo, e é isso que as colunas `scan_*` guardam.
+ * Sem digitalização usamos a fotografia do anúncio como recurso — a peça aparece à mesma, só com
+ * o toploader e a secretária impressos na textura. É por isso que a listagem do admin assinala as
+ * peças do vault a que ainda falta o scan (ver `vaultCardNeedsScan`, no fim deste ficheiro).
+ *
+ * Cada peça mostra sempre a SUA própria imagem e os SEUS próprios dados, nunca os de outra.
  */
-type ScannableCard = Card & {
-  scan_front_url?: string | null;
-  scan_back_url?: string | null;
-};
-
 function toVaultCard(card: Card): VaultCard {
-  const scannable = card as ScannableCard;
-  const prestianni = isPrestianniCard(card);
-
-  const frontImage = prestianni
-    ? PRESTIANNI_LOCAL_MEDIA.frontImage
-    : scannable.scan_front_url || card.image_url;
-
-  const backImage = prestianni
-    ? PRESTIANNI_LOCAL_MEDIA.backImage
-    : scannable.scan_back_url || card.extra_images?.[0] || GENERIC_BACK_DATA_URI;
+  const frontImage = card.scan_front_url || card.image_url;
+  const backImage = card.scan_back_url || card.extra_images?.[0] || GENERIC_BACK_DATA_URI;
 
   const team = card.team || card.teams?.[0] || "";
   const collection = card.collection || "";
@@ -126,4 +97,13 @@ export function getVaultCards(availableCards: Card[]): VaultCard[] {
     .filter((card) => card.in_vault)
     .sort(compareVaultOrder)
     .map(toVaultCard);
+}
+
+/**
+ * Peça em palco no vault a que ainda falta a digitalização da frente — a que vai mostrar a
+ * fotografia do anúncio em vez da face da carta. Usado pela listagem do admin para assinalar o
+ * que falta digitalizar. Só conta para peças no vault: as outras nunca chegam à malha 3D.
+ */
+export function vaultCardNeedsScan(card: Pick<Card, "in_vault" | "scan_front_url">): boolean {
+  return card.in_vault && !card.scan_front_url?.trim();
 }
