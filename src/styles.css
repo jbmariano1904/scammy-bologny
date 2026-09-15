@@ -167,8 +167,10 @@
 
   .surface-glass {
     background: linear-gradient(180deg, oklch(0.14 0.01 20 / 0.6), oklch(0.08 0.005 20 / 0.8));
+    /* Só a propriedade sem prefixo: o Lightning CSS acrescenta o `-webkit-` sozinho. Escrever as
+       duas à mão faz com que ele funda as declarações e deixe cair a sem prefixo — e essa é a
+       única que o Chrome moderno honra (CSS.supports("-webkit-backdrop-filter", …) é false). */
     backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     border: 1px solid oklch(1 0 0 / 0.06);
   }
 
@@ -2798,6 +2800,8 @@
     background: rgba(10, 8, 9, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 6px;
+    /* Só a propriedade sem prefixo — ver o comentário na `.surface-glass`. */
+    backdrop-filter: blur(14px);
   }
   .admin-panel-head {
     display: flex;
