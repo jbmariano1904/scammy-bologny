@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { cardBadges, resolveImage, type Card } from "@/lib/cards";
+import { useRef } from "react";
+import { cardBadges, cardShortTitle, resolveImage, type Card } from "@/lib/cards";
 
 /** Literal port of `.cd` from entrega/prototipos/02-benfica-jogadores.html, level 2 (player panel). */
 export function BenficaCard({ card }: { card: Card }) {
@@ -7,15 +8,25 @@ export function BenficaCard({ card }: { card: Card }) {
   const setLine = [card.collection || card.subcategory, card.card_number]
     .filter(Boolean)
     .join(" · ");
+  const imgRef = useRef<HTMLImageElement>(null);
 
   return (
-    <Link to="/card/$slug" params={{ slug: card.slug }} className="benfica-cd">
+    <Link
+      to="/card/$slug"
+      params={{ slug: card.slug }}
+      viewTransition
+      // The name goes on only the clicked image: two elements sharing a view-transition-name
+      // makes the browser skip the transition altogether. Nothing removes it because the whole
+      // roster unmounts on navigation.
+      onClick={() => imgRef.current?.classList.add("card-flight")}
+      className="benfica-cd"
+    >
       <div className="im">
-        <img src={resolveImage(card.image_url)} alt="" loading="lazy" />
+        <img ref={imgRef} src={resolveImage(card.image_url)} alt="" loading="lazy" />
         {tag && <span className="tg">{tag}</span>}
       </div>
       <div className="cap">
-        <span className="t">{card.title}</span>
+        <span className="t">{cardShortTitle(card)}</span>
         <span className="p font-mono">€{card.price}</span>
       </div>
       {setLine && <p className="s font-mono">{setLine}</p>}

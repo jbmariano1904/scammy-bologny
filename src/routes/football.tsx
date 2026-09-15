@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
+import { EmptyState, emptyStateLinkClass } from "@/components/EmptyState";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { FilterChip } from "@/components/FilterChip";
 import { ClubSection } from "@/components/football/ClubSection";
@@ -110,19 +111,22 @@ function FootballPage() {
               ))}
             </div>
           ) : (
-            <div className="surface-glass rounded-xl p-12 text-center border-dashed">
-              <p className="display-font text-xl text-chrome-bright">
-                No cards in <span className="text-neon">{filter}</span> right now.
-              </p>
-              <Link
-                to="/football"
-                search={{ filter: "All" }}
-                replace
-                className="mt-5 inline-flex btn-outline-neon px-5 py-2.5 rounded-md font-semibold text-sm"
-              >
-                Show all
-              </Link>
-            </div>
+            <EmptyState
+              action={
+                filter === "All" ? undefined : (
+                  <Link
+                    to="/football"
+                    search={{ filter: "All" }}
+                    replace
+                    className={emptyStateLinkClass}
+                  >
+                    Show everything
+                  </Link>
+                )
+              }
+            >
+              {filter === "All" ? "No cards here right now." : `No cards in ${filter} right now.`}
+            </EmptyState>
           )}
         </ProtoWrap>
       </section>

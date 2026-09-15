@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PageShell } from "@/components/PageShell";
+import { EmptyState } from "@/components/EmptyState";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { PlayerRow, type PlayerGroup } from "@/components/benfica/PlayerRow";
 import { PlayerPanel } from "@/components/benfica/PlayerPanel";
@@ -55,11 +57,41 @@ function groupByPlayer(cards: Card[]): PlayerGroup[] {
     .sort((a, b) => b.cards.length - a.cards.length || a.name.localeCompare(b.name));
 }
 
+/**
+ * Same scroll choreography as the prototype: on open the row goes to the top of the viewport
+ * 90ms in (so the max-height transition has already started moving), on close the row that was
+ * open is re-centred instead of leaving the reader stranded further down the page.
+ */
+function usePlayerScroll(player: string) {
+  const previous = useRef(player);
+
+  useEffect(() => {
+    const closing = !player && previous.current;
+    const slug = player || previous.current;
+    previous.current = player;
+    if (!slug) return;
+
+    const row = document.getElementById(`player-${slug}`);
+    if (!row) return;
+
+    if (closing) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const id = window.setTimeout(
+      () => row.scrollIntoView({ behavior: "smooth", block: "start" }),
+      90,
+    );
+    return () => window.clearTimeout(id);
+  }, [player]);
+}
+
 function BenficaPage() {
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const { player, edition } = Route.useSearch();
   const benfica = availableCards(allCards).filter((c) => c.category === "benfica");
   const groups = groupByPlayer(benfica);
+  usePlayerScroll(player);
 
   return (
     <PageShell>
@@ -80,20 +112,15 @@ function BenficaPage() {
               {groups.map((group, i) => {
                 const isOpen = player === group.slug;
                 return (
-                  <div key={group.slug}>
+                  <div key={group.slug} id={`player-${group.slug}`}>
                     <PlayerRow index={i + 1} group={group} open={isOpen} />
-                    {isOpen && <PlayerPanel group={group} edition={edition} />}
+                    <PlayerPanel group={group} edition={edition} open={isOpen} />
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="surface-glass rounded-xl p-12 text-center border-dashed mt-8">
-              <p className="display-font text-xl text-chrome-bright">
-                No cards in stock right now.
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">Check back soon.</p>
-            </div>
+            <EmptyState>No Benfica cards in stock right now.</EmptyState>
           )}
         </ProtoWrap>
       </section>

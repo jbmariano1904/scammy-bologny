@@ -85,6 +85,7 @@ export type Database = {
           focal_points: Json;
           grade_value: string | null;
           grading_company: string | null;
+          guaranteed_value: number | null;
           id: string;
           image_url: string;
           in_vault: boolean;
@@ -140,6 +141,7 @@ export type Database = {
           focal_points?: Json;
           grade_value?: string | null;
           grading_company?: string | null;
+          guaranteed_value?: number | null;
           id?: string;
           image_url: string;
           in_vault?: boolean;
@@ -195,6 +197,7 @@ export type Database = {
           focal_points?: Json;
           grade_value?: string | null;
           grading_company?: string | null;
+          guaranteed_value?: number | null;
           id?: string;
           image_url?: string;
           in_vault?: boolean;

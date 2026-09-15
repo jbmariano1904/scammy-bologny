@@ -131,7 +131,7 @@ export function CardDive({ card }: { card: Card }) {
               ref={imgRef}
               src={resolveImage(flipped && backImage ? backImage : card.image_url)}
               alt={card.title}
-              className="absolute inset-0 h-full w-full object-cover will-change-transform"
+              className="card-flight absolute inset-0 h-full w-full object-cover will-change-transform"
             />
             <div
               ref={reticleRef}

@@ -52,6 +52,10 @@ function HomePage() {
         <CollectionsMarquee />
         <LatestDrops cards={dropsPool} />
         <VaultClosingBlock />
+      </div>
+      {/* Outside the opaque block: the footer is transparent on every route and sits on whatever
+          the page background is, so it reads the same here as it does over the fluid elsewhere. */}
+      <div className="relative z-[16]">
         <Footer />
       </div>
     </div>

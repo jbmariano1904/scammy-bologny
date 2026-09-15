@@ -9,7 +9,15 @@ import type { PlayerGroup } from "./PlayerRow";
  * Literal port of `.pbody`/`.pbar`/`.sets-row`/`.cards` from
  * entrega/prototipos/02-benfica-jogadores.html, level 2 (player panel).
  */
-export function PlayerPanel({ group, edition }: { group: PlayerGroup; edition: string }) {
+export function PlayerPanel({
+  group,
+  edition,
+  open,
+}: {
+  group: PlayerGroup;
+  edition: string;
+  open: boolean;
+}) {
   const editions = editionCounts(group.cards);
   const visible = sortCards(
     edition === "All"
@@ -19,7 +27,9 @@ export function PlayerPanel({ group, edition }: { group: PlayerGroup; edition: s
   );
 
   return (
-    <div className="benfica-panelwrap">
+    // Every panel stays mounted so the open/close is a real max-height transition, the way the
+    // prototype does it. The card images are lazy, so the closed ones cost nothing to fetch.
+    <div className={`benfica-panelwrap ${open ? "open" : ""}`} aria-hidden={!open}>
       <div className="benfica-pbody">
         <div className="benfica-pbar">
           <div>

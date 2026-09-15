@@ -18,6 +18,12 @@ export function TierCard({
 }) {
   const sorted = sortCards(cards, "price-asc");
   const fromPrice = sorted[0]?.price ?? null;
+  // The tier's floor is the lowest guarantee among its packs — the one every buyer is covered
+  // by. Packs without a value set simply don't count towards it.
+  const guaranteedValues = cards
+    .map((c) => c.guaranteed_value)
+    .filter((v): v is number => v != null);
+  const guaranteedValue = guaranteedValues.length > 0 ? Math.min(...guaranteedValues) : null;
   const guarantees = Array.from(
     new Map(cards.flatMap((c) => cardMarkers(c)).map((m) => [m.key, m.label])).values(),
   );
@@ -32,6 +38,10 @@ export function TierCard({
       </p>
       <h3 className="display-font">{tier}</h3>
       <p className="p display-font font-mono">{fromPrice != null ? `from €${fromPrice}` : "—"}</p>
+      {/* Only shown when a pack in this tier actually carries a guaranteed value. */}
+      {guaranteedValue != null && (
+        <p className="floor-note font-mono">€{guaranteedValue} guaranteed minimum value</p>
+      )}
 
       {guarantees.length > 0 ? (
         <ul>

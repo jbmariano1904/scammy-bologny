@@ -65,14 +65,22 @@ export function Navbar() {
 
   const rowRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
-  const [beamLeft, setBeamLeft] = useState<number | null>(null);
+  const [beam, setBeam] = useState<{ left: number; width: number } | null>(null);
 
   const moveTo = useCallback((el: HTMLElement | null) => {
     const row = rowRef.current;
     if (!row || !el) return;
     const rowRect = row.getBoundingClientRect();
     const targetRect = el.getBoundingClientRect();
-    setBeamLeft(targetRect.left - rowRect.left + targetRect.width / 2);
+    // The rail tracks the width of the label, not of the whole hit area — the padding is there
+    // for the pointer, not for the light.
+    const cs = getComputedStyle(el);
+    const textWidth =
+      targetRect.width - parseFloat(cs.paddingLeft || "0") - parseFloat(cs.paddingRight || "0");
+    setBeam({
+      left: targetRect.left - rowRect.left + targetRect.width / 2,
+      width: Math.max(28, textWidth),
+    });
   }, []);
 
   const moveToActive = useCallback(() => {
@@ -92,7 +100,7 @@ export function Navbar() {
       moveTo(itemRefs.current[SHOP_SLOT + 1 + afterIndex]);
       return;
     }
-    setBeamLeft(null);
+    setBeam(null);
   }, [location.pathname, moveTo]);
 
   useEffect(() => {
@@ -144,7 +152,7 @@ export function Navbar() {
 
         <nav
           aria-label="Primary"
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 lg:flex"
+          className="absolute left-1/2 z-10 hidden -translate-x-1/2 items-center gap-9 lg:flex"
           onPointerLeave={() => {
             if (!shopOpen) moveToActive();
           }}
@@ -256,7 +264,7 @@ export function Navbar() {
         </div>
 
         <div className="landing-navbeam">
-          {beamLeft !== null && <i style={{ left: `${beamLeft}px` }} />}
+          {beam !== null && <i style={{ left: `${beam.left}px`, width: `${beam.width}px` }} />}
         </div>
       </div>
 

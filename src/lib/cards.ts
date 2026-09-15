@@ -76,6 +76,9 @@ export type Card = {
   odds_auto: number | null;
   odds_numbered: number | null;
   odds_hits: number | null;
+  /** Mystery packs only: the minimum market value of the pieces in a pack. Null = not set, and
+   * the guarantee block simply doesn't render — never a placeholder number. */
+  guaranteed_value: number | null;
   price: number;
   image_url: string;
   extra_images: string[];
@@ -162,6 +165,7 @@ async function fetchAllCards(): Promise<Card[]> {
       odds_auto: partial.odds_auto ?? null,
       odds_numbered: partial.odds_numbered ?? null,
       odds_hits: partial.odds_hits ?? null,
+      guaranteed_value: partial.guaranteed_value ?? null,
     };
   }) as Card[];
 }
@@ -223,6 +227,33 @@ export function slugifyName(s: string): string {
     .replace(DIACRITICS_RE, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+// Trimmed and space-collapsed: several `player` values in the table carry a trailing space, and
+// without this they never match the same name inside the title.
+const normalise = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(DIACRITICS_RE, "").replace(/\s+/g, " ").trim();
+
+/**
+ * The part of the title that tells this piece apart from the others — "Black Lazer Auto" out of
+ * "Gianluca Prestianni - 24/25 Topps Chrome - Black Lazer Auto". For the player panel, where the
+ * name is already on the row above and the edition on the line below.
+ *
+ * Works by segment, not by substring: a segment goes only if nothing but the player's name and
+ * the edition was in it. If everything goes, the parallel stands in; if there isn't one either,
+ * nothing does — the title carried no distinguishing information, and putting the name and the
+ * edition back would just repeat the two lines around it.
+ */
+export function cardShortTitle(card: Card): string | null {
+  const noise = [...cardPlayers(card), card.collection ?? ""].map(normalise).filter(Boolean);
+  const kept = card.title
+    .split(/\s+[-–—·|]\s+/)
+    .filter((part) => {
+      const rest = noise.reduce((s, n) => s.split(n).join(" "), normalise(part));
+      return /[a-z0-9]/.test(rest);
+    })
+    .join(" · ");
+  return kept || cardParallel(card);
 }
 
 export function hasCardTag(

@@ -34,7 +34,7 @@ export function VaultDetailsPanel({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-center"
+      className="absolute inset-x-0 bottom-0 z-30 flex justify-center"
       style={{ pointerEvents: open ? "auto" : "none" }}
       aria-hidden={!open}
     >
@@ -59,14 +59,14 @@ export function VaultDetailsPanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fechar ficha"
+          aria-label="Close"
           className="absolute right-6 top-6 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white hover:text-black"
           style={{ border: "1px solid rgba(255,255,255,.14)" }}
         >
           <X className="h-4 w-4" />
         </button>
 
-        <p className="display-font text-xs uppercase tracking-[0.4em] text-neon">Ficha da peça</p>
+        <p className="display-font text-xs uppercase tracking-[0.4em] text-neon">The piece</p>
         <h3 className="display-font mt-1 max-w-[85%] text-2xl font-black text-chrome md:text-3xl">
           {card?.title}
         </h3>
@@ -86,13 +86,13 @@ export function VaultDetailsPanel({
                 background: "rgba(255,255,255,.14)",
               }}
             >
-              <SpecCell label="Coleção" value={card.collection} />
-              <SpecCell label="Paralelo" value={card.parallel} />
-              <SpecCell label="Marca" value={card.brand} />
-              <SpecCell label="Equipa" value={card.team} />
-              <SpecCell label="Numeração" value={card.cardNumber} />
-              <SpecCell label="Condição" value={card.condition} />
-              {card.isNfs && <SpecCell label="Estado" value="Coleção pessoal" />}
+              <SpecCell label="Collection" value={card.collection} />
+              <SpecCell label="Parallel" value={card.parallel} />
+              <SpecCell label="Brand" value={card.brand} />
+              <SpecCell label="Team" value={card.team} />
+              <SpecCell label="Numbering" value={card.cardNumber} />
+              <SpecCell label="Condition" value={card.condition} />
+              {card.isNfs && <SpecCell label="Status" value="Personal collection" />}
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
@@ -104,9 +104,11 @@ export function VaultDetailsPanel({
                 <>
                   <div>
                     <p className="font-vault-label text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
-                      Preço
+                      Price
                     </p>
-                    <p className="font-mono text-4xl font-black text-neon">€{card.price}</p>
+                    {/* White, like every price in the prototypes — red is for the eyebrow, the
+                        active filter and the buttons, never for the number itself. */}
+                    <p className="font-mono text-4xl font-black text-foreground">€{card.price}</p>
                   </div>
                   <a
                     href={buyUrl}

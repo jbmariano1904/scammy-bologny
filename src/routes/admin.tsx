@@ -172,6 +172,7 @@ const emptyForm: CardForm = {
   odds_auto: null,
   odds_numbered: null,
   odds_hits: null,
+  guaranteed_value: null,
   price: 0,
   image_url: "",
   extra_images: [],
@@ -1178,6 +1179,24 @@ function CardEditor({
                 />
               </Field>
             </div>
+          )}
+
+          {isPack && (
+            <Field
+              label="Guaranteed value (€)"
+              hint="somando o valor de mercado das peças, o comprador nunca recebe menos do que isto; vazio = o bloco não aparece na ficha"
+            >
+              <input
+                type="number"
+                step="0.01"
+                min={0}
+                value={form.guaranteed_value ?? ""}
+                onChange={(e) =>
+                  set("guaranteed_value", e.target.value === "" ? null : Number(e.target.value))
+                }
+                className={inputCls}
+              />
+            </Field>
           )}
 
           {form.in_vault && (

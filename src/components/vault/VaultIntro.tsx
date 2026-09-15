@@ -164,13 +164,15 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
         autoPlay
         muted
         playsInline
-        className="absolute inset-0 h-full w-full object-cover"
+        // `contain`, not `cover`: the door is framed tight in the source, and cropping it to
+        // fill a wide viewport left only the bolts on screen. The container is already black.
+        className="absolute inset-0 h-full w-full object-contain"
       />
 
       {phase === "blocked" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40">
           <p className="display-font text-center text-lg uppercase tracking-[0.4em] text-neon">
-            Clica para entrar no vault
+            Click to enter the vault
           </p>
         </div>
       )}

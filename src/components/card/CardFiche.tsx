@@ -1,0 +1,164 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import {
+  cardParallel,
+  cardPlayers,
+  cardQuantity,
+  cardShortTitle,
+  cardTeams,
+  cardLink,
+  resolveImage,
+  type Card,
+} from "@/lib/cards";
+import { trackVintedClick } from "@/lib/tracking";
+
+/**
+ * Literal port of entrega/prototipos/05-ficha-carta.html, the `.sec` sections below the dive:
+ * the piece, the spec sheet, how we check, and more from the same player.
+ *
+ * The dive itself is CardDive; this renders under it when the card has focal points, and on its
+ * own (with a still `.lensbox`) when it doesn't. The prototype's "Envio 24 horas" spec and its
+ * matching "Envio em 24h" step are not here — we don't promise fixed deadlines anywhere.
+ */
+export function CardFiche({
+  card,
+  related,
+  diving,
+}: {
+  card: Card;
+  related: Card[];
+  /** CardDive is already on the page, so the still image and the buy block are redundant. */
+  diving: boolean;
+}) {
+  const buyUrl = cardLink(card);
+  const quantity = cardQuantity(card);
+  const grading = [card.grading_company, card.grade_value].filter(Boolean).join(" ");
+  const specs: { k: string; v: string }[] = [
+    // No "Brand" row: the prototype had one ("Topps"), we have no column behind it.
+    { k: "Collection", v: card.collection ?? "" },
+    { k: "Category", v: card.subcategory ?? "" },
+    { k: "Parallel", v: cardParallel(card) ?? "" },
+    { k: "Card number", v: card.card_number ?? "" },
+    { k: "Condition", v: card.condition ?? "" },
+    { k: "Club", v: cardTeams(card).join(", ") },
+    { k: "Competition", v: (card.competitions ?? []).join(", ") },
+    { k: "Patch", v: card.patch_type ?? "" },
+    { k: "Grading", v: grading },
+    { k: "Certificate", v: card.certification_number ?? "" },
+    { k: "Available", v: quantity > 0 ? `${quantity} unit${quantity === 1 ? "" : "s"}` : "" },
+  ].filter((s) => s.v.trim() !== "");
+
+  return (
+    <div className="card-fiche">
+      {!diving && (
+        <section className="sec" style={{ borderTop: "none", paddingTop: 34 }}>
+          <div className="stillbox">
+            <img className="card-flight" src={resolveImage(card.image_url)} alt={card.title} />
+          </div>
+        </section>
+      )}
+
+      <Section eyebrow="The piece">
+        <h2 className="display-font">{card.title}</h2>
+        {card.description && <p className="lead">{card.description}</p>}
+
+        {!diving && !card.is_nfs && (
+          <>
+            <p className="price display-font font-mono">€{card.price}</p>
+            <div>
+              <a
+                className="buy"
+                href={buyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackVintedClick(card.id)}
+              >
+                Buy on Vinted ↗
+              </a>
+            </div>
+          </>
+        )}
+        {!diving && card.is_nfs && (
+          <p className="lead" style={{ marginTop: 18 }}>
+            Not for sale — this one lives in the personal collection.
+          </p>
+        )}
+      </Section>
+
+      {specs.length > 0 && (
+        <Section eyebrow="Spec sheet">
+          <dl className="specs">
+            {specs.map((s) => (
+              <div key={s.k}>
+                <dt className="font-mono">{s.k}</dt>
+                <dd className={s.k === "Card number" ? "font-mono" : undefined}>{s.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
+
+      <Section eyebrow="Before it leaves here">
+        <h2 className="display-font">How we check</h2>
+        <div className="proc">
+          <div>
+            <p className="n font-mono">01</p>
+            <h4>Checked by hand</h4>
+            <p>Print, cut, surface and corners, piece by piece, before it enters the catalogue.</p>
+          </div>
+          <div>
+            <p className="n font-mono">02</p>
+            <h4>Front and back</h4>
+            <p>We photograph the exact copy you get. No stock photos.</p>
+          </div>
+          <div>
+            <p className="n font-mono">03</p>
+            <h4>Protection</h4>
+            <p>Sleeve, toploader and rigid packaging. Graded pieces travel in their own case.</p>
+          </div>
+          <div>
+            <p className="n font-mono">04</p>
+            <h4>Tracked shipping</h4>
+            <p>It goes out as fast as we can, tracked from end to end.</p>
+          </div>
+        </div>
+      </Section>
+
+      {related.length > 0 && (
+        <Section eyebrow={cardPlayers(card).length > 0 ? "From the same player" : "Related drops"}>
+          <h2 className="display-font">
+            {cardPlayers(card)[0] ? `More ${cardPlayers(card)[0]}` : "You may also love"}
+          </h2>
+          <div className="rel">
+            {related.map((c) => (
+              <Link key={c.id} to="/card/$slug" params={{ slug: c.slug }} className="rc">
+                <div className="im">
+                  <img src={resolveImage(c.image_url)} alt="" loading="lazy" />
+                </div>
+                <div className="cap">
+                  <span className="t">{cardShortTitle(c) ?? c.title}</span>
+                  <span className="p font-mono">€{c.price}</span>
+                </div>
+                <p className="s font-mono">
+                  {[c.collection || c.subcategory, c.card_number].filter(Boolean).join(" · ")}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      )}
+    </div>
+  );
+}
+
+function Section({ eyebrow, children }: { eyebrow: string; children: ReactNode }) {
+  return (
+    <section className="sec">
+      <div className="eyeb">
+        <i />
+        <span>{eyebrow}</span>
+      </div>
+      {children}
+    </section>
+  );
+}

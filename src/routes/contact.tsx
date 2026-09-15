@@ -107,7 +107,9 @@ function ContactPage() {
             {sent ? (
               <div className="py-8 text-center">
                 <p className="ct font-mono">Message sent</p>
-                <h3 className="display-font text-2xl font-bold text-chrome">Thanks — got it.</h3>
+                <h3 className="display-font text-2xl font-bold text-foreground">
+                  Thanks — got it.
+                </h3>
                 <p className="mt-3 text-sm text-muted-foreground">
                   We'll get back to you as fast as we can.
                 </p>

@@ -66,14 +66,15 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             pieceCount={pieceCount}
             introVh={introVh}
           />
+          {/* Inside the sticky stage, not fixed to the viewport: the stage clips it, so it can
+              never end up drawn over the footer or whatever follows the vault. */}
+          <VaultDetailsPanel
+            card={sceneState.activeCard}
+            open={sceneState.isOpen}
+            onClose={closeDetails}
+          />
         </div>
       </div>
-
-      <VaultDetailsPanel
-        card={sceneState.activeCard}
-        open={sceneState.isOpen}
-        onClose={closeDetails}
-      />
     </div>
   );
 }

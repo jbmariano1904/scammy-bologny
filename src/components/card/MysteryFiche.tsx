@@ -30,6 +30,7 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
   ].filter((o) => Number.isFinite(o.value));
 
   const buyUrl = cardLink(card);
+  const hasRightColumn = card.guaranteed_value != null || recentPulls.length > 0;
 
   return (
     <div className="mp-fiche">
@@ -80,15 +81,11 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
         </div>
       </div>
 
-      {(odds.length > 0 || recentPulls.length > 0) && (
+      {(odds.length > 0 || hasRightColumn) && (
         <div
           className="mpodds"
           // One column when only one side has content, so an empty half doesn't open up.
-          style={
-            odds.length === 0 || recentPulls.length === 0
-              ? { gridTemplateColumns: "1fr" }
-              : undefined
-          }
+          style={odds.length === 0 || !hasRightColumn ? { gridTemplateColumns: "1fr" } : undefined}
         >
           <div>
             {odds.length > 0 && (
@@ -110,9 +107,26 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
           </div>
 
           <div>
+            {/* Only renders with a real number behind it — no value, no block. */}
+            {card.guaranteed_value != null && (
+              <div className="floor">
+                <p className="k font-mono">Guaranteed minimum value</p>
+                <p className="v display-font font-mono">€{card.guaranteed_value}</p>
+                <p>
+                  Adding up the market value of the pieces you receive, it never comes to less than
+                  this. If it does, we make up the difference on your next order.
+                </p>
+              </div>
+            )}
+
             {recentPulls.length > 0 && (
               <>
-                <h2 className="display-font">Recently pulled</h2>
+                <h2
+                  className="display-font"
+                  style={card.guaranteed_value != null ? { marginTop: 40 } : undefined}
+                >
+                  Recently pulled
+                </h2>
                 <div
                   className="fiche-pullrow"
                   style={{
