@@ -429,6 +429,11 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       renderer.domElement.removeEventListener("pointercancel", onPointerUp);
       window.removeEventListener("keydown", onKeyDown);
       for (const runtime of runtimes) runtime.handle.dispose();
+      // `dispose()` sozinho liberta os objetos do Three mas pode deixar o contexto GL vivo até à
+      // recolha de lixo. O browser tem um limite de contextos em simultâneo e, quando o
+      // ultrapassas, mata o mais antigo — que pode muito bem ser o de uma cena ainda à vista.
+      // Devolvemo-lo de propósito. O FluidBackground já fazia isto.
+      renderer.forceContextLoss();
       renderer.dispose();
       renderer.domElement.remove();
     };
