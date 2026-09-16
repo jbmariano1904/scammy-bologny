@@ -20,7 +20,6 @@ const navLinks = [
 export function Footer() {
   return (
     <footer className="site-footer">
-      <div className="glow" />
       <div className="footer-wrap">
         <div className="footer-call">
           <h2 className="display-font">

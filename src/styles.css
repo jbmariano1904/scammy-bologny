@@ -1313,22 +1313,16 @@
     color: #5f5657;
   }
 
-  /* ── Footer — literal port of prototipos/10-rodape.html ── */
+  /* ── Footer — literal port of prototipos/10-rodape.html, minus its own .glow layer (removed:
+     it was clipped by this box and stacked on the sitewide FluidBackground, causing a seam).
+     Solid background darker than --background so it reads as the page closing, not a
+     continuation of the fluid backdrop — z-index keeps it painted above FluidBackground's
+     fixed canvas (z-index: 0) regardless of DOM order. ── */
   .site-footer {
     position: relative;
-    overflow: hidden;
+    z-index: 1;
+    background: #050405;
     border-top: 1px solid rgba(255, 255, 255, 0.11);
-  }
-  .site-footer .glow {
-    position: absolute;
-    left: 50%;
-    top: -50%;
-    width: 90%;
-    height: 130%;
-    transform: translateX(-50%);
-    pointer-events: none;
-    background: radial-gradient(38% 32% at 50% 50%, rgba(255, 45, 26, 0.09), transparent 70%);
-    filter: blur(26px);
   }
   .footer-wrap {
     position: relative;
