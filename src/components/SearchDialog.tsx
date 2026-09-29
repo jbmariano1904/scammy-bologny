@@ -1,4 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -15,7 +23,14 @@ import {
 } from "@/lib/cards";
 import { categoryLabel } from "@/lib/card-options";
 
-const MAX_RESULTS = 8;
+/** Typing exactly one of these offers a link to the full listing under the count. */
+const CATEGORY_LINKS = {
+  benfica: { to: "/benfica", label: "Benfica" },
+  football: { to: "/football", label: "Football" },
+  tcg: { to: "/tcg", label: "TCG" },
+  boxes: { to: "/boxes-cases", label: "Boxes & Cases" },
+  mystery: { to: "/mystery-packs", label: "Mystery Packs" },
+} as const;
 
 type Indexed = {
   card: Card;
@@ -57,13 +72,13 @@ function rank(item: Indexed, query: string): number {
 function search(items: Indexed[], raw: string): Indexed[] {
   const query = normalise(raw);
   const newest = (a: Indexed, b: Indexed) => b.createdAt.localeCompare(a.createdAt);
-  if (!query) return [...items].sort(newest).slice(0, MAX_RESULTS);
+  // No cap: at most ~100 available cards, so the list holds them all and scrolls inside.
+  if (!query) return [...items].sort(newest);
   const words = query.split(" ");
   return items
     .filter((item) => words.every((w) => item.haystack.includes(w)))
     .map((item) => ({ item, r: rank(item, query) }))
     .sort((a, b) => a.r - b.r || newest(a.item, b.item))
-    .slice(0, MAX_RESULTS)
     .map(({ item }) => item);
 }
 
@@ -82,6 +97,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
 
   // staleTime: Infinity for this observer only — cached cards are used as they are, and the one
   // request happens only if the cache is still empty when the panel first opens.
@@ -92,9 +109,32 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   });
   const items = useMemo(() => index(cards ?? []), [cards]);
   const results = useMemo(() => search(items, query), [items, query]);
-  const hasQuery = normalise(query) !== "";
+  const normalisedQuery = normalise(query);
+  const hasQuery = normalisedQuery !== "";
+  const category =
+    normalisedQuery in CATEGORY_LINKS
+      ? CATEGORY_LINKS[normalisedQuery as keyof typeof CATEGORY_LINKS]
+      : null;
 
-  useEffect(() => setActive(0), [query]);
+  const updateMoreBelow = () => {
+    const el = listRef.current;
+    setMoreBelow(!!el && el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+  };
+
+  // New text: back to the first result, list scrolled to the top.
+  useEffect(() => {
+    setActive(0);
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [query]);
+
+  // The fade depends on the list's size, which changes with the results.
+  useLayoutEffect(updateMoreBelow, [results, open]);
+
+  // Arrow keys: keep the active row inside the list's visible area.
+  useEffect(() => {
+    if (!open) return;
+    document.getElementById(`${listId}-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active, open, listId]);
 
   // Open: remember who had focus, focus the field, lock page scroll without a layout jump.
   useEffect(() => {
@@ -174,7 +214,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         role="dialog"
         aria-modal="true"
         aria-label="Search cards"
-        className="relative flex h-full w-full flex-col bg-[rgba(10,8,9,0.92)] [backdrop-filter:blur(20px)] md:h-auto md:max-h-[76vh] md:max-w-xl md:rounded-md md:border md:border-[rgba(255,255,255,0.11)] md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-300 motion-safe:[animation-timing-function:cubic-bezier(0.4,0,0.2,1)]"
+        className="relative flex h-[100dvh] w-full flex-col bg-[rgba(10,8,9,0.92)] [backdrop-filter:blur(20px)] md:h-auto md:max-w-xl md:rounded-md md:border md:border-[rgba(255,255,255,0.11)] md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-300 motion-safe:[animation-timing-function:cubic-bezier(0.4,0,0.2,1)]"
       >
         <div className="flex items-center gap-3 border-b border-[rgba(255,255,255,0.11)] px-4 md:px-5">
           <Search className="h-4 w-4 shrink-0 text-[#968c8d]" aria-hidden="true" />
@@ -208,65 +248,100 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <p className="font-mono px-4 pb-2 pt-4 text-[10px] uppercase tracking-[0.4em] text-[#5f5657] md:px-5">
+        <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-4 md:px-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-[#5f5657]">
             {hasQuery ? "Results" : "Latest additions"}
           </p>
-
-          {isPending && !cards ? (
-            <p className="px-4 pb-6 text-sm text-[#968c8d] md:px-5">Loading the catalogue…</p>
-          ) : results.length === 0 ? (
-            <p className="px-4 pb-6 text-sm leading-[1.8] text-[#968c8d] md:px-5">
-              Nothing matching that. Looking for a specific card?{" "}
-              <Link to="/contact" onClick={onClose} className="text-neon underline">
-                Tell us and we'll keep an eye out.
-              </Link>
+          {cards && (
+            <p className="font-mono text-[11px] text-[#968c8d]" aria-live="polite">
+              {results.length} {results.length === 1 ? "card" : "cards"}
             </p>
-          ) : (
-            <ul id={listId} role="listbox" aria-label="Cards" className="pb-2">
-              {results.map(({ card }, i) => {
-                const isActive = i === active;
-                const who = cardPlayers(card)[0] || cardTeams(card)[0] || "";
-                return (
-                  <li
-                    key={card.id}
-                    id={optionId(i)}
-                    role="option"
-                    aria-selected={isActive}
-                    onMouseMove={() => setActive(i)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => go(card)}
-                    className={`flex min-h-[44px] cursor-pointer items-center gap-3 border-l-2 px-4 py-2 transition-colors duration-300 md:px-5 ${
-                      isActive ? "border-[#ff2d1a] bg-[rgba(255,45,26,0.08)]" : "border-transparent"
-                    }`}
-                  >
-                    <img
-                      src={resolveImage(card.image_url)}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-12 w-9 shrink-0 rounded-[2px] object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className={`truncate text-sm ${isActive ? "text-neon-bright" : "text-foreground"}`}
-                      >
-                        {card.title}
-                      </p>
-                      <p className="truncate text-xs text-[#968c8d]">
-                        {[who, card.collection, categoryLabel(card.category)]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                    <span className="font-mono shrink-0 text-sm text-foreground">
-                      €{card.price}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
           )}
+        </div>
+        {category && (
+          <Link
+            to={category.to}
+            onClick={onClose}
+            className="display-font mx-4 mb-2 inline-flex w-fit items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-neon hover:text-neon-bright md:mx-5"
+          >
+            Browse all {category.label} <span aria-hidden="true">→</span>
+          </Link>
+        )}
+
+        {/* ~8 rows (64px each) on desktop, capped by the visible screen; the rest scrolls here.
+            On mobile the panel is full screen and the list takes whatever space is left. */}
+        <div className="relative flex min-h-0 flex-1 flex-col md:max-h-[min(32rem,calc(100dvh-12vh-11rem))]">
+          <div
+            ref={listRef}
+            onScroll={updateMoreBelow}
+            data-lenis-prevent
+            className="min-h-0 flex-1 scroll-pb-12 overflow-y-auto overscroll-contain [scrollbar-color:rgba(255,255,255,0.28)_transparent] [scrollbar-width:thin]"
+          >
+            {isPending && !cards ? (
+              <p className="px-4 pb-6 text-sm text-[#968c8d] md:px-5">Loading the catalogue…</p>
+            ) : results.length === 0 ? (
+              <p className="px-4 pb-6 text-sm leading-[1.8] text-[#968c8d] md:px-5">
+                Nothing matching that. Looking for a specific card?{" "}
+                <Link to="/contact" onClick={onClose} className="text-neon underline">
+                  Tell us and we'll keep an eye out.
+                </Link>
+              </p>
+            ) : (
+              <ul id={listId} role="listbox" aria-label="Cards">
+                {results.map(({ card }, i) => {
+                  const isActive = i === active;
+                  const who = cardPlayers(card)[0] || cardTeams(card)[0] || "";
+                  return (
+                    <li
+                      key={card.id}
+                      id={optionId(i)}
+                      role="option"
+                      aria-selected={isActive}
+                      onMouseMove={() => setActive(i)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => go(card)}
+                      className={`flex min-h-[44px] cursor-pointer items-center gap-3 border-l-2 px-4 py-2 transition-colors duration-300 md:px-5 ${
+                        isActive
+                          ? "border-[#ff2d1a] bg-[rgba(255,45,26,0.08)]"
+                          : "border-transparent"
+                      }`}
+                    >
+                      <img
+                        src={resolveImage(card.image_url)}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-12 w-9 shrink-0 rounded-[2px] object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`truncate text-sm ${isActive ? "text-neon-bright" : "text-foreground"}`}
+                        >
+                          {card.title}
+                        </p>
+                        <p className="truncate text-xs text-[#968c8d]">
+                          {[who, card.collection, categoryLabel(card.category)]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </div>
+                      <span className="font-mono shrink-0 text-sm text-foreground">
+                        €{card.price}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+          {/* Fades out the bottom edge while there is more below; gone at the end. Same height as
+              the list's scroll-padding-bottom, so arrow-key scrolling stops the active row above it. */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[rgba(10,8,9,0.98)] to-transparent transition-opacity duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
+              moreBelow ? "opacity-100" : "opacity-0"
+            }`}
+          />
         </div>
       </div>
     </div>,
