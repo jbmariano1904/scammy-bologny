@@ -21,7 +21,15 @@ import {
   resolveImage,
   type Card,
 } from "@/lib/cards";
-import { categoryLabel } from "@/lib/card-options";
+import { categoryKind, categoryLabel } from "@/lib/card-options";
+
+/** What the piece is, from the row's category: Card, Box, Case or Pack. */
+function pieceKind(card: Pick<Card, "category" | "subcategory">): string {
+  const kind = categoryKind(card.category);
+  if (kind === "pack") return "Pack";
+  if (kind === "box") return card.subcategory === "Cases" ? "Case" : "Box";
+  return "Card";
+}
 
 /** Typing exactly one of these offers a link to the full listing under the count. */
 const CATEGORY_LINKS = {
@@ -213,7 +221,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Search cards"
+        aria-label="Search the catalogue"
         className="relative flex h-[100dvh] w-full flex-col bg-[rgba(10,8,9,0.92)] [backdrop-filter:blur(20px)] md:h-auto md:max-w-xl md:rounded-md md:border md:border-[rgba(255,255,255,0.11)] md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-300 motion-safe:[animation-timing-function:cubic-bezier(0.4,0,0.2,1)]"
       >
         <div className="flex items-center gap-3 border-b border-[rgba(255,255,255,0.11)] px-4 md:px-5">
@@ -226,7 +234,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             aria-controls={listId}
             aria-activedescendant={activeId}
             aria-autocomplete="list"
-            aria-label="Search cards by player, team, set or parallel"
+            aria-label="Search by player, team, set or parallel"
             placeholder="Search players, teams, sets…"
             autoComplete="off"
             autoCorrect="off"
@@ -254,7 +262,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           </p>
           {cards && (
             <p className="font-mono text-[11px] text-[#968c8d]" aria-live="polite">
-              {results.length} {results.length === 1 ? "card" : "cards"}
+              {results.length} {results.length === 1 ? "result" : "results"}
             </p>
           )}
         </div>
@@ -281,13 +289,13 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
               <p className="px-4 pb-6 text-sm text-[#968c8d] md:px-5">Loading the catalogue…</p>
             ) : results.length === 0 ? (
               <p className="px-4 pb-6 text-sm leading-[1.8] text-[#968c8d] md:px-5">
-                Nothing matching that. Looking for a specific card?{" "}
+                Nothing matching that. Looking for a specific piece?{" "}
                 <Link to="/contact" onClick={onClose} className="text-neon underline">
                   Tell us and we'll keep an eye out.
                 </Link>
               </p>
             ) : (
-              <ul id={listId} role="listbox" aria-label="Cards">
+              <ul id={listId} role="listbox" aria-label="Results">
                 {results.map(({ card }, i) => {
                   const isActive = i === active;
                   const who = cardPlayers(card)[0] || cardTeams(card)[0] || "";
@@ -325,9 +333,12 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                             .join(" · ")}
                         </p>
                       </div>
-                      <span className="font-mono shrink-0 text-sm text-foreground">
-                        €{card.price}
-                      </span>
+                      <div className="flex shrink-0 flex-col items-end gap-0.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5f5657]">
+                          {pieceKind(card)}
+                        </span>
+                        <span className="font-mono text-sm text-foreground">€{card.price}</span>
+                      </div>
                     </li>
                   );
                 })}

@@ -233,7 +233,7 @@ export function Navbar() {
         <div className="flex shrink-0 items-center gap-4">
           <button
             type="button"
-            aria-label="Search cards"
+            aria-label="Search the catalogue"
             aria-haspopup="dialog"
             aria-keyshortcuts="Control+K Meta+K"
             onClick={() => {

@@ -36,7 +36,7 @@ export function AnalyticsPanel({ cards }: { cards: Card[] }) {
         />
         <Stat
           icon={Layers}
-          label="Cards tracked"
+          label="Items tracked"
           value={stats.per_card.length}
           hint={`of ${cards.length} total`}
         />
