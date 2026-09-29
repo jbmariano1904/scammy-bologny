@@ -1378,7 +1378,15 @@
     box-shadow: 0 0 24px rgba(255, 45, 26, 0.32);
     transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .footer-call a:hover {
+  /* Cor fixada em todos os estados dos links do rodapé, para a cor de :visited do browser
+     nunca aparecer (dava um tom lilás nas ligações já visitadas). */
+  .footer-call a:link,
+  .footer-call a:visited {
+    color: #fff;
+  }
+  .footer-call a:hover,
+  .footer-call a:focus-visible {
+    color: #fff;
     transform: translateY(-2px);
     box-shadow: 0 0 42px rgba(255, 45, 26, 0.62);
   }
@@ -1408,10 +1416,16 @@
     transition: right 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 0 0 8px rgba(255, 45, 26, 0.6);
   }
-  .footer-nav a:hover {
+  .footer-nav a:link,
+  .footer-nav a:visited {
+    color: #968c8d;
+  }
+  .footer-nav a:hover,
+  .footer-nav a:focus-visible {
     color: #fff;
   }
-  .footer-nav a:hover::after {
+  .footer-nav a:hover::after,
+  .footer-nav a:focus-visible::after {
     right: 0;
   }
 
@@ -1432,7 +1446,12 @@
     gap: 20px;
     flex-wrap: wrap;
   }
-  .footer-base .mid a:hover {
+  .footer-base .mid a:link,
+  .footer-base .mid a:visited {
+    color: #5f5657;
+  }
+  .footer-base .mid a:hover,
+  .footer-base .mid a:focus-visible {
     color: #f4f1f1;
   }
   .footer-disc {
