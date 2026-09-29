@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Mail, MailOpen, Trash2 } from "lucide-react";
+import { Loader2, Mail, MailOpen, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { contactMessagesQueryOptions } from "@/lib/contactMessages";
+import { AdminModal } from "./AdminModal";
 
 /**
  * Inbox for the /contact form. Messages are only ever written by visitors; the admin can read,
@@ -36,20 +38,21 @@ export function MessagesPanel() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (messages.length === 0) {
-    return (
-      <p className="py-20 text-center text-sm text-muted-foreground">
-        No messages yet. When someone uses the contact form, it lands here.
-      </p>
-    );
-  }
-
   return (
     <div>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {messages.length} message{messages.length === 1 ? "" : "s"} ·{" "}
-        <span className={unread ? "text-neon" : undefined}>{unread} unread</span>
-      </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {messages.length} message{messages.length === 1 ? "" : "s"} ·{" "}
+          <span className={unread ? "text-neon" : undefined}>{unread} unread</span>
+        </p>
+        <PurgeOldMessages />
+      </div>
+
+      {messages.length === 0 && (
+        <p className="py-20 text-center text-sm text-muted-foreground">
+          No messages yet. When someone uses the contact form, it lands here.
+        </p>
+      )}
 
       <div className="space-y-3">
         {messages.map((m) => (
@@ -105,5 +108,109 @@ export function MessagesPanel() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Messages older than this are the ones the button offers to delete. */
+const RETENTION_MONTHS = 12;
+
+/**
+ * Manual clean-up for the retention period in the privacy policy: nothing is deleted on a
+ * schedule. The cut-off is fixed when the confirmation opens, so the count shown is exactly
+ * what the delete removes.
+ */
+function PurgeOldMessages() {
+  const qc = useQueryClient();
+  const [cutoff, setCutoff] = useState<Date | null>(null);
+  const [count, setCount] = useState<number | null>(null);
+  const [countError, setCountError] = useState<string | null>(null);
+
+  const open = async () => {
+    const d = new Date();
+    d.setMonth(d.getMonth() - RETENTION_MONTHS);
+    setCutoff(d);
+    setCount(null);
+    setCountError(null);
+    const { count: n, error } = await supabase
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .lt("created_at", d.toISOString());
+    if (error) setCountError(error.message);
+    else setCount(n ?? 0);
+  };
+  const close = () => setCutoff(null);
+
+  const purge = useMutation({
+    mutationFn: async (before: Date) => {
+      const { error } = await supabase
+        .from("contact_messages")
+        .delete()
+        .lt("created_at", before.toISOString());
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["contact-messages"] });
+      toast.success(`Deleted ${count} old message${count === 1 ? "" : "s"}`);
+      close();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={open}
+        className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-xs text-muted-foreground hover:border-destructive hover:text-destructive"
+      >
+        <Trash2 className="h-3.5 w-3.5" /> Delete older than {RETENTION_MONTHS} months
+      </button>
+
+      {cutoff && (
+        <AdminModal label="Delete old messages" onClose={close}>
+          <div className="admin-panel mx-auto max-w-md">
+            <div className="admin-panel-head">
+              <h2 className="display-font">Delete old messages</h2>
+            </div>
+            <div className="space-y-5 p-6">
+              <p className="text-sm leading-relaxed text-[#c9c1c2]">
+                {countError ? (
+                  <span className="text-neon-bright">Couldn't count them: {countError}</span>
+                ) : count === null ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" /> Counting…
+                  </span>
+                ) : count === 0 ? (
+                  <>
+                    No messages older than {RETENTION_MONTHS} months (sent before{" "}
+                    {cutoff.toLocaleDateString("en-GB")}). Nothing to delete.
+                  </>
+                ) : (
+                  <>
+                    <strong className="font-mono text-foreground">{count}</strong> message
+                    {count === 1 ? "" : "s"} sent before {cutoff.toLocaleDateString("en-GB")} will
+                    be permanently deleted. This can't be undone.
+                  </>
+                )}
+              </p>
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={close} className="admin-btn-ghost">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!count || purge.isPending}
+                  onClick={() => purge.mutate(cutoff)}
+                  className="admin-btn disabled:opacity-40"
+                >
+                  {purge.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Delete {count ? count : ""}
+                </button>
+              </div>
+            </div>
+          </div>
+        </AdminModal>
+      )}
+    </>
   );
 }

@@ -88,7 +88,13 @@ function PrivacyPage() {
         Your name, email, the subject you pick and your message, plus the time it was sent. We use
         them only to reply to you. They are stored in our database, readable only by us, and never
         used for marketing or passed on to anyone.
-        {legal.message_retention && <> We keep messages for {legal.message_retention}.</>}
+        {legal.message_retention && (
+          <>
+            {" "}
+            We go through stored messages regularly and delete the ones older than{" "}
+            {legal.message_retention}. That clean-up is done by hand, not automatically.
+          </>
+        )}
       </p>
       <p>
         The legal basis is taking the steps you ask for (answering your question, handling an order)
