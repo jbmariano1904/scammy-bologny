@@ -13,43 +13,61 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+/**
+ * Admin sign-in only. There is exactly one account (the owner's) and sign-up is disabled in the
+ * auth settings, so there is deliberately no way to create an account from here.
+ */
 function AuthPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   if (!loading && user) {
     navigate({ to: "/admin" });
   }
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/admin` },
-        });
-        if (error) throw error;
-        toast.success("Account created. You're signed in.");
-        navigate({ to: "/admin" });
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        toast.success("Welcome back.");
-        navigate({ to: "/admin" });
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      toast.success("Welcome back.");
+      navigate({ to: "/admin" });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Something went wrong";
-      toast.error(msg);
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleForgot = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      // Auth answers the same whether or not the address has an account, and so do we: the
+      // confirmation below never says whether the email is registered. Only real failures
+      // (network, rate limit) surface as an error.
+      if (error) throw error;
+      setResetSent(true);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const switchMode = (next: "signin" | "forgot") => {
+    setMode(next);
+    setResetSent(false);
+    setPassword("");
   };
 
   return (
@@ -63,55 +81,86 @@ function AuthPage() {
             </span>
           </div>
           <h1 className="display-font mb-2 text-[clamp(22px,2.8vw,34px)] font-extrabold uppercase leading-[1.05] tracking-[-0.035em] text-foreground">
-            {mode === "signin" ? "Admin Sign In" : "Create Admin Account"}
+            {mode === "signin" ? "Admin Sign In" : "Reset Password"}
           </h1>
           <p className="mb-6 text-[12.5px] leading-[1.8] text-[#968c8d]">
             {mode === "signin"
               ? "Sign in to manage cards."
-              : "First account becomes the admin automatically."}
+              : "Enter the admin email and we'll send a link to choose a new password."}
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="admin-label font-mono" htmlFor="auth-email">
-                Email
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="admin-input"
-                autoComplete="email"
-              />
-            </div>
-            <div>
-              <label className="admin-label font-mono" htmlFor="auth-password">
-                Password
-              </label>
-              <input
-                id="auth-password"
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="admin-input"
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              />
-            </div>
-            <button type="submit" disabled={submitting} className="admin-btn w-full">
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === "signin" ? "Sign In" : "Create Account"}
-            </button>
-          </form>
+          {mode === "signin" && (
+            <form onSubmit={handleSignIn} className="space-y-4">
+              <div>
+                <label className="admin-label font-mono" htmlFor="auth-email">
+                  Email
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="admin-input"
+                  autoComplete="email"
+                />
+              </div>
+              <div>
+                <label className="admin-label font-mono" htmlFor="auth-password">
+                  Password
+                </label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="admin-input"
+                  autoComplete="current-password"
+                />
+              </div>
+              <button type="submit" disabled={submitting} className="admin-btn w-full">
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                Sign In
+              </button>
+            </form>
+          )}
+
+          {mode === "forgot" &&
+            (resetSent ? (
+              <p role="status" className="text-[12.5px] leading-[1.8] text-[#c9c1c2]">
+                If that email belongs to an account, a reset link is on its way. Check your inbox
+                (and spam) — the link expires after a while.
+              </p>
+            ) : (
+              <form onSubmit={handleForgot} className="space-y-4">
+                <div>
+                  <label className="admin-label font-mono" htmlFor="reset-email">
+                    Email
+                  </label>
+                  <input
+                    id="reset-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="admin-input"
+                    autoComplete="email"
+                  />
+                </div>
+                <button type="submit" disabled={submitting} className="admin-btn w-full">
+                  {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Send reset link
+                </button>
+              </form>
+            ))}
 
           <button
-            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+            type="button"
+            onClick={() => switchMode(mode === "signin" ? "forgot" : "signin")}
             className="mt-6 w-full text-center text-[12px] text-[#968c8d] transition-colors duration-500 hover:text-foreground"
           >
-            {mode === "signin" ? "No account yet? Create one" : "Already have an account? Sign in"}
+            {mode === "signin" ? "Forgot password?" : "← Back to sign in"}
           </button>
 
           <Link
