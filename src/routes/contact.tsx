@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap } from "@/components/CategoryHeader";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
+import { CONTACT_LIMITS, sendContactMessage } from "@/lib/contactMessages";
 
 export const Route = createFileRoute("/contact")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
@@ -39,6 +40,8 @@ function ContactPage() {
   const { data: settings } = useSuspenseQuery(siteSettingsQueryOptions());
   const c = settings.contact;
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const channels = [
     {
@@ -56,9 +59,29 @@ function ContactPage() {
     { t: "Email", s: c.email, r: c.email_reply, href: `mailto:${c.email}` },
   ];
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(true);
+    const f = new FormData(e.currentTarget);
+    // Honeypot: hidden from people, filled in by naive bots. Pretend it worked, store nothing.
+    if (f.get("website")) {
+      setSent(true);
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      await sendContactMessage({
+        name: String(f.get("name") ?? ""),
+        email: String(f.get("email") ?? ""),
+        subject: String(f.get("subject") ?? ""),
+        message: String(f.get("message") ?? ""),
+      });
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -119,15 +142,28 @@ function ContactPage() {
                 <p className="ct font-mono">Send a message</p>
                 <div className="fld">
                   <label htmlFor="c-name">Name</label>
-                  <input id="c-name" placeholder="What we should call you" required />
+                  <input
+                    id="c-name"
+                    name="name"
+                    placeholder="What we should call you"
+                    maxLength={CONTACT_LIMITS.name}
+                    required
+                  />
                 </div>
                 <div className="fld">
                   <label htmlFor="c-email">Email</label>
-                  <input id="c-email" type="email" placeholder="So we can reply" required />
+                  <input
+                    id="c-email"
+                    name="email"
+                    type="email"
+                    placeholder="So we can reply"
+                    maxLength={CONTACT_LIMITS.email}
+                    required
+                  />
                 </div>
                 <div className="fld">
                   <label htmlFor="c-subject">Subject</label>
-                  <select id="c-subject">
+                  <select id="c-subject" name="subject">
                     {SUBJECTS.map((s) => (
                       <option key={s}>{s}</option>
                     ))}
@@ -135,10 +171,44 @@ function ContactPage() {
                 </div>
                 <div className="fld">
                   <label htmlFor="c-msg">Message</label>
-                  <textarea id="c-msg" placeholder="Tell us what you need" required />
+                  <textarea
+                    id="c-msg"
+                    name="message"
+                    placeholder="Tell us what you need"
+                    maxLength={CONTACT_LIMITS.message}
+                    required
+                  />
                 </div>
-                <button className="subm" type="submit">
-                  Send
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: "-10000px",
+                    width: 1,
+                    height: 1,
+                    overflow: "hidden",
+                  }}
+                >
+                  <label htmlFor="c-website">Leave this empty</label>
+                  <input
+                    id="c-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
+                {error && (
+                  <p role="alert" className="mb-4 text-sm leading-relaxed text-neon-bright">
+                    Couldn't send your message: {error} Email us instead at{" "}
+                    <a href={`mailto:${c.email}`} className="underline">
+                      {c.email}
+                    </a>
+                    .
+                  </p>
+                )}
+                <button className="subm disabled:opacity-60" type="submit" disabled={sending}>
+                  {sending ? "Sending…" : "Send"}
                 </button>
                 <p className="fnote">
                   If it's about a specific card, give us the player and the set — we'll get there

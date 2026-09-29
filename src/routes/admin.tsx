@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -21,6 +21,7 @@ import {
   Vault,
   Lock,
   FileText,
+  Inbox,
   ScanLine,
 } from "lucide-react";
 import {
@@ -73,6 +74,8 @@ import {
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { SiteContentPanel } from "@/components/admin/SiteContentPanel";
+import { MessagesPanel } from "@/components/admin/MessagesPanel";
+import { unreadContactCountQueryOptions } from "@/lib/contactMessages";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
@@ -211,7 +214,11 @@ function AdminDashboard({ email }: { email: string }) {
   const [editing, setEditing] = useState<CardForm | null>(null);
   const [filter, setFilter] = useState<"all" | CardCategory>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | CardStatus>("available");
-  const [tab, setTab] = useState<"cards" | "analytics" | "testimonials" | "content">("cards");
+  const [tab, setTab] = useState<"cards" | "analytics" | "testimonials" | "messages" | "content">(
+    "cards",
+  );
+  // Not suspense: the dashboard shouldn't wait on the badge, and a failed count just hides it.
+  const { data: unreadMessages = 0 } = useQuery(unreadContactCountQueryOptions());
 
   const filtered = useMemo(() => {
     let list = cards;
@@ -429,6 +436,17 @@ function AdminDashboard({ email }: { email: string }) {
             >
               Testimonials
             </TabBtn>
+            <TabBtn active={tab === "messages"} onClick={() => setTab("messages")} icon={Inbox}>
+              Messages
+              {unreadMessages > 0 && (
+                <span
+                  className="font-mono ml-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--neon)] px-1.5 py-0.5 text-[9px] tracking-normal text-white shadow-[0_0_10px_rgba(255,45,26,0.6)]"
+                  aria-label={`${unreadMessages} unread`}
+                >
+                  {unreadMessages}
+                </span>
+              )}
+            </TabBtn>
             <TabBtn active={tab === "content"} onClick={() => setTab("content")} icon={FileText}>
               Site content
             </TabBtn>
@@ -467,6 +485,18 @@ function AdminDashboard({ email }: { email: string }) {
               }
             >
               <TestimonialsPanel />
+            </Suspense>
+          )}
+
+          {tab === "messages" && (
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
+              <MessagesPanel />
             </Suspense>
           )}
 
