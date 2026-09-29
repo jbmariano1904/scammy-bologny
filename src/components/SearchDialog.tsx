@@ -213,16 +213,18 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
       onWheel={(e) => e.stopPropagation()}
     >
       <div
-        className="absolute inset-0 bg-black/70 [backdrop-filter:blur(6px)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300 motion-safe:[animation-timing-function:cubic-bezier(0.4,0,0.2,1)]"
+        className="absolute inset-0 bg-black/70 [backdrop-filter:blur(6px)]"
         onClick={onClose}
         aria-hidden="true"
       />
+      {/* Slide only, never a fade: if the browser doesn't run the animation (a hidden or occluded
+          window) a fade would leave the whole panel stuck at opacity 0. */}
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Search the catalogue"
-        className="relative flex h-[100dvh] w-full flex-col bg-[rgba(10,8,9,0.92)] [backdrop-filter:blur(20px)] md:h-auto md:max-w-xl md:rounded-md md:border md:border-[rgba(255,255,255,0.11)] md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-300 motion-safe:[animation-timing-function:cubic-bezier(0.4,0,0.2,1)]"
+        className="relative flex h-[100dvh] w-full flex-col bg-[rgba(10,8,9,0.92)] [backdrop-filter:blur(20px)] md:h-auto md:max-w-xl md:rounded-md md:border md:border-[rgba(255,255,255,0.11)] md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] motion-safe:animate-in motion-safe:slide-in-from-top-2 motion-safe:duration-300 motion-safe:[animation-timing-function:cubic-bezier(0.4,0,0.2,1)]"
       >
         <div className="flex items-center gap-3 border-b border-[rgba(255,255,255,0.11)] px-4 md:px-5">
           <Search className="h-4 w-4 shrink-0 text-[#968c8d]" aria-hidden="true" />
