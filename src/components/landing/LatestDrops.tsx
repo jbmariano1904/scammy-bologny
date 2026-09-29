@@ -37,8 +37,7 @@ function DropsHeader() {
         </p>
       </div>
       <Link
-        to="/"
-        hash="shop"
+        to="/benfica"
         className="group font-mono inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#9a9091] no-underline transition-colors duration-[400ms] hover:text-foreground"
       >
         View all
