@@ -45,7 +45,7 @@ function PrivacyPage() {
     <LegalPage
       eyebrow="Privacy"
       title="Your data, plainly"
-      updated="29 September 2026"
+      updated="30 September 2026"
       missing={missing}
     >
       <p>
