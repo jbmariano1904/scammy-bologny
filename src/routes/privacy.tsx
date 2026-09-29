@@ -157,8 +157,11 @@ function PrivacyPage() {
           your browser contacts Google, which receives your IP address.
         </li>
         <li>
-          <strong>Vinted</strong> — purchases happen there, not here. Once you follow a link to
-          Vinted, their privacy policy applies. Our Instagram link works the same way.
+          <strong>Vinted</strong> — purchases happen there, not here. The same goes for every link
+          that takes you off this site: Vinted, our Instagram, and the shops and channels we
+          recommend on the About page. Once you follow one, that site's own privacy policy applies.
+          They're plain links — we don't send them any of your data, not even which page you came
+          from.
         </li>
       </ul>
 

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowUpRight } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap } from "@/components/CategoryHeader";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
@@ -37,6 +38,12 @@ function Eyebrow({ children }: { children: string }) {
 function AboutPage() {
   const { data: settings } = useSuspenseQuery(siteSettingsQueryOptions());
   const about = settings.about;
+  const shoutout = about.shoutout;
+  // Only well-formed https links reach the page, whatever ends up stored.
+  const shoutoutLinks = shoutout.links.filter(
+    (l) => l.label.trim() && l.url.trim().startsWith("https://"),
+  );
+  const hasShoutout = Boolean(shoutout.title.trim() || shoutout.text.trim());
 
   return (
     <PageShell>
@@ -93,7 +100,7 @@ function AboutPage() {
           </div>
         </section>
 
-        <section className="proto-sec pb-[70px]">
+        <section className={`proto-sec ${hasShoutout ? "" : "pb-[70px]"}`}>
           <Eyebrow>Our own PC</Eyebrow>
           <h2 className="display-font text-[clamp(22px,2.6vw,38px)] font-extrabold uppercase tracking-[-0.03em]">
             What we chase
@@ -108,6 +115,40 @@ function AboutPage() {
             ))}
           </div>
         </section>
+
+        {hasShoutout && (
+          <section className="mt-14 border-t border-[rgba(255,255,255,0.11)] pb-[70px] pt-9">
+            <Eyebrow>Shoutout</Eyebrow>
+            {shoutout.title && (
+              <h3 className="display-font text-[15px] font-extrabold uppercase tracking-[0.04em] text-foreground">
+                {shoutout.title}
+              </h3>
+            )}
+            {shoutout.text && (
+              <p className="mt-2 max-w-[62ch] text-[13.5px] leading-[1.8] text-[#968c8d]">
+                {shoutout.text}
+              </p>
+            )}
+            {shoutoutLinks.length > 0 && (
+              <ul className="font-mono mt-5 flex flex-wrap gap-x-6 gap-y-3 text-[10px] uppercase tracking-[0.24em]">
+                {shoutoutLinks.map((link) => (
+                  <li key={link.url}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 border-b border-[rgba(255,255,255,0.11)] pb-1 text-[#c9c1c2] transition-colors duration-500 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:border-[#ff2d1a] hover:text-white focus-visible:border-[#ff2d1a] focus-visible:text-white"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </ProtoWrap>
     </PageShell>
   );

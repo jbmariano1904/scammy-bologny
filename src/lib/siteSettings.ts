@@ -42,6 +42,12 @@ export type AboutSettings = {
   rules: { n: string; h: string; no: string; p: string }[];
   /** The personal-collection blocks. */
   pc: { n: string; h: string; p: string }[];
+  /**
+   * Small shout-out to another shop at the end of /about. Links only — no embeds, scripts or
+   * images from their side, so the page never loads anything from them. The admin only accepts
+   * https:// URLs and the page skips any link that isn't one.
+   */
+  shoutout: { title: string; text: string; links: { label: string; url: string }[] };
 };
 
 export type TrustSettings = { claims: string[] };
@@ -161,6 +167,16 @@ export const DEFAULT_ABOUT: AboutSettings = {
       p: "Topps Reverence, numbered to ten. The kind of card you check twice because you don't believe it.",
     },
   ],
+  shoutout: {
+    title: "LV Sports Cards",
+    text: "A Portuguese card shop doing sealed product and live group breaks on Twitch. If you're into the hobby, go say hi.",
+    links: [
+      { label: "Website", url: "https://www.lv-sportscards.com/" },
+      { label: "Instagram", url: "https://www.instagram.com/lvsportscards23" },
+      { label: "Twitch", url: "https://www.twitch.tv/lvsportscards" },
+      { label: "YouTube", url: "https://www.youtube.com/@lvsportscards23" },
+    ],
+  },
 };
 
 export const DEFAULT_TRUST: TrustSettings = {

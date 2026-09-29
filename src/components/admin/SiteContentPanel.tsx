@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { ImageUploader } from "@/components/ImageUploader";
 import { saveSiteSetting, siteSettingsQueryOptions, type SiteSettings } from "@/lib/siteSettings";
 
@@ -11,6 +11,15 @@ const labelCls =
   "block text-[9px] uppercase tracking-[0.24em] text-muted-foreground display-font mb-1.5";
 const sectionCls =
   "text-[9px] uppercase tracking-[0.3em] text-neon mt-9 mb-4 pt-6 border-t border-border first:mt-0 first:pt-0 first:border-t-0";
+
+/** A real https:// URL — the only kind the shoutout links accept. */
+function isHttpsUrl(value: string) {
+  try {
+    return new URL(value.trim()).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -33,6 +42,12 @@ export function SiteContentPanel() {
 
   const save = useMutation({
     mutationFn: async () => {
+      const badLink = draft.about.shoutout.links.find((l) => !l.label.trim() || !isHttpsUrl(l.url));
+      if (badLink) {
+        throw new Error(
+          "Shoutout links need a label and a URL starting with https:// — fix or remove them.",
+        );
+      }
       await saveSiteSetting("vinted", draft.vinted);
       await saveSiteSetting("contact", draft.contact);
       await saveSiteSetting("about", draft.about);
@@ -57,6 +72,9 @@ export function SiteContentPanel() {
     setDraft({ ...draft, contact: { ...c, [k]: value } });
   const setL = (k: keyof SiteSettings["legal"], value: string) =>
     setDraft({ ...draft, legal: { ...legal, [k]: value } });
+  const shoutout = about.shoutout;
+  const setShoutout = (patch: Partial<SiteSettings["about"]["shoutout"]>) =>
+    setDraft({ ...draft, about: { ...about, shoutout: { ...shoutout, ...patch } } });
 
   const initials = (v.handle || "SC").slice(0, 2).toUpperCase();
 
@@ -495,6 +513,100 @@ export function SiteContentPanel() {
           className="mb-5 inline-flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-[var(--neon)] hover:text-neon"
         >
           <Plus className="h-3.5 w-3.5" /> Add block
+        </button>
+
+        <p className="mb-2 text-[9px] uppercase tracking-[0.24em] text-muted-foreground">
+          Shoutout
+        </p>
+        <p className="mb-3 text-[11px] leading-[1.7] text-muted-foreground">
+          Small block at the end of /about. Links only — nothing is loaded from their side. Leave
+          title and text empty to hide it; with no links, the link row is hidden.
+        </p>
+        <Field label="Title">
+          <input
+            value={shoutout.title}
+            onChange={(e) => setShoutout({ title: e.target.value })}
+            className={inputCls}
+          />
+        </Field>
+        <Field label="Text">
+          <textarea
+            rows={2}
+            value={shoutout.text}
+            onChange={(e) => setShoutout({ text: e.target.value })}
+            className={inputCls}
+          />
+        </Field>
+        {shoutout.links.map((link, i) => {
+          const patch = (k: "label" | "url", value: string) =>
+            setShoutout({
+              links: shoutout.links.map((x, j) => (j === i ? { ...x, [k]: value } : x)),
+            });
+          const move = (dir: -1 | 1) => {
+            const links = [...shoutout.links];
+            [links[i], links[i + dir]] = [links[i + dir], links[i]];
+            setShoutout({ links });
+          };
+          const badUrl = link.url.trim() !== "" && !isHttpsUrl(link.url);
+          return (
+            <div key={i} className="mb-2">
+              <div className="grid grid-cols-[110px_1fr_auto] items-center gap-2">
+                <input
+                  value={link.label}
+                  onChange={(e) => patch("label", e.target.value)}
+                  placeholder="Label"
+                  aria-label={`Link ${i + 1} label`}
+                  className={inputCls}
+                />
+                <input
+                  value={link.url}
+                  onChange={(e) => patch("url", e.target.value)}
+                  placeholder="https://"
+                  aria-label={`Link ${i + 1} URL`}
+                  aria-invalid={badUrl}
+                  className={`${inputCls} ${badUrl ? "border-[var(--neon)]" : ""}`}
+                />
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => move(-1)}
+                    disabled={i === 0}
+                    className="text-muted-foreground hover:text-neon disabled:opacity-30"
+                    aria-label="Move up"
+                  >
+                    <ArrowUp className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => move(1)}
+                    disabled={i === shoutout.links.length - 1}
+                    className="text-muted-foreground hover:text-neon disabled:opacity-30"
+                    aria-label="Move down"
+                  >
+                    <ArrowDown className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShoutout({ links: shoutout.links.filter((_, j) => j !== i) })}
+                    className="text-muted-foreground hover:text-red-500"
+                    aria-label="Remove"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+              {badUrl && (
+                <p className="mt-1 text-[11px] text-neon-bright">Must start with https://</p>
+              )}
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setShoutout({ links: [...shoutout.links, { label: "", url: "" }] })}
+          className="mb-5 inline-flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-[var(--neon)] hover:text-neon"
+        >
+          <Plus className="h-3.5 w-3.5" /> Add link
         </button>
 
         <p className={sectionCls}>Trust claims</p>
