@@ -236,7 +236,7 @@ export function slugifyName(s: string): string {
 
 // Trimmed and space-collapsed: several `player` values in the table carry a trailing space, and
 // without this they never match the same name inside the title.
-const normalise = (s: string) =>
+export const normalise = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(DIACRITICS_RE, "").replace(/\s+/g, " ").trim();
 
 /**

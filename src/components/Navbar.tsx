@@ -1,9 +1,10 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, Search, X, ExternalLink, Shield } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { LogoMark } from "./Logo";
 import { VINTED_URL } from "@/lib/cards";
 import { useAuth } from "@/hooks/useAuth";
+import { SearchDialog } from "./SearchDialog";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -59,8 +60,8 @@ const mobileLinkActiveClass =
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { isAdmin } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const rowRef = useRef<HTMLDivElement>(null);
@@ -115,19 +116,18 @@ export function Navbar() {
     if (shopOpen) moveTo(itemRefs.current[SHOP_SLOT]);
   }, [shopOpen, moveTo]);
 
-  const handleSearchClick = async () => {
-    if (location.pathname !== "/") {
-      await navigate({ to: "/" });
-    }
-    requestAnimationFrame(() => {
-      const shop = document.getElementById("shop");
-      if (shop) shop.scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => {
-        const input = document.querySelector<HTMLInputElement>('#shop input[type="search"]');
-        input?.focus();
-      }, 400);
-    });
-  };
+  // Ctrl+K / Cmd+K opens search from anywhere; preventDefault stops the browser's own shortcut.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen(false);
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <header
@@ -232,9 +232,15 @@ export function Navbar() {
 
         <div className="flex shrink-0 items-center gap-4">
           <button
-            aria-label="Search"
-            onClick={handleSearchClick}
-            className="hidden lg:inline-flex h-8 w-8 items-center justify-center text-[#a9a0a1] transition-colors hover:text-foreground"
+            type="button"
+            aria-label="Search cards"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K"
+            onClick={() => {
+              setOpen(false);
+              setSearchOpen(true);
+            }}
+            className="inline-flex h-10 w-10 items-center justify-center text-[#a9a0a1] transition-colors hover:text-foreground lg:h-8 lg:w-8"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -328,6 +334,8 @@ export function Navbar() {
           </nav>
         </div>
       )}
+
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 }
