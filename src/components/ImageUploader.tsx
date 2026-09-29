@@ -4,6 +4,7 @@ import Cropper, { type Area } from "react-easy-crop";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "@/lib/cards";
+import { AdminModal } from "@/components/admin/AdminModal";
 
 const BUCKET = "card-images";
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
@@ -306,8 +307,8 @@ function CropModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="surface-card rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
+    <AdminModal label="Crop image" onClose={onCancel}>
+      <div className="surface-card rounded-2xl w-full flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <h3 className="display-font text-lg font-bold text-chrome">Crop image</h3>
           <button
@@ -390,6 +391,6 @@ function CropModal({
           </div>
         </div>
       </div>
-    </div>
+    </AdminModal>
   );
 }

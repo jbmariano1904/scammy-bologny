@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import type { FocalPoint } from "@/lib/cards";
+import { AdminModal } from "./AdminModal";
 
 const KINDS: FocalPoint["k"][] = ["rookie", "serial", "auto", "patch", "finish"];
 const MIN_Z = 1.5;
@@ -84,7 +85,7 @@ export function FocalPointEditor({
     : undefined;
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-black/90 backdrop-blur-sm">
+    <AdminModal label="Focal points" onClose={onClose} size="full">
       <div className="flex items-center justify-between border-b border-border bg-background px-6 py-4">
         <div className="flex items-center gap-4">
           <h2 className="display-font text-xl font-bold text-chrome">Focal points</h2>
@@ -274,6 +275,6 @@ export function FocalPointEditor({
           </div>
         </div>
       </div>
-    </div>
+    </AdminModal>
   );
 }
