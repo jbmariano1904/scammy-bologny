@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -673,8 +674,11 @@ function CardEditor({
     onSubmit();
   };
 
-  return (
-    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start md:items-center justify-center p-4 overflow-y-auto">
+  // Portal to <body>: any ancestor with a transform, filter or backdrop-filter becomes the
+  // containing block for `fixed` (so the overlay measured the page, not the screen) and traps
+  // z-[60] below the navbar. From <body> the overlay always measures against the viewport.
+  return createPortal(
+    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 md:pt-6 overflow-y-auto">
       <div className="admin-panel my-8 w-full max-w-2xl">
         <div className="admin-panel-head">
           <h2 className="display-font">{form.id ? `Edit ${itemNoun}` : `New ${itemNoun}`}</h2>
@@ -1300,7 +1304,8 @@ function CardEditor({
           onClose={() => setFocalEditorOpen(false)}
         />
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
