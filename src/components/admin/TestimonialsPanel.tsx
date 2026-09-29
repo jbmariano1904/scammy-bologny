@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Loader2, X, Eye, EyeOff, Star } from "lucide-react";
@@ -192,8 +193,11 @@ function Editor({
     onSubmit();
   };
 
-  return (
-    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start md:items-center justify-center p-4 overflow-y-auto">
+  // Portal to <body>: any ancestor with a transform, filter or backdrop-filter becomes the
+  // containing block for `fixed` (so the overlay measured the page, not the screen) and traps
+  // z-[60] below the navbar. From <body> the overlay always measures against the viewport.
+  return createPortal(
+    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 md:pt-6 overflow-y-auto">
       <div className="surface-card rounded-2xl w-full max-w-xl my-8">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <h2 className="display-font text-xl font-bold text-chrome">
@@ -325,6 +329,7 @@ function Editor({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
