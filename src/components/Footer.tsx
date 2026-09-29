@@ -53,7 +53,7 @@ export function Footer() {
             <a href={VINTED_URL} target="_blank" rel="noopener noreferrer">
               Vinted
             </a>
-            <Link to="/contact">Privacy</Link>
+            <Link to="/privacy">Privacy</Link>
             <Link to="/contact">Terms</Link>
           </div>
           <span>Verified by hand</span>

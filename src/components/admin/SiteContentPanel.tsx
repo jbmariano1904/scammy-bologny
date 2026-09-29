@@ -37,6 +37,7 @@ export function SiteContentPanel() {
       await saveSiteSetting("contact", draft.contact);
       await saveSiteSetting("about", draft.about);
       await saveSiteSetting("trust", draft.trust);
+      await saveSiteSetting("legal", draft.legal);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["site-settings"] });
@@ -48,11 +49,14 @@ export function SiteContentPanel() {
   const v = draft.vinted;
   const c = draft.contact;
   const about = draft.about;
+  const legal = draft.legal;
 
   const setV = (k: keyof SiteSettings["vinted"], value: string) =>
     setDraft({ ...draft, vinted: { ...v, [k]: value } });
   const setC = (k: keyof SiteSettings["contact"], value: string) =>
     setDraft({ ...draft, contact: { ...c, [k]: value } });
+  const setL = (k: keyof SiteSettings["legal"], value: string) =>
+    setDraft({ ...draft, legal: { ...legal, [k]: value } });
 
   const initials = (v.handle || "SC").slice(0, 2).toUpperCase();
 
@@ -210,6 +214,44 @@ export function SiteContentPanel() {
             />
           </Field>
         </div>
+
+        <p className={sectionCls}>Legal — Privacy &amp; Terms</p>
+        <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">
+          Shown on /privacy and /terms. Fill in only what is true and confirmed — anything left
+          empty is simply left off those pages, and you'll see a reminder there while signed in.
+        </p>
+        <div className="grid gap-x-3.5 sm:grid-cols-2">
+          <Field label="Legal name">
+            <input
+              value={legal.legal_name}
+              onChange={(e) => setL("legal_name", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+          <Field label="NIF">
+            <input
+              value={legal.nif}
+              onChange={(e) => setL("nif", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+        </div>
+        <Field label="Address">
+          <textarea
+            value={legal.address}
+            onChange={(e) => setL("address", e.target.value)}
+            rows={2}
+            className={inputCls}
+          />
+        </Field>
+        <Field label="Contact message retention">
+          <input
+            value={legal.message_retention}
+            onChange={(e) => setL("message_retention", e.target.value)}
+            placeholder="e.g. 12 months after the last reply"
+            className={inputCls}
+          />
+        </Field>
 
         <p className={sectionCls}>About</p>
         <Field label="Eyebrow">

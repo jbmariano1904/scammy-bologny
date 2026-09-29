@@ -14,6 +14,7 @@ import { Route as VaultRouteImport } from './routes/vault'
 import { Route as TcgRouteImport } from './routes/tcg'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as MysteryPacksRouteImport } from './routes/mystery-packs'
 import { Route as LandingRouteImport } from './routes/landing'
 import { Route as FootballRouteImport } from './routes/football'
@@ -50,6 +51,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MysteryPacksRoute = MysteryPacksRouteImport.update({
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/football': typeof FootballRoute
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/football': typeof FootballRoute
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/football': typeof FootballRoute
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tcg': typeof TcgRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/football'
     | '/landing'
     | '/mystery-packs'
+    | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/football'
     | '/landing'
     | '/mystery-packs'
+    | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/football'
     | '/landing'
     | '/mystery-packs'
+    | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/tcg'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   FootballRoute: typeof FootballRoute
   LandingRoute: typeof LandingRoute
   MysteryPacksRoute: typeof MysteryPacksRoute
+  PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TcgRoute: typeof TcgRoute
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mystery-packs': {
@@ -386,6 +406,7 @@ const rootRouteChildren: RootRouteChildren = {
   FootballRoute: FootballRoute,
   LandingRoute: LandingRoute,
   MysteryPacksRoute: MysteryPacksRoute,
+  PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TcgRoute: TcgRoute,

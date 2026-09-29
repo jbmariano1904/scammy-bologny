@@ -46,6 +46,19 @@ export type AboutSettings = {
 
 export type TrustSettings = { claims: string[] };
 
+/**
+ * Identity and retention shown on /privacy and /terms. Empty by default on purpose: these are
+ * legal facts about the business and must be typed in by the owner, never made up. While a
+ * field is empty its line is left off the page and admins see a notice listing what's missing.
+ */
+export type LegalSettings = {
+  legal_name: string;
+  nif: string;
+  address: string;
+  /** How long contact-form messages are kept, in words, e.g. "12 months after the last reply". */
+  message_retention: string;
+};
+
 export const DEFAULT_VINTED: VintedSettings = {
   handle: "scammycollectors",
   location: "Portugal",
@@ -154,11 +167,19 @@ export const DEFAULT_TRUST: TrustSettings = {
   claims: ["Verified by hand", "Front & back photographed", "Tracked shipping", "Buyer protection"],
 };
 
+export const DEFAULT_LEGAL: LegalSettings = {
+  legal_name: "",
+  nif: "",
+  address: "",
+  message_retention: "",
+};
+
 export type SiteSettings = {
   vinted: VintedSettings;
   contact: ContactSettings;
   about: AboutSettings;
   trust: TrustSettings;
+  legal: LegalSettings;
 };
 
 const DEFAULTS: SiteSettings = {
@@ -166,6 +187,7 @@ const DEFAULTS: SiteSettings = {
   contact: DEFAULT_CONTACT,
   about: DEFAULT_ABOUT,
   trust: DEFAULT_TRUST,
+  legal: DEFAULT_LEGAL,
 };
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
@@ -181,6 +203,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
     contact: { ...DEFAULTS.contact, ...(byKey.get("contact") ?? {}) },
     about: { ...DEFAULTS.about, ...(byKey.get("about") ?? {}) },
     trust: { ...DEFAULTS.trust, ...(byKey.get("trust") ?? {}) },
+    legal: { ...DEFAULTS.legal, ...(byKey.get("legal") ?? {}) },
   };
 }
 
