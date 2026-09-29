@@ -17,12 +17,10 @@ export function PageShell({
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main
-        className={`relative flex-1 ${fullBleed ? "" : "pt-20"}`}
-        style={{ transform: "translateZ(0)" }}
-      >
-        {children}
-      </main>
+      {/* `relative` alone keeps the page above FluidBackground (fixed, z-0, earlier in the DOM):
+          positioned elements paint in DOM order. No transform/filter/contain here — any of them
+          would make <main> the containing block for every `position: fixed` inside it. */}
+      <main className={`relative flex-1 ${fullBleed ? "" : "pt-20"}`}>{children}</main>
       <Footer />
       {!hideStickyCta && <StickyMobileCta />}
     </div>
