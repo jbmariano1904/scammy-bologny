@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap } from "@/components/CategoryHeader";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
@@ -42,6 +42,11 @@ function ContactPage() {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // False in the server-rendered HTML, true once React has hydrated. Until then Send stays
+  // disabled: a click before hydration would be a native submit that skips onSubmit. A disabled
+  // default button also blocks Enter-to-submit from the fields.
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
 
   const channels = [
     {
@@ -138,7 +143,12 @@ function ContactPage() {
                 </p>
               </div>
             ) : (
-              <form onSubmit={onSubmit}>
+              <form
+                // If a native submit ever slips through, the fields go in the request body,
+                // never in the URL.
+                method="post"
+                onSubmit={onSubmit}
+              >
                 <p className="ct font-mono">Send a message</p>
                 <div className="fld">
                   <label htmlFor="c-name">Name</label>
@@ -207,7 +217,11 @@ function ContactPage() {
                     .
                   </p>
                 )}
-                <button className="subm disabled:opacity-60" type="submit" disabled={sending}>
+                <button
+                  className="subm disabled:opacity-60"
+                  type="submit"
+                  disabled={sending || !interactive}
+                >
                   {sending ? "Sending…" : "Send"}
                 </button>
                 <p className="fnote">
