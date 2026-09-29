@@ -97,10 +97,10 @@ function PrivacyPage() {
 
       <h3>When you open a card page</h3>
       <p>
-        We record which card was opened, when, and — if your browser shares it — the address of the
-        page you came from. That's it: no name, no account, no IP address and no identifier in these
-        records, so they can't be tied back to you. We use them to see which cards people are
-        interested in.
+        We record which card was opened, when, and — if your browser shares it — the website you
+        came from, as its domain only (such as google.com), never the full address. That's it: no
+        name, no account, no IP address and no identifier in these records, so they can't be tied
+        back to you. We use them to see which cards people are interested in.
       </p>
 
       <h3>When you click through to Vinted</h3>
