@@ -27,7 +27,7 @@ export const Route = createFileRoute("/privacy")({
  *   - sessionStorage         → intro do vault (VaultExperience.tsx)
  *   - localStorage           → sessão do admin (supabase-js)
  *   - __cf_bm                → cookie da Cloudflare, posto pelo alojamento e pela base de dados
- *   - Google Fonts           → carregadas em __root.tsx
+ *   - tipos de letra         → alojados em public/fonts (sem pedidos à Google)
  */
 function PrivacyPage() {
   const { data: settings } = useSuspenseQuery(siteSettingsQueryOptions());
@@ -151,10 +151,6 @@ function PrivacyPage() {
         <li>
           <strong>Cloudflare</strong> — the network and security layer in front of both, which sets
           the cookie above.
-        </li>
-        <li>
-          <strong>Google Fonts</strong> — the site's typefaces are loaded from Google's servers, so
-          your browser contacts Google, which receives your IP address.
         </li>
         <li>
           <strong>Vinted</strong> — purchases happen there, not here. The same goes for every link
