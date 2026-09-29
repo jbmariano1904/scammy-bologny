@@ -50,7 +50,7 @@ function PrivacyPage() {
     >
       <p>
         We collect very little, and this page lists all of it. No accounts for buyers, no ads, no
-        tracking across other sites, and nothing is sold.
+        tracking across other sites, and we never sell your data.
       </p>
 
       <h2>Who we are</h2>
