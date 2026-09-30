@@ -47,6 +47,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { extractAccentColor } from "@/lib/extractAccentColor";
+import { CARD_FORMATS, type CardFormat } from "@/lib/cardFormats";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -208,6 +209,7 @@ const emptyForm: CardForm = {
   accent_color: null,
   accent_intensity: 100,
   orientation: "portrait",
+  card_format: "raw",
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -288,6 +290,11 @@ function AdminDashboard({ email }: { email: string }) {
       const storedOrientation = cards.find((c) => c.id === form.id)?.orientation ?? "portrait";
       if (form.orientation === "portrait" && storedOrientation === "portrait") {
         delete (payload as Partial<typeof payload>).orientation;
+      }
+      // Same for the format: raw is the column default, so saves work before that migration too.
+      const storedFormat = cards.find((c) => c.id === form.id)?.card_format ?? "raw";
+      if (form.card_format === "raw" && storedFormat === "raw") {
+        delete (payload as Partial<typeof payload>).card_format;
       }
       if (form.id) {
         const { error } = await supabase
@@ -879,17 +886,33 @@ function CardEditor({
             <ImageUploader value={form.image_url} onChange={(url) => set("image_url", url)} />
           </Field>
 
-          <label className="inline-flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={form.orientation === "landscape"}
-              onChange={(e) => set("orientation", e.target.checked ? "landscape" : "portrait")}
-            />
-            Landscape card
-            <span className="text-xs text-muted-foreground">
-              4:3 on the site, wide in the vault
-            </span>
-          </label>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.orientation === "landscape"}
+                onChange={(e) => set("orientation", e.target.checked ? "landscape" : "portrait")}
+              />
+              Landscape card
+              <span className="text-xs text-muted-foreground">
+                4:3 on the site, wide in the vault
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              Format:
+              <select
+                value={form.card_format}
+                onChange={(e) => set("card_format", e.target.value as CardForm["card_format"])}
+                className={`${inputCls} w-auto`}
+              >
+                {(Object.keys(CARD_FORMATS) as CardFormat[]).map((f) => (
+                  <option key={f} value={f}>
+                    {CARD_FORMATS[f].label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
             <ExtraImagesEditor

@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { CardFormat } from "@/lib/cardFormats";
 
 import benfica1 from "@/assets/card-benfica-1.jpg";
 import benfica2 from "@/assets/card-benfica-2.jpg";
@@ -106,6 +107,8 @@ export type Card = {
   focal_points: FocalPoint[];
   /** 'landscape' = carta deitada: frame 4:3 instead of 3:4, wider 3D mesh in the vault. */
   orientation: "portrait" | "landscape";
+  /** 'slab' = graded slab photo: slab depth/corners in the vault, art region for the accent color. */
+  card_format: CardFormat;
   /** TCG card-page ambient background color. 'auto' extracts from the image, 'manual' is
    * admin-picked (accent_color), 'brand' always uses the Scammy red regardless of accent_color. */
   accent_mode: "auto" | "manual" | "brand";
@@ -186,6 +189,7 @@ async function fetchAllCards(): Promise<Card[]> {
       scan_front_url: partial.scan_front_url ?? null,
       scan_back_url: partial.scan_back_url ?? null,
       orientation: partial.orientation ?? "portrait",
+      card_format: partial.card_format ?? "raw",
     };
   }) as Card[];
 }

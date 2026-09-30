@@ -75,6 +75,7 @@ export type Database = {
           accent_intensity: number
           accent_mode: string
           available_quantity: number | null
+          card_format: string
           card_number: string | null
           card_type: string | null
           card_type_other: string | null
@@ -134,6 +135,7 @@ export type Database = {
           accent_intensity?: number
           accent_mode?: string
           available_quantity?: number | null
+          card_format?: string
           card_number?: string | null
           card_type?: string | null
           card_type_other?: string | null
@@ -193,6 +195,7 @@ export type Database = {
           accent_intensity?: number
           accent_mode?: string
           available_quantity?: number | null
+          card_format?: string
           card_number?: string | null
           card_type?: string | null
           card_type_other?: string | null
