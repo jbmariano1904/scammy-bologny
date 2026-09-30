@@ -270,6 +270,14 @@ export function SiteContentPanel() {
             className={inputCls}
           />
         </Field>
+        <Field label="RAL entity (Terms)">
+          <input
+            value={legal.ral_entity}
+            onChange={(e) => setL("ral_entity", e.target.value)}
+            placeholder="confirm with an accountant or lawyer first"
+            className={inputCls}
+          />
+        </Field>
 
         <p className={sectionCls}>About</p>
         <Field label="Eyebrow">

@@ -63,6 +63,8 @@ export type LegalSettings = {
   address: string;
   /** How long contact-form messages are kept, in words, e.g. "12 months after the last reply". */
   message_retention: string;
+  /** Competent consumer dispute-resolution (RAL) entity named on /terms. Confirm before filling. */
+  ral_entity: string;
 };
 
 export const DEFAULT_VINTED: VintedSettings = {
@@ -188,6 +190,7 @@ export const DEFAULT_LEGAL: LegalSettings = {
   nif: "",
   address: "",
   message_retention: "",
+  ral_entity: "",
 };
 
 export type SiteSettings = {

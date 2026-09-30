@@ -54,7 +54,7 @@ export function Footer() {
               Vinted
             </a>
             <Link to="/privacy">Privacy</Link>
-            <Link to="/contact">Terms</Link>
+            <Link to="/terms">Terms</Link>
           </div>
           <span>Verified by hand</span>
         </div>
