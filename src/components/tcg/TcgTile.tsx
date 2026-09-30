@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { cardParallel, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardParallel, resolveImage, type Card } from "@/lib/cards";
 
 /**
  * Literal port of the `.ac` markup from entrega/prototipos/03-football-tcg-boxes-mystery.html,
@@ -16,7 +16,7 @@ export function TcgTile({ card }: { card: Card }) {
         <img src={resolveImage(card.image_url)} alt="" loading="lazy" />
       </div>
       <div className="slide">
-        <p className="t">{card.title}</p>
+        <p className="t">{displayTitle(card.title)}</p>
         {subtitle && <p className="s font-mono">{subtitle}</p>}
         <div className="rows">
           <div className="r">

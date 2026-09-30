@@ -10,13 +10,13 @@ export const Route = createFileRoute("/mystery-packs")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "Mystery Packs — Scammy Collectors" },
+      { title: "Mystery Packs | Scammy Collectors" },
       {
         name: "description",
         content:
           "Every pack contains a guaranteed hit. The only question is which one you'll find.",
       },
-      { property: "og:title", content: "Mystery Packs — Scammy Collectors" },
+      { property: "og:title", content: "Mystery Packs | Scammy Collectors" },
       {
         property: "og:description",
         content:

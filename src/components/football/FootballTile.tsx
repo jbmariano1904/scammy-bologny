@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { cardBadges, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardBadges, resolveImage, type Card } from "@/lib/cards";
 
 /**
  * Literal port of the `.tile` markup from entrega/prototipos/03-football-tcg-boxes-mystery.html,
@@ -18,7 +18,7 @@ export function FootballTile({ card }: { card: Card }) {
         <span className="pr font-mono">€{card.price}</span>
       </div>
       <div className="cap">
-        <p className="t">{card.player || card.title}</p>
+        <p className="t">{card.player || displayTitle(card.title)}</p>
         <p className="s font-mono">{card.collection || card.subcategory}</p>
       </div>
     </Link>

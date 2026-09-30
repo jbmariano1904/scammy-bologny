@@ -18,14 +18,14 @@ export const Route = createFileRoute("/")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "Scammy Collectors — The Vault" },
+      { title: "Scammy Collectors | The Vault" },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Scammy Collectors — The Vault" },
+      { property: "og:title", content: "Scammy Collectors | The Vault" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: SITE_ORIGIN },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Scammy Collectors — The Vault" },
+      { name: "twitter:title", content: "Scammy Collectors | The Vault" },
       { name: "twitter:description", content: DESCRIPTION },
     ],
     links: [{ rel: "canonical", href: SITE_ORIGIN }],

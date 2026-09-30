@@ -7,13 +7,13 @@ export const Route = createFileRoute("/privacy")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "Privacy — Scammy Collectors" },
+      { title: "Privacy | Scammy Collectors" },
       {
         name: "description",
         content:
           "What Scammy Collectors collects, why, who else is involved, and how to ask us to delete it.",
       },
-      { property: "og:title", content: "Privacy — Scammy Collectors" },
+      { property: "og:title", content: "Privacy | Scammy Collectors" },
     ],
   }),
   component: PrivacyPage,

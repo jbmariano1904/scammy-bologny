@@ -37,12 +37,12 @@ export const Route = createFileRoute("/football")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "World Football Cards — Scammy Collectors" },
+      { title: "World Football Cards | Scammy Collectors" },
       {
         name: "description",
         content: "Premium football trading cards from leagues and clubs around the world.",
       },
-      { property: "og:title", content: "World Football Cards — Scammy Collectors" },
+      { property: "og:title", content: "World Football Cards | Scammy Collectors" },
       { property: "og:description", content: "Football cards from around the world." },
     ],
   }),

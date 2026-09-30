@@ -12,13 +12,13 @@ export const Route = createFileRoute("/vinted")({
   },
   head: () => ({
     meta: [
-      { title: "Our Vinted Store — Scammy Collectors" },
+      { title: "Our Vinted Store | Scammy Collectors" },
       {
         name: "description",
         content:
           "Every card in the catalogue is listed on our Vinted store, with buyer protection included.",
       },
-      { property: "og:title", content: "Our Vinted Store — Scammy Collectors" },
+      { property: "og:title", content: "Our Vinted Store | Scammy Collectors" },
       {
         property: "og:description",
         content: "Browse here, buy there — buyer protection included.",

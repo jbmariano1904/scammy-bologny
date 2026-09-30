@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { cardLink, cardMarkers, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardLink, cardMarkers, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 
 /** "Mystery Pack Jumbo" -> "JUMBO", for the outlined mark on the pack. */
@@ -42,7 +42,7 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
               {card.subcategory || "Mystery pack"} · Curated luck
             </span>
           </div>
-          <h1 className="display-font">{card.title}</h1>
+          <h1 className="display-font">{displayTitle(card.title)}</h1>
           {card.description && <p className="lead">{card.description}</p>}
 
           {guarantees.length > 0 && (
@@ -143,7 +143,7 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
                     >
                       <img src={resolveImage(c.image_url)} alt="" loading="lazy" />
                       <div className="cap">
-                        <p className="t">{c.title}</p>
+                        <p className="t">{displayTitle(c.title)}</p>
                         <p className="d font-mono">
                           {c.sold_at ? `${formatDate(c.sold_at)} · ` : ""}€{c.price}
                         </p>

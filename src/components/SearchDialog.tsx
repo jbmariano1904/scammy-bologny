@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import {
+  displayTitle,
   availableCards,
   cardParallel,
   cardPlayers,
@@ -327,7 +328,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                         <p
                           className={`truncate text-sm ${isActive ? "text-neon-bright" : "text-foreground"}`}
                         >
-                          {card.title}
+                          {displayTitle(card.title)}
                         </p>
                         <p className="truncate text-xs text-[#968c8d]">
                           {[who, card.collection, categoryLabel(card.category)]

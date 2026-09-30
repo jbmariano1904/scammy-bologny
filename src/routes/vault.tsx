@@ -10,13 +10,13 @@ export const Route = createFileRoute("/vault")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "The Vault — Scammy Collectors" },
+      { title: "The Vault | Scammy Collectors" },
       {
         name: "description",
         content:
           "The Vault: uma montra 3D das peças escolhidas a dedo da coleção Scammy Collectors.",
       },
-      { property: "og:title", content: "The Vault — Scammy Collectors" },
+      { property: "og:title", content: "The Vault | Scammy Collectors" },
       {
         property: "og:description",
         content: "Entra no cofre: uma montra 3D das peças mais cobiçadas da coleção.",

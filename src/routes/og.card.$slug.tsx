@@ -1,3 +1,4 @@
+import { displayTitle } from "@/lib/cards";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/og/card/$slug")({
 
         if (!card) return new Response("Not found", { status: 404 });
 
-        const title = escapeXml(truncate(card.title, 60));
+        const title = escapeXml(truncate(displayTitle(card.title), 60));
         const team = escapeXml(truncate(card.team || "", 40));
         const rarity = escapeXml(card.rarity || "");
         const price = `€${card.price}`;
@@ -58,8 +59,8 @@ export const Route = createFileRoute("/og/card/$slug")({
   <text x="490" y="155" font-family="Space Grotesk, Arial, sans-serif" font-size="20" fill="#999" letter-spacing="2">${team.toUpperCase()}</text>
 
   <text x="490" y="240" font-family="Archivo, Arial Black, sans-serif" font-size="56" font-weight="900" fill="#fff">
-    <tspan x="490" dy="0">${escapeXml(wrapLine(card.title, 22, 0))}</tspan>
-    <tspan x="490" dy="64">${escapeXml(wrapLine(card.title, 22, 1))}</tspan>
+    <tspan x="490" dy="0">${escapeXml(wrapLine(displayTitle(card.title), 22, 0))}</tspan>
+    <tspan x="490" dy="64">${escapeXml(wrapLine(displayTitle(card.title), 22, 1))}</tspan>
   </text>
 
   <rect x="490" y="395" width="320" height="80" rx="12" fill="none" stroke="#ff2a3a" stroke-width="2"/>

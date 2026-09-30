@@ -1,4 +1,5 @@
 import type { Card } from "@/lib/cards";
+import { displayTitle } from "@/lib/cards";
 import { resolveVaultEmblem } from "./vaultEmblems";
 
 export type VaultCard = {
@@ -60,7 +61,7 @@ function toVaultCard(card: Card): VaultCard {
 
   return {
     id: card.id,
-    title: card.title,
+    title: displayTitle(card.title),
     player: card.player || card.players?.[0] || "",
     team,
     category: card.category,

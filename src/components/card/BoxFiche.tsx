@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { cardLink, cardQuantity, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardLink, cardQuantity, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 
 const PACK_COUNT = 9;
@@ -46,7 +46,7 @@ export function BoxFiche({ card, chase }: { card: Card; chase: Card[] }) {
   const steps: Step[] = [
     {
       key: "The product",
-      title: card.title,
+      title: displayTitle(card.title),
       body: (
         <>
           {card.description && <p>{card.description}</p>}
@@ -305,7 +305,7 @@ export function BoxFiche({ card, chase }: { card: Card; chase: Card[] }) {
               <Link key={c.id} to="/card/$slug" params={{ slug: c.slug }} className="fiche-pull">
                 <img src={resolveImage(c.image_url)} alt="" loading="lazy" />
                 <div className="cap">
-                  <p className="t">{c.title}</p>
+                  <p className="t">{displayTitle(c.title)}</p>
                   <p className="d font-mono">€{c.price}</p>
                 </div>
               </Link>

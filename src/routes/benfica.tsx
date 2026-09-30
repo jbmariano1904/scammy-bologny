@@ -26,7 +26,7 @@ export const Route = createFileRoute("/benfica")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "Benfica Cards & Collectibles — Scammy Collectors" },
+      { title: "Benfica Cards & Collectibles | Scammy Collectors" },
       {
         name: "description",
         content:

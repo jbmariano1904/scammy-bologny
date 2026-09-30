@@ -133,6 +133,15 @@ const seedImageMap: Record<string, string> = {
   "/src/assets/card-tcg-lorcana.jpg": tcgLorcana,
 };
 
+/**
+ * Card titles are stored as "Player - Set - Parallel"; on screen the separator is " | ".
+ * Only a hyphen with whitespace on both sides changes, so "Saint-Germain", "24-25",
+ * "Jean-Pierre" and "Mini-Box" stay as they are. Display only — never write this back.
+ */
+export function displayTitle(title: string): string {
+  return title.replace(/\s+-\s+/g, " | ");
+}
+
 export function resolveImage(url: string): string {
   return seedImageMap[url] ?? url;
 }

@@ -9,13 +9,13 @@ export const Route = createFileRoute("/about")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "About — Scammy Collectors" },
+      { title: "About | Scammy Collectors" },
       {
         name: "description",
         content:
           "The story of Scammy Collectors: a trusted Portuguese sports card brand built by collectors, for collectors.",
       },
-      { property: "og:title", content: "About Scammy Collectors" },
+      { property: "og:title", content: "About | Scammy Collectors" },
       {
         property: "og:description",
         content: "A trusted Portuguese collector brand focused on sports cards, Benfica and TCG.",

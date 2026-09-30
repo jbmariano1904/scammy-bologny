@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, resolveImage, type Card } from "@/lib/cards";
 
 /** Renders "—" instead of a fabricated value when the stat hasn't been published yet. */
 function Stat({ label, value }: { label: string; value: string | number | null }) {
@@ -25,7 +25,7 @@ export function BoxRow({ card }: { card: Card }) {
       </div>
 
       <div className="boxes-info">
-        <h3 className="display-font">{card.title}</h3>
+        <h3 className="display-font">{displayTitle(card.title)}</h3>
         {card.description && <p className="s font-mono">{card.description}</p>}
         <dl className="boxes-odds">
           <Stat

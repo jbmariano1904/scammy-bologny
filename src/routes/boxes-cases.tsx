@@ -21,13 +21,13 @@ export const Route = createFileRoute("/boxes-cases")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "Boxes & Cases — Scammy Collectors" },
+      { title: "Boxes & Cases | Scammy Collectors" },
       {
         name: "description",
         content:
           "Sealed boxes and cases — the products that make us dream of pulling the Holy Grail.",
       },
-      { property: "og:title", content: "Boxes & Cases — Scammy Collectors" },
+      { property: "og:title", content: "Boxes & Cases | Scammy Collectors" },
       {
         property: "og:description",
         content: "The products that make us dream of pulling the Holy Grail.",

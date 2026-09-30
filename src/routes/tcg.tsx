@@ -21,13 +21,13 @@ export const Route = createFileRoute("/tcg")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "TCG — Pokémon & Lorcana — Scammy Collectors" },
+      { title: "TCG — Pokémon & Lorcana | Scammy Collectors" },
       {
         name: "description",
         content:
           "Premium TCG: Pokémon and Disney Lorcana. Holos, enchanted rares and sealed product.",
       },
-      { property: "og:title", content: "TCG — Scammy Collectors" },
+      { property: "og:title", content: "TCG | Scammy Collectors" },
       { property: "og:description", content: "Pokémon and Lorcana cards, curated for collectors." },
     ],
   }),

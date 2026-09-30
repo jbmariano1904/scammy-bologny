@@ -16,6 +16,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import {
+  displayTitle,
   availableCards,
   cardPlayers,
   cardsQueryOptions,
@@ -62,9 +63,12 @@ export const Route = createFileRoute("/card/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.card.title} — Scammy Collectors` },
+          { title: `${displayTitle(loaderData.card.title)} | Scammy Collectors` },
           { name: "description", content: loaderData.card.description },
-          { property: "og:title", content: loaderData.card.title },
+          {
+            property: "og:title",
+            content: `${displayTitle(loaderData.card.title)} | Scammy Collectors`,
+          },
           { property: "og:description", content: loaderData.card.description },
           { property: "og:type", content: "product" },
           { property: "og:image", content: ogImageUrl(loaderData.card.slug) },
@@ -87,7 +91,7 @@ export const Route = createFileRoute("/card/$slug")({
             children: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Product",
-              name: loaderData.card.title,
+              name: displayTitle(loaderData.card.title),
               description: loaderData.card.description,
               image: absUrl(loaderData.card.image_url),
               brand: { "@type": "Brand", name: loaderData.card.team || "Scammy Collectors" },
@@ -230,7 +234,9 @@ function CardPage() {
               )}
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage className="max-w-[220px] truncate">{card.title}</BreadcrumbPage>
+                <BreadcrumbPage className="max-w-[220px] truncate">
+                  {displayTitle(card.title)}
+                </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>

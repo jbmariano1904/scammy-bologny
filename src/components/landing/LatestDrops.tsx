@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, resolveImage, type Card } from "@/lib/cards";
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -113,7 +113,7 @@ function FanDeck({ cards }: { cards: Card[] }) {
 
       <div className="mt-3.5 min-h-[44px] text-center">
         <p className="text-[15px] font-semibold text-foreground">
-          {activeCard ? activeCard.title : "—"}
+          {activeCard ? displayTitle(activeCard.title) : "—"}
         </p>
         <p className="font-mono mt-1.5 text-[9.5px] uppercase tracking-[0.24em] text-[#6a6162]">
           {activeCard ? cardSubtitle(activeCard) : "Hover or focus a card"}
@@ -148,7 +148,9 @@ function MobileDropsRail({ cards }: { cards: Card[] }) {
               €{card.price}
             </span>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#040304] to-transparent p-3.5 pt-8">
-              <p className="text-[13px] font-semibold leading-snug text-foreground">{card.title}</p>
+              <p className="text-[13px] font-semibold leading-snug text-foreground">
+                {displayTitle(card.title)}
+              </p>
               <p className="font-mono mt-1 text-[9px] uppercase tracking-[0.22em] text-[#6a6162]">
                 {card.collection ?? card.team}
               </p>

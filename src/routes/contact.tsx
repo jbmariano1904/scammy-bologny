@@ -10,13 +10,13 @@ export const Route = createFileRoute("/contact")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
   head: () => ({
     meta: [
-      { title: "Contact — Scammy Collectors" },
+      { title: "Contact | Scammy Collectors" },
       {
         name: "description",
         content:
           "Questions, trades and want lists — reach Scammy Collectors on Instagram, Vinted or email.",
       },
-      { property: "og:title", content: "Contact — Scammy Collectors" },
+      { property: "og:title", content: "Contact | Scammy Collectors" },
       {
         property: "og:description",
         content: "Chasing a specific card? Write to us, we answer everything.",

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { cardMarkers, sortCards, type Card } from "@/lib/cards";
+import { displayTitle, cardMarkers, sortCards, type Card } from "@/lib/cards";
 
 /**
  * Literal port of the `.tier` staircase from entrega/prototipos/03-football-tcg-boxes-mystery.html,
@@ -67,7 +67,7 @@ export function TierCard({
         <div className="mystery-tier-packs">
           {sorted.map((c) => (
             <Link key={c.id} to="/card/$slug" params={{ slug: c.slug }}>
-              <span className="nm">{c.title}</span>
+              <span className="nm">{displayTitle(c.title)}</span>
               <span className="pr font-mono">€{c.price}</span>
             </Link>
           ))}

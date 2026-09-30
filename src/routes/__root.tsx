@@ -43,14 +43,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Scammy Collectors — Premium Sports Cards & TCG Portugal" },
+      { title: "Scammy Collectors | Premium Sports Cards & TCG Portugal" },
       {
         name: "description",
         content:
           "Portugal's #1 premium marketplace for sports cards, Benfica collectibles and TCG. The only thing we're ripping off is card packs.",
       },
       { name: "author", content: "Scammy Collectors" },
-      { property: "og:title", content: "Scammy Collectors — Premium Sports Cards" },
+      { property: "og:title", content: "Scammy Collectors | Premium Sports Cards" },
       {
         property: "og:description",
         content: "Premium sports cards, Benfica collectibles and TCG from Portugal.",

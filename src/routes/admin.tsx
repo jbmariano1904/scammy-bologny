@@ -50,6 +50,7 @@ import { extractAccentColor } from "@/lib/extractAccentColor";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
+  displayTitle,
   type Card,
   type CardCategory,
   type CardStatus,
@@ -89,7 +90,7 @@ export const Route = createFileRoute("/admin")({
     return queryClient.ensureQueryData(cardsQueryOptions());
   },
   head: () => ({
-    meta: [{ title: "Admin — Scammy Collectors" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Admin | Scammy Collectors" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminPage,
 });
@@ -1577,7 +1578,7 @@ function SortableRow({
                   <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 </span>
               )}
-              {card.title}
+              {displayTitle(card.title)}
             </p>
             <p className="text-xs text-muted-foreground">{card.slug}</p>
           </div>

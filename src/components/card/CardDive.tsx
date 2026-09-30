@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { cardLink, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardLink, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 
 type Stop = {
@@ -32,7 +32,14 @@ export function CardDive({ card }: { card: Card }) {
   const backImage = card.extra_images?.[0];
   const [flipped, setFlipped] = useState(false);
   const stops: Stop[] = [
-    { key: "overview", title: card.title, text: card.description, x: 50, y: 50, z: 1 },
+    {
+      key: "overview",
+      title: displayTitle(card.title),
+      text: card.description,
+      x: 50,
+      y: 50,
+      z: 1,
+    },
     ...card.focal_points.map((p) => ({
       key: p.k,
       title: p.title,
@@ -200,7 +207,9 @@ export function CardDive({ card }: { card: Card }) {
               alt=""
               className="h-10 w-8 shrink-0 rounded object-cover"
             />
-            <span className="truncate text-sm font-semibold text-foreground">{card.title}</span>
+            <span className="truncate text-sm font-semibold text-foreground">
+              {displayTitle(card.title)}
+            </span>
           </div>
           <div className="flex shrink-0 items-center gap-4">
             <span className="font-mono text-lg font-bold text-foreground">€{card.price}</span>

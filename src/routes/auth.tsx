@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
-    meta: [{ title: "Admin Login — Scammy Collectors" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Admin Login | Scammy Collectors" }, { name: "robots", content: "noindex" }],
   }),
   component: AuthPage,
 });

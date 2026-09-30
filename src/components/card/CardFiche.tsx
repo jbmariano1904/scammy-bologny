@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
+  displayTitle,
   cardParallel,
   cardPlayers,
   cardQuantity,
@@ -59,7 +60,7 @@ export function CardFiche({
       )}
 
       <Section eyebrow="The piece">
-        <h2 className="display-font">{card.title}</h2>
+        <h2 className="display-font">{displayTitle(card.title)}</h2>
         {card.description && <p className="lead">{card.description}</p>}
 
         {!diving && !card.is_nfs && (
@@ -136,7 +137,7 @@ export function CardFiche({
                   <img src={resolveImage(c.image_url)} alt="" loading="lazy" />
                 </div>
                 <div className="cap">
-                  <span className="t">{cardShortTitle(c) ?? c.title}</span>
+                  <span className="t">{cardShortTitle(c) ?? displayTitle(c.title)}</span>
                   <span className="p font-mono">€{c.price}</span>
                 </div>
                 <p className="s font-mono">
