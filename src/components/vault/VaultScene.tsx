@@ -138,6 +138,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         maxAnisotropy,
         frontSrc: card.frontImage,
         backSrc: card.backImage,
+        landscape: card.landscape,
       });
       handle.group.userData.spin = 0;
       scene.add(handle.group);

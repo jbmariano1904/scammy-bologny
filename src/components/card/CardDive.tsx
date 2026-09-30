@@ -129,8 +129,10 @@ export function CardDive({ card }: { card: Card }) {
           <div
             className="relative overflow-hidden rounded-[5px]"
             style={{
-              height: "74vh",
-              aspectRatio: "3 / 4.05",
+              // Landscape: 4:3 at the same 74vh height, capped to the column width.
+              ...(card.orientation === "landscape"
+                ? { width: "min(92%, calc(74vh * 4 / 3))", aspectRatio: "4 / 3" }
+                : { height: "74vh", aspectRatio: "3 / 4.05" }),
               boxShadow: "0 50px 100px -34px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.10)",
             }}
           >
@@ -205,7 +207,7 @@ export function CardDive({ card }: { card: Card }) {
             <img
               src={resolveImage(card.image_url)}
               alt=""
-              className="h-10 w-8 shrink-0 rounded object-cover"
+              className={`${card.orientation === "landscape" ? "h-8 w-10" : "h-10 w-8"} shrink-0 rounded object-cover`}
             />
             <span className="truncate text-sm font-semibold text-foreground">
               {displayTitle(card.title)}

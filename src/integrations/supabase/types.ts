@@ -82,6 +82,7 @@ export type Database = {
           dive_enabled: boolean;
           extra_images: string[];
           featured: boolean;
+          orientation: string;
           focal_points: Json;
           grade_value: string | null;
           grading_company: string | null;
@@ -140,6 +141,7 @@ export type Database = {
           dive_enabled?: boolean;
           extra_images?: string[];
           featured?: boolean;
+          orientation?: string;
           focal_points?: Json;
           grade_value?: string | null;
           grading_company?: string | null;
@@ -198,6 +200,7 @@ export type Database = {
           dive_enabled?: boolean;
           extra_images?: string[];
           featured?: boolean;
+          orientation?: string;
           focal_points?: Json;
           grade_value?: string | null;
           grading_company?: string | null;

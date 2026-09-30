@@ -102,6 +102,8 @@ export type Card = {
   is_nfs: boolean;
   dive_enabled: boolean;
   focal_points: FocalPoint[];
+  /** 'landscape' = carta deitada: frame 4:3 instead of 3:4, wider 3D mesh in the vault. */
+  orientation: "portrait" | "landscape";
   /** TCG card-page ambient background color. 'auto' extracts from the image, 'manual' is
    * admin-picked (accent_color), 'brand' always uses the Scammy red regardless of accent_color. */
   accent_mode: "auto" | "manual" | "brand";
@@ -180,6 +182,7 @@ async function fetchAllCards(): Promise<Card[]> {
       guaranteed_value: partial.guaranteed_value ?? null,
       scan_front_url: partial.scan_front_url ?? null,
       scan_back_url: partial.scan_back_url ?? null,
+      orientation: partial.orientation ?? "portrait",
     };
   }) as Card[];
 }

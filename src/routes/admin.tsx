@@ -207,6 +207,7 @@ const emptyForm: CardForm = {
   accent_mode: "auto",
   accent_color: null,
   accent_intensity: 100,
+  orientation: "portrait",
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -282,6 +283,12 @@ function AdminDashboard({ email }: { email: string }) {
             ? Number(form.available_quantity)
             : null,
       };
+      // Portrait is the column default, so a portrait card that was already portrait doesn't
+      // send it — saves keep working before the orientation migration is applied.
+      const storedOrientation = cards.find((c) => c.id === form.id)?.orientation ?? "portrait";
+      if (form.orientation === "portrait" && storedOrientation === "portrait") {
+        delete (payload as Partial<typeof payload>).orientation;
+      }
       if (form.id) {
         const { error } = await supabase
           .from("cards")
@@ -871,6 +878,18 @@ function CardEditor({
           <Field label={imageLabel} required>
             <ImageUploader value={form.image_url} onChange={(url) => set("image_url", url)} />
           </Field>
+
+          <label className="inline-flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={form.orientation === "landscape"}
+              onChange={(e) => set("orientation", e.target.checked ? "landscape" : "portrait")}
+            />
+            Landscape card
+            <span className="text-xs text-muted-foreground">
+              4:3 on the site, wide in the vault
+            </span>
+          </label>
 
           <Field label="Extra photos" hint="back of card, zoom, defects — up to 6">
             <ExtraImagesEditor

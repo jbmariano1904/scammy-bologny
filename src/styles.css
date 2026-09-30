@@ -2173,6 +2173,31 @@
     height: 100%;
     object-fit: cover;
   }
+  /* Carta deitada: 4:3 à mesma altura, limitada à largura da coluna. */
+  .card-fiche .stillbox.is-landscape {
+    height: auto;
+    width: min(100%, calc(74vh * 4 / 3));
+    aspect-ratio: 4 / 3;
+  }
+  @media (max-width: 980px) {
+    .card-fiche .stillbox.is-landscape {
+      width: min(100%, calc(46vh * 4 / 3));
+    }
+  }
+  /* Carta deitada numa grelha de altura uniforme (3:4): inteira e centrada, nunca cortada. */
+  .tcg-ac .im.is-landscape img,
+  .benfica-cd .im.is-landscape img,
+  .card-fiche .rc .im.is-landscape img {
+    object-fit: contain;
+  }
+  /* Football é masonry: a carta deitada ocupa a largura da coluna em 4:3. */
+  .football-tile .im.is-landscape {
+    aspect-ratio: 4 / 3;
+  }
+  .football-tile .im.is-landscape img {
+    height: 100%;
+    object-fit: cover;
+  }
   .card-fiche .price {
     font-size: clamp(28px, 3.2vw, 42px);
     font-weight: 800;

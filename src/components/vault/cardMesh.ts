@@ -12,9 +12,9 @@ export const CARD_DEPTH = 0.018;
 export const CORNER_RADIUS = 0.022;
 export const BASE_SCALE = 0.58;
 
-export function roundedCardShape(): THREE.Shape {
-  const halfWidth = CARD_WIDTH / 2;
-  const halfHeight = CARD_HEIGHT / 2;
+export function roundedCardShape(width = CARD_WIDTH, height = CARD_HEIGHT): THREE.Shape {
+  const halfWidth = width / 2;
+  const halfHeight = height / 2;
   const radius = CORNER_RADIUS;
   const shape = new THREE.Shape();
 
@@ -31,14 +31,18 @@ export function roundedCardShape(): THREE.Shape {
   return shape;
 }
 
-export function normalizeUvs(geometry: THREE.ShapeGeometry) {
+export function normalizeUvs(
+  geometry: THREE.ShapeGeometry,
+  width = CARD_WIDTH,
+  height = CARD_HEIGHT,
+) {
   const positions = geometry.getAttribute("position");
   const uvs = geometry.getAttribute("uv");
 
   for (let index = 0; index < positions.count; index += 1) {
     const x = positions.getX(index);
     const y = positions.getY(index);
-    uvs.setXY(index, x / CARD_WIDTH + 0.5, y / CARD_HEIGHT + 0.5);
+    uvs.setXY(index, x / width + 0.5, y / height + 0.5);
   }
 
   uvs.needsUpdate = true;
@@ -62,6 +66,8 @@ export type CardMeshOptions = {
   maxAnisotropy: number;
   frontSrc: string;
   backSrc: string;
+  /** Carta deitada: largura e altura trocam; a textura não roda, só a mapeia no retângulo largo. */
+  landscape?: boolean;
 };
 
 export type CardMeshHandle = {
@@ -78,10 +84,13 @@ export function buildCardMesh({
   maxAnisotropy,
   frontSrc,
   backSrc,
+  landscape = false,
 }: CardMeshOptions): CardMeshHandle {
   const group = new THREE.Group();
 
-  const shape = roundedCardShape();
+  const width = landscape ? CARD_HEIGHT : CARD_WIDTH;
+  const height = landscape ? CARD_WIDTH : CARD_HEIGHT;
+  const shape = roundedCardShape(width, height);
   const bodyGeometry = new THREE.ExtrudeGeometry(shape, {
     depth: CARD_DEPTH,
     // sem chanfro: o bevel criava um halo de luz a contornar a carta
@@ -105,7 +114,7 @@ export function buildCardMesh({
   const frontTexture = loadCardTexture(loader, frontSrc, maxAnisotropy);
   const backTexture = loadCardTexture(loader, backSrc, maxAnisotropy);
   const faceGeometry = new THREE.ShapeGeometry(shape, 48);
-  normalizeUvs(faceGeometry);
+  normalizeUvs(faceGeometry, width, height);
 
   const frontMaterial = new THREE.MeshPhysicalMaterial({
     map: frontTexture,

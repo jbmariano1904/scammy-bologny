@@ -23,6 +23,8 @@ export type VaultCard = {
   emblemUrl: string;
   /** Peça da coleção pessoal, não à venda — sem preço nem botão de compra. */
   isNfs: boolean;
+  /** Carta deitada — a cena usa a malha larga. */
+  landscape?: boolean;
 };
 
 /**
@@ -77,6 +79,7 @@ function toVaultCard(card: Card): VaultCard {
     backImage,
     emblemUrl: resolveVaultEmblem({ vaultEmblemUrl: card.vault_emblem_url, team, collection }),
     isNfs: card.is_nfs,
+    landscape: card.orientation === "landscape",
   };
 }
 
