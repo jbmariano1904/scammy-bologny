@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { Link } from "@tanstack/react-router";
 import { displayTitle, cardLink, cardQuantity, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
@@ -41,7 +42,7 @@ export function BoxFiche({ card, chase }: { card: Card; chase: Card[] }) {
     { k: "Hits", value: card.odds_hits ?? NaN },
   ].filter((o) => Number.isFinite(o.value));
 
-  const buyUrl = cardLink(card);
+  const buyUrl = cardLink(card, useSiteSettings().vinted.url);
 
   const steps: Step[] = [
     {

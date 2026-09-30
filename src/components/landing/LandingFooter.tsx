@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Instagram, Mail, ExternalLink } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
-import { VINTED_URL } from "@/lib/cards";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 const shopLinks = [
   { to: "/benfica", label: "Benfica" },
@@ -16,6 +16,7 @@ const brandLinks = [
 ] as const;
 
 export function LandingFooter() {
+  const { vinted, contact } = useSiteSettings();
   return (
     <footer className="relative z-[16] border-t border-white/[0.12] bg-[#040304] px-6 pb-10 pt-16 md:px-10">
       <div className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.4fr_1fr_1fr_auto]">
@@ -27,7 +28,7 @@ export function LandingFooter() {
           </p>
           <div className="mt-6 flex items-center gap-3">
             <a
-              href="https://instagram.com"
+              href={contact.instagram_url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -79,7 +80,7 @@ export function LandingFooter() {
 
         <div className="flex items-start md:items-end md:justify-end">
           <a
-            href={VINTED_URL}
+            href={vinted.url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.045] px-5 py-2.5 text-[11.5px] text-foreground no-underline transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_22px_rgba(255,45,26,.26)]"

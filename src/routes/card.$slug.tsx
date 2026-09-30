@@ -22,8 +22,9 @@ import {
   cardsQueryOptions,
   recentlySold,
   resolveImage,
-  VINTED_URL,
+  cardLink,
 } from "@/lib/cards";
+import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 import { trackCardView } from "@/lib/tracking";
 import { setFluidAccentTarget } from "@/lib/fluidAccent";
 import { extractAccentColor } from "@/lib/extractAccentColor";
@@ -55,10 +56,13 @@ function ogImageUrl(slug: string): string {
 
 export const Route = createFileRoute("/card/$slug")({
   loader: async ({ context: { queryClient }, params }) => {
-    const cards = await queryClient.ensureQueryData(cardsQueryOptions());
+    const [cards, settings] = await Promise.all([
+      queryClient.ensureQueryData(cardsQueryOptions()),
+      queryClient.ensureQueryData(siteSettingsQueryOptions()),
+    ]);
     const card = cards.find((c) => c.slug === params.slug);
     if (!card) throw notFound();
-    return { card };
+    return { card, storeUrl: settings.vinted.url };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -106,7 +110,7 @@ export const Route = createFileRoute("/card/$slug")({
                       price: loaderData.card.price,
                       priceCurrency: "EUR",
                       availability: "https://schema.org/InStock",
-                      url: loaderData.card.vinted_url || VINTED_URL,
+                      url: cardLink(loaderData.card, loaderData.storeUrl),
                       seller: { "@type": "Organization", name: "Scammy Collectors" },
                     },
                   }),

@@ -14,17 +14,13 @@ import { LogoMark } from "@/components/Logo";
 import { ShopSearch } from "@/components/ShopSearch";
 import { SoldTicker } from "@/components/SoldTicker";
 import { TestimonialsStrip } from "@/components/TestimonialsStrip";
-import {
-  availableCards,
-  cardsQueryOptions,
-  recentlySold,
-  resolveImage,
-  VINTED_URL,
-} from "@/lib/cards";
+import { availableCards, cardsQueryOptions, recentlySold, resolveImage } from "@/lib/cards";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
 import heroBg from "@/assets/hero-bg.png";
 
 export function LegacyHomePage() {
+  const { vinted } = useSiteSettings();
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
   const { data: testimonials } = useSuspenseQuery(testimonialsQueryOptions());
   const cards = availableCards(allCards);
@@ -76,7 +72,7 @@ export function LegacyHomePage() {
                 Shop Now <ArrowRight className="h-4 w-4" />
               </Link>
               <a
-                href={VINTED_URL}
+                href={vinted.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md font-semibold btn-chrome"
@@ -345,7 +341,7 @@ export function LegacyHomePage() {
               </p>
               <div className="mt-8 flex flex-wrap gap-4 justify-center">
                 <a
-                  href={VINTED_URL}
+                  href={vinted.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md font-semibold btn-neon"

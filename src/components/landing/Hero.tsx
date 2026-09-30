@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { availableCards, resolveImage, VINTED_URL, type Card } from "@/lib/cards";
+import { availableCards, resolveImage, type Card } from "@/lib/cards";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { Hero3DScene } from "./Hero3DScene";
 
 function HeroPanel({
@@ -53,6 +54,7 @@ function HeroPanel({
 }
 
 export function Hero({ allCards }: { allCards: Card[] }) {
+  const { vinted } = useSiteSettings();
   const available = availableCards(allCards);
   const footballCard =
     allCards.find((c) => c.category === "football" && c.status === "available") ??
@@ -127,7 +129,7 @@ export function Hero({ allCards }: { allCards: Card[] }) {
           style={{ animationDelay: "1200ms" }}
         >
           <a
-            href={VINTED_URL}
+            href={vinted.url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[rgba(9,7,8,.92)] px-[30px] py-[15px] text-[12.5px] text-foreground no-underline shadow-[0_24px_56px_-22px_rgba(0,0,0,.95)] backdrop-blur-md transition-all duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:-translate-y-0.5 hover:border-[rgba(255,45,26,.6)] hover:shadow-[0_0_34px_rgba(255,45,26,.3)]"

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { displayTitle, cardLink, cardMarkers, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 
@@ -29,7 +30,7 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
     { k: "Hit of any kind", value: card.odds_hits ?? NaN },
   ].filter((o) => Number.isFinite(o.value));
 
-  const buyUrl = cardLink(card);
+  const buyUrl = cardLink(card, useSiteSettings().vinted.url);
   const hasRightColumn = card.guaranteed_value != null || recentPulls.length > 0;
 
   return (

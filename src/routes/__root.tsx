@@ -11,6 +11,7 @@ import { Toaster } from "sonner";
 
 import { FluidBackground } from "@/components/FluidBackground";
 import appCss from "../styles.css?url";
+import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -39,6 +40,8 @@ function NotFoundComponent() {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
+  // Store links (Vinted, Instagram) in the navbar and footer come from here on every page.
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

@@ -2,7 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, Search, X, ExternalLink, Shield } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { LogoMark } from "./Logo";
-import { VINTED_URL } from "@/lib/cards";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { useAuth } from "@/hooks/useAuth";
 import { SearchDialog } from "./SearchDialog";
 import {
@@ -58,6 +58,7 @@ const mobileLinkActiveClass =
   "px-4 py-3 text-sm font-medium text-neon bg-accent/40 rounded-md border border-[oklch(0.58_0.24_25/0.3)]";
 
 export function Navbar() {
+  const { vinted } = useSiteSettings();
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -253,7 +254,7 @@ export function Navbar() {
             </Link>
           )}
           <a
-            href={VINTED_URL}
+            href={vinted.url}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden lg:inline-flex items-center gap-1.5 text-xs text-neon opacity-85 transition-opacity hover:opacity-100"
@@ -324,7 +325,7 @@ export function Navbar() {
             ))}
 
             <a
-              href={VINTED_URL}
+              href={vinted.url}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 px-4 py-3 text-center rounded-md text-sm font-semibold btn-neon"

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { VINTED_URL } from "@/lib/cards";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 export function StickyMobileCta() {
+  const { vinted } = useSiteSettings();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export function StickyMobileCta() {
       }`}
     >
       <a
-        href={VINTED_URL}
+        href={vinted.url}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-full text-sm font-bold btn-neon shadow-[0_8px_30px_oklch(0.58_0.24_25/0.5)]"

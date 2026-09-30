@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { getShopEntry, type Card } from "@/lib/cards";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { HeroShader } from "./HeroShader";
 import { HeroCards } from "./HeroCards";
 
@@ -10,7 +11,7 @@ const stats = ["100+ CARDS VERIFIED", "SHIPPED FROM PORTUGAL", "TRACKED DISPATCH
 
 export function HeroSection({ cards }: { cards: Card[] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const shopEntry = getShopEntry();
+  const shopEntry = getShopEntry(useSiteSettings().vinted.url);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,

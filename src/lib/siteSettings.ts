@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
@@ -231,6 +231,15 @@ export const siteSettingsQueryOptions = () =>
     queryKey: ["site-settings"],
     queryFn: fetchSiteSettings,
   });
+
+/**
+ * Settings for components outside a route loader (navbar, footer, CTAs). The root route loads
+ * them, so SSR already has the admin's values; the defaults only show if that read failed.
+ */
+export function useSiteSettings(): SiteSettings {
+  const { data } = useQuery(siteSettingsQueryOptions());
+  return data ?? DEFAULTS;
+}
 
 export async function saveSiteSetting(key: string, value: unknown) {
   const { error } = await supabase

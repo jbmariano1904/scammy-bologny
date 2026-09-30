@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { VINTED_URL } from "@/lib/cards";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 const navLinks = [
   { to: "/benfica", label: "Benfica" },
@@ -18,6 +18,7 @@ const navLinks = [
  * row, and the base row. No newsletter, no headed columns, no repeated trust strip.
  */
 export function Footer() {
+  const { vinted, contact } = useSiteSettings();
   return (
     <footer className="site-footer">
       <div className="footer-wrap">
@@ -43,14 +44,10 @@ export function Footer() {
         <div className="footer-base font-mono">
           <span>© {new Date().getFullYear()} Scammy Collectors · Portugal</span>
           <div className="mid">
-            <a
-              href="https://instagram.com/scammycollectors"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={contact.instagram_url} target="_blank" rel="noopener noreferrer">
               Instagram
             </a>
-            <a href={VINTED_URL} target="_blank" rel="noopener noreferrer">
+            <a href={vinted.url} target="_blank" rel="noopener noreferrer">
               Vinted
             </a>
             <Link to="/privacy">Privacy</Link>

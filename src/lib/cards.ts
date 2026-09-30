@@ -10,8 +10,6 @@ import tcg1 from "@/assets/card-tcg-1.jpg";
 import tcg2 from "@/assets/card-tcg-2.jpg";
 import tcgLorcana from "@/assets/card-tcg-lorcana.jpg";
 
-export const VINTED_URL = "https://www.vinted.pt/member/281605045";
-
 /**
  * Hoje as compras fecham no Vinted; quando o checkout próprio existir,
  * mudar só isto para "internal" — nenhum componente que usa getShopEntry()
@@ -19,11 +17,15 @@ export const VINTED_URL = "https://www.vinted.pt/member/281605045";
  */
 export const CHECKOUT_MODE: "vinted" | "internal" = "vinted";
 
-export function getShopEntry(): { href: string; label: string; external: boolean } {
+export function getShopEntry(storeUrl: string): {
+  href: string;
+  label: string;
+  external: boolean;
+} {
   if (CHECKOUT_MODE === "internal") {
     return { href: "/shop", label: "Shop the Vault", external: false };
   }
-  return { href: VINTED_URL, label: "Browse on Vinted", external: true };
+  return { href: storeUrl, label: "Browse on Vinted", external: true };
 }
 
 export type CardCategory = string;
@@ -148,8 +150,9 @@ export function resolveImage(url: string): string {
   return seedImageMap[url] ?? url;
 }
 
-export function cardLink(card: Pick<Card, "vinted_url">): string {
-  return card.vinted_url && card.vinted_url.trim() !== "" ? card.vinted_url : VINTED_URL;
+/** The card's own Vinted listing, or the shop profile (admin → Site content) when it has none. */
+export function cardLink(card: Pick<Card, "vinted_url">, storeUrl: string): string {
+  return card.vinted_url && card.vinted_url.trim() !== "" ? card.vinted_url : storeUrl;
 }
 
 export function cardQuantity(card: Pick<Card, "available_quantity">): number {

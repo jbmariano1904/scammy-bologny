@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { ExternalLink } from "lucide-react";
 import { displayTitle, cardLink, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
@@ -114,7 +115,7 @@ export function CardDive({ card }: { card: Card }) {
     };
   }, [stops.length]);
 
-  const buyUrl = cardLink(card);
+  const buyUrl = cardLink(card, useSiteSettings().vinted.url);
   const active = stops[stepIndex];
 
   return (

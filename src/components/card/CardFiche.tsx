@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useSiteSettings } from "@/lib/siteSettings";
 import type { ReactNode } from "react";
 import {
   displayTitle,
@@ -31,7 +32,7 @@ export function CardFiche({
   /** CardDive is already on the page, so the still image and the buy block are redundant. */
   diving: boolean;
 }) {
-  const buyUrl = cardLink(card);
+  const buyUrl = cardLink(card, useSiteSettings().vinted.url);
   const quantity = cardQuantity(card);
   const grading = [card.grading_company, card.grade_value].filter(Boolean).join(" ");
   const specs: { k: string; v: string }[] = [
