@@ -2,7 +2,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
 const SITE_URL = "https://scammycollectors.lovable.app";
-const STATIC_ROUTES = ["", "/benfica", "/football", "/tcg", "/vinted", "/about", "/contact"];
+const STATIC_ROUTES = [
+  "",
+  "/benfica",
+  "/football",
+  "/tcg",
+  "/boxes-cases",
+  "/mystery-packs",
+  "/vault",
+  "/vinted",
+  "/about",
+  "/contact",
+  "/privacy",
+];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
