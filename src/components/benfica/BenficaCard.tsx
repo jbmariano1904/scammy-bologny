@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
-import { cardBadges, cardShortTitle, resolveImage, type Card } from "@/lib/cards";
+import { cardBadges, cardShortTitle, type Card } from "@/lib/cards";
+import { ThumbImg } from "@/components/ThumbImg";
 
 /** Literal port of `.cd` from entrega/prototipos/02-benfica-jogadores.html, level 2 (player panel). */
 export function BenficaCard({ card }: { card: Card }) {
@@ -22,7 +23,7 @@ export function BenficaCard({ card }: { card: Card }) {
       className="benfica-cd"
     >
       <div className={card.orientation === "landscape" ? "im is-landscape" : "im"}>
-        <img ref={imgRef} src={resolveImage(card.image_url)} alt="" loading="lazy" />
+        <ThumbImg ref={imgRef} src={card.image_url} alt="" loading="lazy" />
         {tag && <span className="tg">{tag}</span>}
       </div>
       <div className="cap">

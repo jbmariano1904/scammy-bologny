@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { Link } from "@tanstack/react-router";
-import { displayTitle, cardLink, cardQuantity, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardLink, cardQuantity, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
+import { ThumbImg } from "@/components/ThumbImg";
 
 const PACK_COUNT = 9;
 const DAMPING = 0.12;
@@ -304,7 +305,7 @@ export function BoxFiche({ card, chase }: { card: Card; chase: Card[] }) {
           <div className="fiche-pullrow">
             {chase.map((c) => (
               <Link key={c.id} to="/card/$slug" params={{ slug: c.slug }} className="fiche-pull">
-                <img src={resolveImage(c.image_url)} alt="" loading="lazy" />
+                <ThumbImg src={c.image_url} alt="" loading="lazy" />
                 <div className="cap">
                   <p className="t">{displayTitle(c.title)}</p>
                   <p className="d font-mono">€{c.price}</p>

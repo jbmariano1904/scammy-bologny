@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { displayTitle, cardParallel, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardParallel, type Card } from "@/lib/cards";
+import { ThumbImg } from "@/components/ThumbImg";
 
 /**
  * Literal port of the `.ac` markup from entrega/prototipos/03-football-tcg-boxes-mystery.html,
@@ -13,7 +14,7 @@ export function TcgTile({ card }: { card: Card }) {
     <Link to="/card/$slug" params={{ slug: card.slug }} className="tcg-ac">
       <span className="pr font-mono">€{card.price}</span>
       <div className={card.orientation === "landscape" ? "im is-landscape" : "im"}>
-        <img src={resolveImage(card.image_url)} alt="" loading="lazy" />
+        <ThumbImg src={card.image_url} alt="" loading="lazy" />
       </div>
       <div className="slide">
         <p className="t">{displayTitle(card.title)}</p>

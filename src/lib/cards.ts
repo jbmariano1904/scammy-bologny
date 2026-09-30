@@ -153,6 +153,19 @@ export function resolveImage(url: string): string {
   return seedImageMap[url] ?? url;
 }
 
+// Only uploads made since thumbnails exist are WebP in the bucket; older JPG/PNG never had one,
+// so they aren't even tried.
+const THUMBABLE_RE = /(\/storage\/v1\/object\/public\/card-images\/.+?)(?<!\.w800)\.webp$/;
+
+/**
+ * The 800px listing thumbnail uploaded next to the original (`<name>.w800.webp`), or the image
+ * itself when it has none. Render it through `ThumbImg`, which falls back to the original if the
+ * thumbnail turns out to be missing.
+ */
+export function cardThumb(url: string): string {
+  return resolveImage(url).replace(THUMBABLE_RE, "$1.w800.webp");
+}
+
 /** The card's own Vinted listing, or the shop profile (admin → Site content) when it has none. */
 export function cardLink(card: Pick<Card, "vinted_url">, storeUrl: string): string {
   return card.vinted_url && card.vinted_url.trim() !== "" ? card.vinted_url : storeUrl;

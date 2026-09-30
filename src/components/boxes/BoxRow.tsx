@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { displayTitle, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, type Card } from "@/lib/cards";
+import { ThumbImg } from "@/components/ThumbImg";
 
 /** Renders "—" instead of a fabricated value when the stat hasn't been published yet. */
 function Stat({ label, value }: { label: string; value: string | number | null }) {
@@ -20,7 +21,7 @@ export function BoxRow({ card }: { card: Card }) {
   return (
     <Link to="/card/$slug" params={{ slug: card.slug }} className="boxes-row">
       <div className="boxes-art">
-        <img src={resolveImage(card.image_url)} alt="" loading="lazy" />
+        <ThumbImg src={card.image_url} alt="" loading="lazy" />
         <span className="seal">Sealed</span>
       </div>
 

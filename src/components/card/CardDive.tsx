@@ -3,6 +3,7 @@ import { useSiteSettings } from "@/lib/siteSettings";
 import { ExternalLink } from "lucide-react";
 import { displayTitle, cardLink, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
+import { ThumbImg } from "@/components/ThumbImg";
 
 type Stop = {
   key: string;
@@ -205,8 +206,8 @@ export function CardDive({ card }: { card: Card }) {
       {showBar && !card.is_nfs && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-border bg-[rgba(5,4,5,.96)] px-4 py-3 backdrop-blur-md md:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <img
-              src={resolveImage(card.image_url)}
+            <ThumbImg
+              src={card.image_url}
               alt=""
               className={`${card.orientation === "landscape" ? "h-8 w-10" : "h-10 w-8"} shrink-0 rounded object-cover`}
             />

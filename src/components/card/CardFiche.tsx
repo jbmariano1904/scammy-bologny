@@ -13,6 +13,7 @@ import {
   type Card,
 } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
+import { ThumbImg } from "@/components/ThumbImg";
 
 /**
  * Literal port of entrega/prototipos/05-ficha-carta.html, the `.sec` sections below the dive:
@@ -135,7 +136,7 @@ export function CardFiche({
             {related.map((c) => (
               <Link key={c.id} to="/card/$slug" params={{ slug: c.slug }} className="rc">
                 <div className={c.orientation === "landscape" ? "im is-landscape" : "im"}>
-                  <img src={resolveImage(c.image_url)} alt="" loading="lazy" />
+                  <ThumbImg src={c.image_url} alt="" loading="lazy" />
                 </div>
                 <div className="cap">
                   <span className="t">{cardShortTitle(c) ?? displayTitle(c.title)}</span>

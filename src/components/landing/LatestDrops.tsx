@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { displayTitle, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, type Card } from "@/lib/cards";
+import { ThumbImg } from "@/components/ThumbImg";
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -94,8 +95,8 @@ function FanDeck({ cards }: { cards: Card[] }) {
               onFocus={() => setActive(i)}
               onBlur={() => setActive((cur) => (cur === i ? null : cur))}
             >
-              <img
-                src={resolveImage(card.image_url)}
+              <ThumbImg
+                src={card.image_url}
                 alt={card.title}
                 className={`h-full w-full ${card.orientation === "landscape" ? "object-contain" : "object-cover"} transition-opacity duration-500`}
                 style={{ opacity: isActive ? 1 : 0.86 }}
@@ -139,8 +140,8 @@ function MobileDropsRail({ cards }: { cards: Card[] }) {
                 Case hit
               </span>
             )}
-            <img
-              src={resolveImage(card.image_url)}
+            <ThumbImg
+              src={card.image_url}
               alt={card.title}
               className={`h-full w-full ${card.orientation === "landscape" ? "object-contain" : "object-cover"} opacity-90 transition-transform duration-[1100ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] group-active:scale-105`}
             />

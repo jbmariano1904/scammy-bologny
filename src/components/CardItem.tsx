@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Sparkles } from "lucide-react";
-import { badgeToneClasses, cardBadges, cardTeams, resolveImage, type Card } from "@/lib/cards";
+import { badgeToneClasses, cardBadges, cardTeams, type Card } from "@/lib/cards";
+import { ThumbImg } from "@/components/ThumbImg";
 
 const MAX_GRID_BADGES = 3;
 
@@ -21,8 +22,8 @@ export function CardItem({ card, variant = "grid" }: { card: Card; variant?: "gr
       <div
         className={`relative overflow-hidden bg-[oklch(0.05_0.005_20)] ${isArt ? "aspect-[3/4.5]" : "aspect-[3/4]"}`}
       >
-        <img
-          src={resolveImage(card.image_url)}
+        <ThumbImg
+          src={card.image_url}
           alt={card.title}
           loading="lazy"
           width={768}

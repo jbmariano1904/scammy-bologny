@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { displayTitle, cardBadges, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardBadges, type Card } from "@/lib/cards";
+import { ThumbImg } from "@/components/ThumbImg";
 
 /**
  * Literal port of the `.tile` markup from entrega/prototipos/03-football-tcg-boxes-mystery.html,
@@ -13,7 +14,7 @@ export function FootballTile({ card }: { card: Card }) {
   return (
     <Link to="/card/$slug" params={{ slug: card.slug }} className="football-tile">
       <div className={card.orientation === "landscape" ? "im is-landscape" : "im"}>
-        <img src={resolveImage(card.image_url)} alt="" loading="lazy" />
+        <ThumbImg src={card.image_url} alt="" loading="lazy" />
         {tag && <span className="tg">{tag}</span>}
         <span className="pr font-mono">€{card.price}</span>
       </div>

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useSiteSettings } from "@/lib/siteSettings";
-import { displayTitle, cardLink, cardMarkers, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardLink, cardMarkers, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
+import { ThumbImg } from "@/components/ThumbImg";
 
 /** "Mystery Pack Jumbo" -> "JUMBO", for the outlined mark on the pack. */
 function packMark(card: Card): string {
@@ -142,7 +143,7 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
                       params={{ slug: c.slug }}
                       className="fiche-pull"
                     >
-                      <img src={resolveImage(c.image_url)} alt="" loading="lazy" />
+                      <ThumbImg src={c.image_url} alt="" loading="lazy" />
                       <div className="cap">
                         <p className="t">{displayTitle(c.title)}</p>
                         <p className="d font-mono">

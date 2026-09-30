@@ -19,10 +19,10 @@ import {
   cardTeams,
   cardsQueryOptions,
   normalise,
-  resolveImage,
   type Card,
 } from "@/lib/cards";
 import { categoryKind, categoryLabel } from "@/lib/card-options";
+import { ThumbImg } from "@/components/ThumbImg";
 
 /** What the piece is, from the row's category: Card, Box, Case or Pack. */
 function pieceKind(card: Pick<Card, "category" | "subcategory">): string {
@@ -317,8 +317,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                           : "border-transparent"
                       }`}
                     >
-                      <img
-                        src={resolveImage(card.image_url)}
+                      <ThumbImg
+                        src={card.image_url}
                         alt=""
                         loading="lazy"
                         decoding="async"
