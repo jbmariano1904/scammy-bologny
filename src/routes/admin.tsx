@@ -883,7 +883,11 @@ function CardEditor({
           </div>
 
           <Field label={imageLabel} required>
-            <ImageUploader value={form.image_url} onChange={(url) => set("image_url", url)} />
+            <ImageUploader
+              value={form.image_url}
+              onChange={(url) => set("image_url", url)}
+              format={form.card_format}
+            />
           </Field>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -1307,6 +1311,7 @@ function CardEditor({
                 <ImageUploader
                   value={form.scan_front_url ?? ""}
                   onChange={(url) => set("scan_front_url", url || null)}
+                  format={form.card_format}
                 />
               </Field>
               <Field
@@ -1316,6 +1321,7 @@ function CardEditor({
                 <ImageUploader
                   value={form.scan_back_url ?? ""}
                   onChange={(url) => set("scan_back_url", url || null)}
+                  format={form.card_format}
                 />
               </Field>
             </div>

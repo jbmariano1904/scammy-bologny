@@ -5,26 +5,27 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "@/lib/cards";
 import { AdminModal } from "@/components/admin/AdminModal";
+import { MAX_LONG_EDGE, THUMB_LONG_EDGE, type CardFormat } from "@/lib/cardFormats";
+import { encodeImage, imageWarnings } from "@/lib/imageUpload";
 
 const BUCKET = "card-images";
-const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 
-type AspectKey = "card" | "square" | "wide" | "free";
+// "free" and "keep" have no fixed ratio: they follow the photo's own proportion. react-easy-crop
+// can't drag a free-form box, so "Free" is zoom/pan at the photo's ratio and "Keep as is" skips
+// the crop entirely.
+type AspectKey = "free" | "keep" | "card" | "wideCard" | "slab" | "square" | "wide";
 
 const ASPECTS: Record<AspectKey, { label: string; value: number | undefined }> = {
-  card: { label: "Card 3:4", value: 3 / 4 },
+  free: { label: "Free", value: undefined },
+  keep: { label: "Keep as is", value: undefined },
+  card: { label: "3:4", value: 3 / 4 },
+  wideCard: { label: "4:3", value: 4 / 3 },
+  slab: { label: "3:5", value: 3 / 5 },
   square: { label: "Square 1:1", value: 1 },
   wide: { label: "Wide 16:9", value: 16 / 9 },
-  free: { label: "Free", value: undefined },
 };
 
-function extFromType(type: string): string {
-  if (type === "image/png") return "png";
-  if (type === "image/webp") return "webp";
-  return "jpg";
-}
-
-function randomKey(ext: string): string {
+function randomBase(): string {
   const date = new Date();
   const yyyy = date.getUTCFullYear();
   const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
@@ -32,7 +33,7 @@ function randomKey(ext: string): string {
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : Math.random().toString(36).slice(2);
-  return `${yyyy}/${mm}/${rand}.${ext}`;
+  return `${yyyy}/${mm}/${rand}`;
 }
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -54,67 +55,51 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Crop the source image to the pixel rect from react-easy-crop and return a JPEG/PNG Blob */
-async function cropToBlob(src: string, area: Area, mime: string): Promise<Blob> {
-  const img = await loadImage(src);
-  const canvas = document.createElement("canvas");
-  // Cap longest side at 2000px to keep file size reasonable
-  const MAX = 2000;
-  const scale = Math.min(1, MAX / Math.max(area.width, area.height));
-  canvas.width = Math.round(area.width * scale);
-  canvas.height = Math.round(area.height * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas not supported");
-  ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height);
-  const outMime = mime === "image/png" ? "image/png" : "image/jpeg";
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("Failed to encode image"))),
-      outMime,
-      0.92,
-    );
-  });
-}
-
 export function ImageUploader({
   value,
   onChange,
+  format,
 }: {
   value: string;
   onChange: (url: string) => void;
+  /** Card photos only: enables the ratio warning for the piece's format. */
+  format?: CardFormat;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const [cropMime, setCropMime] = useState<string>("image/jpeg");
 
   const onPick = useCallback(async (file: File) => {
     if (!file.type.startsWith("image/")) {
       toast.error("That file isn't an image.");
       return;
     }
-    if (file.size > MAX_BYTES) {
-      toast.error("Image is over 8 MB. Please pick a smaller file.");
-      return;
-    }
     const dataUrl = await readFileAsDataUrl(file);
-    setCropMime(file.type);
     setCropSrc(dataUrl);
   }, []);
 
-  const uploadBlob = useCallback(
-    async (blob: Blob, mime: string) => {
+  const uploadImage = useCallback(
+    async (img: HTMLImageElement, area: Area) => {
       setUploading(true);
       try {
-        const ext = extFromType(mime);
-        const key = randomKey(ext);
-        const { error: uploadError } = await supabase.storage.from(BUCKET).upload(key, blob, {
-          cacheControl: "31536000",
-          contentType: mime,
-          upsert: false,
-        });
+        const { blob } = await encodeImage(img, area, MAX_LONG_EDGE);
+        const base = randomBase();
+        const key = `${base}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+        const upload = (path: string, body: Blob) =>
+          supabase.storage.from(BUCKET).upload(path, body, {
+            cacheControl: "31536000",
+            contentType: body.type,
+            upsert: false,
+          });
+        const { error: uploadError } = await upload(key, blob);
         if (uploadError) throw uploadError;
+        // Listing thumbnail next to it (see cardThumb). Best-effort: listings fall back to the
+        // original when it's missing, so a failure here never blocks the upload.
+        if (blob.type === "image/webp") {
+          const thumb = await encodeImage(img, area, THUMB_LONG_EDGE);
+          if (thumb.blob.type === "image/webp") await upload(`${base}.w800.webp`, thumb.blob);
+        }
         const { data } = supabase.storage.from(BUCKET).getPublicUrl(key);
         onChange(data.publicUrl);
         toast.success("Image uploaded");
@@ -190,7 +175,6 @@ export function ImageUploader({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setCropMime("image/jpeg");
                     setCropSrc(previewUrl);
                   }}
                   className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded border border-border hover:border-[var(--neon)] hover:text-neon"
@@ -222,7 +206,7 @@ export function ImageUploader({
               {uploading ? "Uploading…" : "Drop an image here, or click to browse"}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              PNG, JPG, WEBP up to 8 MB · you'll crop it next
+              PNG, JPG, WEBP, any size · you'll crop it next
             </p>
           </div>
         )}
@@ -260,12 +244,13 @@ export function ImageUploader({
       {cropSrc && (
         <CropModal
           src={cropSrc}
+          format={format}
           onCancel={() => setCropSrc(null)}
           onConfirm={async (area) => {
             try {
-              const blob = await cropToBlob(cropSrc, area, cropMime);
+              const img = await loadImage(cropSrc);
               setCropSrc(null);
-              await uploadBlob(blob, cropMime);
+              await uploadImage(img, area);
             } catch (e: unknown) {
               const message = e instanceof Error ? e.message : "Crop failed";
               toast.error(message);
@@ -279,28 +264,42 @@ export function ImageUploader({
 
 function CropModal({
   src,
+  format,
   onCancel,
   onConfirm,
 }: {
   src: string;
+  format?: CardFormat;
   onCancel: () => void;
   onConfirm: (area: Area) => void | Promise<void>;
 }) {
-  const [aspectKey, setAspectKey] = useState<AspectKey>("card");
+  const [aspectKey, setAspectKey] = useState<AspectKey>("free");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [areaPixels, setAreaPixels] = useState<Area | null>(null);
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const onCropComplete = useCallback((_: Area, pixels: Area) => {
     setAreaPixels(pixels);
   }, []);
 
+  const keep = aspectKey === "keep";
+  const area: Area | null = keep
+    ? natural && { x: 0, y: 0, width: natural.width, height: natural.height }
+    : areaPixels;
+  const aspect = ASPECTS[aspectKey].value ?? (natural ? natural.width / natural.height : undefined);
+  // What will actually be stored: long edge capped, never upscaled.
+  const outScale = area ? Math.min(1, MAX_LONG_EDGE / Math.max(area.width, area.height)) : 1;
+  const outW = area ? Math.round(area.width * outScale) : 0;
+  const outH = area ? Math.round(area.height * outScale) : 0;
+  const warnings = area ? imageWarnings(outW, outH, format) : [];
+
   const handleConfirm = async () => {
-    if (!areaPixels) return;
+    if (!area) return;
     setBusy(true);
     try {
-      await onConfirm(areaPixels);
+      await onConfirm(area);
     } finally {
       setBusy(false);
     }
@@ -326,13 +325,21 @@ function CropModal({
             image={src}
             crop={crop}
             zoom={zoom}
-            aspect={ASPECTS[aspectKey].value}
+            aspect={aspect}
             onCropChange={setCrop}
             onZoomChange={setZoom}
             onCropComplete={onCropComplete}
+            onMediaLoaded={(m) => setNatural({ width: m.naturalWidth, height: m.naturalHeight })}
             objectFit="contain"
             restrictPosition={false}
           />
+          {keep && (
+            <img
+              src={src}
+              alt=""
+              className="absolute inset-0 h-full w-full bg-black object-contain"
+            />
+          )}
         </div>
 
         <div className="p-4 border-t border-border space-y-3">
@@ -356,7 +363,20 @@ function CropModal({
             ))}
           </div>
 
-          <div className="flex items-center gap-3">
+          {area && (
+            <div className="space-y-1 text-xs">
+              <p className="font-mono text-muted-foreground" data-testid="crop-info">
+                {outW}×{outH} · ratio {(outW / outH).toFixed(2)}
+              </p>
+              {warnings.map((w) => (
+                <p key={w} className="text-neon-bright" data-testid="crop-warning">
+                  ⚠ {w}
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div className={`flex items-center gap-3 ${keep ? "hidden" : ""}`}>
             <span className="text-[11px] uppercase tracking-[0.4em] text-muted-foreground display-font">
               Zoom
             </span>
@@ -382,7 +402,7 @@ function CropModal({
             <button
               type="button"
               onClick={handleConfirm}
-              disabled={busy || !areaPixels}
+              disabled={busy || !area}
               className="inline-flex items-center gap-2 btn-neon px-5 py-2 rounded-md font-semibold text-sm disabled:opacity-60"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
