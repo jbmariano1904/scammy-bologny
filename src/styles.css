@@ -785,18 +785,22 @@
   /* ── /football listing — literal port of prototipos/03, section A (mosaic por clube) ──
      Values are copied byte-for-byte from the prototype, not approximated to design-system
      tokens: cards have no box/frame/light surface, just the image on the dark background. */
+  /* Filled row by row so the admin order reads left to right; each card keeps its natural
+     height, aligned to the top of its cell. */
   .football-mosaic {
-    columns: 4;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 18px;
+    align-items: start;
   }
   @media (max-width: 1100px) {
     .football-mosaic {
-      columns: 3;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   @media (max-width: 760px) {
     .football-mosaic {
-      columns: 2;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -832,7 +836,6 @@
 
   .football-tile {
     display: block;
-    break-inside: avoid;
     margin-bottom: 18px;
     cursor: pointer;
   }
