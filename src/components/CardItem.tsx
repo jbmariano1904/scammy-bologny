@@ -28,7 +28,7 @@ export function CardItem({ card, variant = "grid" }: { card: Card; variant?: "gr
           loading="lazy"
           width={768}
           height={1024}
-          className="h-full w-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
+          className="h-full w-full object-contain transition-transform duration-700 ease-in-out group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.05_0.005_20)] via-transparent to-transparent opacity-80" />
         <div className="absolute top-3 left-3 right-12 flex flex-wrap gap-2">

@@ -22,7 +22,7 @@ export function BenficaCard({ card }: { card: Card }) {
       onClick={() => imgRef.current?.classList.add("card-flight")}
       className="benfica-cd"
     >
-      <div className={card.orientation === "landscape" ? "im is-landscape" : "im"}>
+      <div className="im">
         <ThumbImg ref={imgRef} src={card.image_url} alt="" loading="lazy" />
         {tag && <span className="tg">{tag}</span>}
       </div>

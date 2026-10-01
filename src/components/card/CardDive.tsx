@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { displayTitle, cardLink, resolveImage, type Card } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
+import { ASPECT_MAX, ASPECT_MIN } from "@/lib/cardFormats";
 
 type Stop = {
   key: string;
@@ -63,6 +64,15 @@ export function CardDive({ card }: { card: Card }) {
 
   const runwayRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  // The frame takes the front photo's own proportion (slab, landscape, anything), so nothing is
+  // cropped; until it loads, the usual card shape.
+  const [ratio, setRatio] = useState(card.orientation === "landscape" ? 4 / 3 : 3 / 4.05);
+  const measure = (img: HTMLImageElement | null) => {
+    if (!flipped && img?.complete && img.naturalWidth) {
+      setRatio(Math.min(ASPECT_MAX, Math.max(ASPECT_MIN, img.naturalWidth / img.naturalHeight)));
+    }
+  };
+  useEffect(() => measure(imgRef.current), []); // eslint-disable-line react-hooks/exhaustive-deps
   const reticleRef = useRef<HTMLDivElement>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [showBar, setShowBar] = useState(false);
@@ -131,16 +141,16 @@ export function CardDive({ card }: { card: Card }) {
           <div
             className="relative overflow-hidden rounded-[5px]"
             style={{
-              // Landscape: 4:3 at the same 74vh height, capped to the column width.
-              ...(card.orientation === "landscape"
-                ? { width: "min(92%, calc(74vh * 4 / 3))", aspectRatio: "4 / 3" }
-                : { height: "74vh", aspectRatio: "3 / 4.05" }),
+              // At most 74vh tall, capped to the column width.
+              width: `min(92%, calc(74vh * ${ratio}))`,
+              aspectRatio: String(ratio),
               boxShadow: "0 50px 100px -34px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.10)",
             }}
           >
             <img
               ref={imgRef}
               src={resolveImage(flipped && backImage ? backImage : card.image_url)}
+              onLoad={(e) => measure(e.currentTarget)}
               alt={card.title}
               className="card-flight absolute inset-0 h-full w-full object-cover will-change-transform"
             />
@@ -209,7 +219,7 @@ export function CardDive({ card }: { card: Card }) {
             <ThumbImg
               src={card.image_url}
               alt=""
-              className={`${card.orientation === "landscape" ? "h-8 w-10" : "h-10 w-8"} shrink-0 rounded object-cover`}
+              className={`${card.orientation === "landscape" ? "h-8 w-10" : "h-10 w-8"} shrink-0 rounded object-contain`}
             />
             <span className="truncate text-sm font-semibold text-foreground">
               {displayTitle(card.title)}

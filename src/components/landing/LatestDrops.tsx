@@ -98,7 +98,7 @@ function FanDeck({ cards }: { cards: Card[] }) {
               <ThumbImg
                 src={card.image_url}
                 alt={card.title}
-                className={`h-full w-full ${card.orientation === "landscape" ? "object-contain" : "object-cover"} transition-opacity duration-500`}
+                className={`h-full w-full object-contain transition-opacity duration-500`}
                 style={{ opacity: isActive ? 1 : 0.86 }}
               />
               <span
@@ -143,7 +143,7 @@ function MobileDropsRail({ cards }: { cards: Card[] }) {
             <ThumbImg
               src={card.image_url}
               alt={card.title}
-              className={`h-full w-full ${card.orientation === "landscape" ? "object-contain" : "object-cover"} opacity-90 transition-transform duration-[1100ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] group-active:scale-105`}
+              className={`h-full w-full object-contain opacity-90 transition-transform duration-[1100ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] group-active:scale-105`}
             />
             <span className="font-mono absolute right-2.5 top-2.5 rounded-full border border-white/[0.12] bg-[rgba(4,3,4,.78)] px-2.5 py-1.5 text-[11px] backdrop-blur-sm">
               €{card.price}

@@ -55,7 +55,7 @@ export function CardFiche({
     <div className="card-fiche">
       {!diving && (
         <section className="sec" style={{ borderTop: "none", paddingTop: 34 }}>
-          <div className={card.orientation === "landscape" ? "stillbox is-landscape" : "stillbox"}>
+          <div className="stillbox">
             <img className="card-flight" src={resolveImage(card.image_url)} alt={card.title} />
           </div>
         </section>
@@ -135,7 +135,7 @@ export function CardFiche({
           <div className="rel">
             {related.map((c) => (
               <Link key={c.id} to="/card/$slug" params={{ slug: c.slug }} className="rc">
-                <div className={c.orientation === "landscape" ? "im is-landscape" : "im"}>
+                <div className="im">
                   <ThumbImg src={c.image_url} alt="" loading="lazy" />
                 </div>
                 <div className="cap">

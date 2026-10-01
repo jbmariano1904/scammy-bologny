@@ -936,7 +936,7 @@
   .tcg-ac img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .tcg-ac:hover img {
@@ -1039,7 +1039,7 @@
   .boxes-art img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
   .boxes-art::before {
     content: "";
@@ -1461,7 +1461,7 @@
   .benfica-cd img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     filter: brightness(0.92);
     transition:
       filter 0.6s,
@@ -2125,7 +2125,7 @@
   .card-fiche .rc img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     filter: brightness(0.9);
     transition: filter 0.6s;
   }
@@ -2156,50 +2156,27 @@
   .card-fiche .stillbox {
     position: relative;
     margin: 0 auto;
-    height: 74vh;
-    aspect-ratio: 3 / 4.05;
+    width: fit-content;
+    max-width: 100%;
     overflow: hidden;
     border-radius: 5px;
     box-shadow:
       0 50px 100px -34px rgba(0, 0, 0, 0.95),
       0 0 0 1px rgba(255, 255, 255, 0.1);
   }
-  @media (max-width: 980px) {
-    .card-fiche .stillbox {
-      height: 46vh;
-    }
-  }
+  /* Any proportion (portrait, landscape, slab): the photo whole, at most 74vh tall (46vh on
+     narrow screens) and never wider than the column. */
   .card-fiche .stillbox img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* Carta deitada: 4:3 à mesma altura, limitada à largura da coluna. */
-  .card-fiche .stillbox.is-landscape {
+    display: block;
+    width: auto;
     height: auto;
-    width: min(100%, calc(74vh * 4 / 3));
-    aspect-ratio: 4 / 3;
+    max-width: 100%;
+    max-height: 74vh;
   }
   @media (max-width: 980px) {
-    .card-fiche .stillbox.is-landscape {
-      width: min(100%, calc(46vh * 4 / 3));
+    .card-fiche .stillbox img {
+      max-height: 46vh;
     }
-  }
-  /* Carta deitada numa grelha de altura uniforme (3:4): inteira e centrada, nunca cortada. */
-  .tcg-ac .im.is-landscape img,
-  .benfica-cd .im.is-landscape img,
-  .card-fiche .rc .im.is-landscape img {
-    object-fit: contain;
-  }
-  /* Football é masonry: a carta deitada ocupa a largura da coluna em 4:3. */
-  .football-tile .im.is-landscape {
-    aspect-ratio: 4 / 3;
-  }
-  .football-tile .im.is-landscape img {
-    height: 100%;
-    object-fit: cover;
   }
   .card-fiche .price {
     font-size: clamp(28px, 3.2vw, 42px);
@@ -2260,7 +2237,7 @@
   .fiche-pull img {
     width: 100%;
     aspect-ratio: 3 / 4;
-    object-fit: cover;
+    object-fit: contain;
     filter: brightness(0.85);
     transition:
       filter 0.5s,

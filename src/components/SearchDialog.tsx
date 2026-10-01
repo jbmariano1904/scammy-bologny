@@ -322,7 +322,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className={`${card.orientation === "landscape" ? "h-9 w-12" : "h-12 w-9"} shrink-0 rounded-[2px] object-cover`}
+                        className={`${card.orientation === "landscape" ? "h-9 w-12" : "h-12 w-9"} shrink-0 rounded-[2px] object-contain`}
                       />
                       <div className="min-w-0 flex-1">
                         <p

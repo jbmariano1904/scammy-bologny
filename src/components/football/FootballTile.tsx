@@ -13,7 +13,7 @@ export function FootballTile({ card }: { card: Card }) {
 
   return (
     <Link to="/card/$slug" params={{ slug: card.slug }} className="football-tile">
-      <div className={card.orientation === "landscape" ? "im is-landscape" : "im"}>
+      <div className="im">
         <ThumbImg src={card.image_url} alt="" loading="lazy" />
         {tag && <span className="tg">{tag}</span>}
         <span className="pr font-mono">€{card.price}</span>
