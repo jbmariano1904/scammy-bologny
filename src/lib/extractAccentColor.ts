@@ -4,18 +4,41 @@
  * each remaining pixel by pow(saturation, 2.2) * (1 - |luminance - 0.55|), and saturate the
  * result so its highest channel reaches 235. Images live in Supabase Storage, so the canvas
  * needs crossOrigin = "anonymous" or getImageData throws on the tainted canvas.
+ *
+ * `region` (percent of the image, e.g. a slab's artRegion) samples only that window — on a slab
+ * the whole photo would pick up the grading label. An empty or out-of-image region returns null.
  */
-export async function extractAccentColor(imageUrl: string): Promise<string | null> {
+export async function extractAccentColor(
+  imageUrl: string,
+  region?: { x0: number; x1: number; y0: number; y1: number },
+): Promise<string | null> {
   const img = await loadImage(imageUrl);
+  const box = region ?? { x0: 0, x1: 100, y0: 0, y1: 100 };
+  if (
+    box.x0 < 0 ||
+    box.y0 < 0 ||
+    box.x1 > 100 ||
+    box.y1 > 100 ||
+    box.x1 <= box.x0 ||
+    box.y1 <= box.y0
+  ) {
+    return null;
+  }
+  const sx = (box.x0 / 100) * img.naturalWidth;
+  const sy = (box.y0 / 100) * img.naturalHeight;
+  const sw = ((box.x1 - box.x0) / 100) * img.naturalWidth;
+  const sh = ((box.y1 - box.y0) / 100) * img.naturalHeight;
+  if (sw < 1 || sh < 1) return null;
+
   const width = 48;
-  const height = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * width));
+  const height = Math.max(1, Math.round((sh / sw) * width));
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  ctx.drawImage(img, 0, 0, width, height);
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
 
   let data: Uint8ClampedArray;
   try {

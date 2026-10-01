@@ -47,7 +47,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { extractAccentColor } from "@/lib/extractAccentColor";
-import { CARD_FORMATS, type CardFormat } from "@/lib/cardFormats";
+import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -247,13 +247,23 @@ function AdminDashboard({ email }: { email: string }) {
       // page never writes to the database — cards stays admin-only. If extraction fails (bad
       // URL, CORS), we keep whatever was stored rather than wiping it.
       let accentColor = form.accent_color;
+      let accentMode = form.accent_mode;
       if (form.category === "tcg" && form.accent_mode === "auto" && form.image_url.trim()) {
-        accentColor = (await extractAccentColor(resolveImage(form.image_url))) ?? accentColor;
+        // A slab samples only the card window (artRegion); without a usable one we don't guess,
+        // the card goes to manual and keeps whatever color it had.
+        const region = cardFormatSpec(form.card_format).artRegion;
+        const extracted = await extractAccentColor(resolveImage(form.image_url), region);
+        if (extracted) accentColor = extracted;
+        else if (form.card_format === "slab") {
+          accentMode = "manual";
+          toast.warning("Couldn't read the color inside the slab — ambient color set to Manual.");
+        }
       }
 
       const payload = {
         ...form,
         accent_color: accentColor,
+        accent_mode: accentMode,
         slug: form.slug || slugify(form.title),
         tags: Array.from(new Set((form.tags ?? []).filter(Boolean))),
         patch_type: form.tags?.includes("Patch") ? form.patch_type || "Unknown" : null,

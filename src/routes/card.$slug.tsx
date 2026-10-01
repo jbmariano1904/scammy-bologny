@@ -28,6 +28,7 @@ import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 import { trackCardView } from "@/lib/tracking";
 import { setFluidAccentTarget } from "@/lib/fluidAccent";
 import { extractAccentColor } from "@/lib/extractAccentColor";
+import { cardFormatSpec } from "@/lib/cardFormats";
 
 const SITE_ORIGIN = "https://scammycollectors.lovable.app";
 
@@ -196,7 +197,10 @@ function CardPage() {
     if (card.accent_color) {
       setFluidAccentTarget(card.accent_color, card.accent_intensity);
     } else {
-      extractAccentColor(resolveImage(card.image_url)).then((hex) => {
+      extractAccentColor(
+        resolveImage(card.image_url),
+        cardFormatSpec(card.card_format).artRegion,
+      ).then((hex) => {
         if (cancelled || !hex) return;
         setFluidAccentTarget(hex, card.accent_intensity);
       });
@@ -213,6 +217,7 @@ function CardPage() {
     card.accent_color,
     card.accent_intensity,
     card.image_url,
+    card.card_format,
   ]);
 
   return (
