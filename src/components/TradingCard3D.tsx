@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { buildCardMesh, createCardCamera, createCardLights } from "./vault/cardMesh";
+import { buildCardMesh, createCardCamera, createCardLights, textureLimits } from "./vault/cardMesh";
 
 type TradingCard3DProps = {
   className?: string;
@@ -60,9 +60,7 @@ export default function TradingCard3D({
 
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
-    const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-
-    const cardMesh = buildCardMesh({ loader, maxAnisotropy, frontSrc, backSrc });
+    const cardMesh = buildCardMesh({ loader, limits: textureLimits(renderer), frontSrc, backSrc });
     card.add(cardMesh.group);
 
     const { key: keyLight } = createCardLights(scene);

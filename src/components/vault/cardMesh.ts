@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { ASPECT_MAX, ASPECT_MIN, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 
 /**
  * Geometria e materiais partilhados da carta 3D. Extraído do TradingCard3D
@@ -6,16 +7,14 @@ import * as THREE from "three";
  * carta a partir de uma só fonte de verdade — nunca duplicar esta lógica.
  */
 
+/** Base size of a raw portrait card; the long edge is kept at CARD_HEIGHT for every piece. */
 export const CARD_WIDTH = 2.66;
 export const CARD_HEIGHT = 3.9;
-export const CARD_DEPTH = 0.018;
-export const CORNER_RADIUS = 0.022;
 export const BASE_SCALE = 0.58;
 
-export function roundedCardShape(width = CARD_WIDTH, height = CARD_HEIGHT): THREE.Shape {
+export function roundedCardShape(width: number, height: number, radius: number): THREE.Shape {
   const halfWidth = width / 2;
   const halfHeight = height / 2;
-  const radius = CORNER_RADIUS;
   const shape = new THREE.Shape();
 
   shape.moveTo(-halfWidth + radius, -halfHeight);
@@ -31,11 +30,7 @@ export function roundedCardShape(width = CARD_WIDTH, height = CARD_HEIGHT): THRE
   return shape;
 }
 
-export function normalizeUvs(
-  geometry: THREE.ShapeGeometry,
-  width = CARD_WIDTH,
-  height = CARD_HEIGHT,
-) {
+export function normalizeUvs(geometry: THREE.ShapeGeometry, width: number, height: number) {
   const positions = geometry.getAttribute("position");
   const uvs = geometry.getAttribute("uv");
 
@@ -48,26 +43,70 @@ export function normalizeUvs(
   uvs.needsUpdate = true;
 }
 
+/**
+ * What this GPU/device can take: texture size capped at 4096 (2048 on touch or low-memory
+ * devices, where a few 4K textures are enough to get the tab killed), anisotropy at 8.
+ */
+export function textureLimits(renderer: THREE.WebGLRenderer) {
+  const lowEnd =
+    window.matchMedia("(pointer: coarse)").matches ||
+    ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+  return {
+    maxAnisotropy: Math.min(renderer.capabilities.getMaxAnisotropy(), 8),
+    maxTextureSize: Math.min(renderer.capabilities.maxTextureSize, lowEnd ? 2048 : 4096),
+  };
+}
+
+export type TextureLimits = ReturnType<typeof textureLimits>;
+
+/** Loads a card face; `onReady` fires once the image is in, already scaled down to the limit. */
 export function loadCardTexture(
   loader: THREE.TextureLoader,
   url: string,
-  maxAnisotropy: number,
+  limits: TextureLimits,
+  onReady: (texture: THREE.Texture) => void,
 ): THREE.Texture {
-  const texture = loader.load(url);
+  const texture = loader.load(url, () => {
+    const img = texture.image as HTMLImageElement;
+    const scale = limits.maxTextureSize / Math.max(img.width, img.height);
+    if (scale < 1) {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      (texture as THREE.Texture).image = canvas;
+      texture.needsUpdate = true;
+    }
+    onReady(texture);
+  });
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(maxAnisotropy, 8);
+  texture.anisotropy = limits.maxAnisotropy;
+  texture.generateMipmaps = true;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
   return texture;
 }
 
+/** Fills the face without stretching: crops the overflow evenly, like CSS object-fit: cover. */
+function coverFit(texture: THREE.Texture, faceAspect: number) {
+  const img = texture.image as { width: number; height: number } | undefined;
+  if (!img?.width || !img.height) return;
+  const imageAspect = img.width / img.height;
+  const rx = imageAspect > faceAspect ? faceAspect / imageAspect : 1;
+  const ry = imageAspect > faceAspect ? 1 : imageAspect / faceAspect;
+  texture.repeat.set(rx, ry);
+  texture.offset.set((1 - rx) / 2, (1 - ry) / 2);
+}
+
 export type CardMeshOptions = {
   loader: THREE.TextureLoader;
-  maxAnisotropy: number;
+  limits: TextureLimits;
   frontSrc: string;
   backSrc: string;
-  /** Carta deitada: largura e altura trocam; a textura não roda, só a mapeia no retângulo largo. */
+  /** Carta deitada: até a frente carregar, a malha é larga em vez de alta. */
   landscape?: boolean;
+  /** Espessura e cantos vêm do CARD_FORMATS. */
+  format?: CardFormat;
 };
 
 export type CardMeshHandle = {
@@ -78,27 +117,21 @@ export type CardMeshHandle = {
   dispose: () => void;
 };
 
-/** Constrói uma instância completa da carta (corpo + frente + verso). */
+/**
+ * Constrói uma instância completa da carta (corpo + frente + verso). A proporção segue a imagem
+ * da frente (limitada a ASPECT_MIN..ASPECT_MAX), com o lado maior sempre em CARD_HEIGHT; até ela
+ * carregar, usa a carta normal de pé ou deitada. O verso ajusta-se à frente sem esticar.
+ */
 export function buildCardMesh({
   loader,
-  maxAnisotropy,
+  limits,
   frontSrc,
   backSrc,
   landscape = false,
+  format = "raw",
 }: CardMeshOptions): CardMeshHandle {
+  const spec = cardFormatSpec(format);
   const group = new THREE.Group();
-
-  const width = landscape ? CARD_HEIGHT : CARD_WIDTH;
-  const height = landscape ? CARD_WIDTH : CARD_HEIGHT;
-  const shape = roundedCardShape(width, height);
-  const bodyGeometry = new THREE.ExtrudeGeometry(shape, {
-    depth: CARD_DEPTH,
-    // sem chanfro: o bevel criava um halo de luz a contornar a carta
-    bevelEnabled: false,
-    curveSegments: 16,
-    steps: 1,
-  });
-  bodyGeometry.translate(0, 0, -CARD_DEPTH / 2);
 
   const edgeMaterial = new THREE.MeshPhysicalMaterial({
     // preto mate, para desaparecer contra a moldura Topps
@@ -108,16 +141,7 @@ export function buildCardMesh({
     clearcoat: 0,
     transparent: true,
   });
-  const body = new THREE.Mesh(bodyGeometry, edgeMaterial);
-  group.add(body);
-
-  const frontTexture = loadCardTexture(loader, frontSrc, maxAnisotropy);
-  const backTexture = loadCardTexture(loader, backSrc, maxAnisotropy);
-  const faceGeometry = new THREE.ShapeGeometry(shape, 48);
-  normalizeUvs(faceGeometry, width, height);
-
   const frontMaterial = new THREE.MeshPhysicalMaterial({
-    map: frontTexture,
     roughness: 0.3,
     metalness: 0.02,
     clearcoat: 0.72,
@@ -126,7 +150,6 @@ export function buildCardMesh({
     transparent: true,
   });
   const backMaterial = new THREE.MeshPhysicalMaterial({
-    map: backTexture,
     roughness: 0.38,
     metalness: 0.01,
     clearcoat: 0.54,
@@ -135,22 +158,56 @@ export function buildCardMesh({
     transparent: true,
   });
 
-  const front = new THREE.Mesh(faceGeometry, frontMaterial);
-  front.position.z = CARD_DEPTH / 2 + 0.0016;
-  group.add(front);
-
-  const backGeometry = faceGeometry.clone();
-  const back = new THREE.Mesh(backGeometry, backMaterial);
-  back.position.z = -CARD_DEPTH / 2 - 0.0016;
+  const body = new THREE.Mesh(new THREE.BufferGeometry(), edgeMaterial);
+  const front = new THREE.Mesh(new THREE.BufferGeometry(), frontMaterial);
+  const back = new THREE.Mesh(new THREE.BufferGeometry(), backMaterial);
   back.rotation.y = Math.PI;
-  group.add(back);
+  group.add(body, front, back);
+
+  let faceAspect = landscape ? CARD_HEIGHT / CARD_WIDTH : CARD_WIDTH / CARD_HEIGHT;
+
+  const reshape = (aspect: number) => {
+    faceAspect = THREE.MathUtils.clamp(aspect, ASPECT_MIN, ASPECT_MAX);
+    const width = faceAspect <= 1 ? CARD_HEIGHT * faceAspect : CARD_HEIGHT;
+    const height = faceAspect <= 1 ? CARD_HEIGHT : CARD_HEIGHT / faceAspect;
+    const short = Math.min(width, height);
+    const depth = spec.depthRatio * short;
+    const shape = roundedCardShape(width, height, spec.cornerRadius * short);
+
+    const bodyGeometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      // sem chanfro: o bevel criava um halo de luz a contornar a carta
+      bevelEnabled: false,
+      curveSegments: 16,
+      steps: 1,
+    });
+    bodyGeometry.translate(0, 0, -depth / 2);
+    const faceGeometry = new THREE.ShapeGeometry(shape, 48);
+    normalizeUvs(faceGeometry, width, height);
+
+    for (const mesh of [body, front, back]) mesh.geometry.dispose();
+    body.geometry = bodyGeometry;
+    front.geometry = faceGeometry;
+    back.geometry = faceGeometry.clone();
+    front.position.z = depth / 2 + 0.0016;
+    back.position.z = -depth / 2 - 0.0016;
+  };
+  reshape(faceAspect);
+
+  const backTexture = loadCardTexture(loader, backSrc, limits, (t) => coverFit(t, faceAspect));
+  const frontTexture = loadCardTexture(loader, frontSrc, limits, (t) => {
+    const img = t.image as { width: number; height: number };
+    reshape(img.width / img.height);
+    coverFit(t, faceAspect);
+    coverFit(backTexture, faceAspect);
+  });
+  frontMaterial.map = frontTexture;
+  backMaterial.map = backTexture;
 
   const dispose = () => {
     frontTexture.dispose();
     backTexture.dispose();
-    faceGeometry.dispose();
-    backGeometry.dispose();
-    bodyGeometry.dispose();
+    for (const mesh of [body, front, back]) mesh.geometry.dispose();
     frontMaterial.dispose();
     backMaterial.dispose();
     edgeMaterial.dispose();

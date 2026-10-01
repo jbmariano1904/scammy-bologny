@@ -1,5 +1,6 @@
 import type { Card } from "@/lib/cards";
 import { displayTitle } from "@/lib/cards";
+import type { CardFormat } from "@/lib/cardFormats";
 import { resolveVaultEmblem } from "./vaultEmblems";
 
 export type VaultCard = {
@@ -25,6 +26,8 @@ export type VaultCard = {
   isNfs: boolean;
   /** Carta deitada — a cena usa a malha larga. */
   landscape?: boolean;
+  /** Formato da peça (raw/slab): espessura e cantos da malha. */
+  format: CardFormat;
 };
 
 /**
@@ -80,6 +83,7 @@ function toVaultCard(card: Card): VaultCard {
     emblemUrl: resolveVaultEmblem({ vaultEmblemUrl: card.vault_emblem_url, team, collection }),
     isNfs: card.is_nfs,
     landscape: card.orientation === "landscape",
+    format: card.card_format,
   };
 }
 

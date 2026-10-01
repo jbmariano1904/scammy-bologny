@@ -5,6 +5,7 @@ import {
   buildCardMesh,
   createCardCamera,
   createCardLights,
+  textureLimits,
   type CardMeshHandle,
 } from "./cardMesh";
 import {
@@ -130,15 +131,16 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
 
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
-    const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+    const limits = textureLimits(renderer);
 
     const runtimes: CardRuntime[] = cards.map((card, index) => {
       const handle = buildCardMesh({
         loader,
-        maxAnisotropy,
+        limits,
         frontSrc: card.frontImage,
         backSrc: card.backImage,
         landscape: card.landscape,
+        format: card.format,
       });
       handle.group.userData.spin = 0;
       scene.add(handle.group);
