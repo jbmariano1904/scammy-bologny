@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { VAULT_BASE_GRADIENT } from "./vaultBase";
 
 type Phase = "loading" | "blocked" | "playing" | "closing" | "done";
 
@@ -200,9 +201,12 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
   // ganhar à navbar, que também estava a desenhar-se por cima.
   const overlay = (
     <div
-      className="fixed inset-0 z-[60] cursor-pointer overflow-hidden bg-black"
+      className="fixed inset-0 z-[60] cursor-pointer overflow-hidden"
       onClick={handleClick}
       style={{
+        // The vault's own base gradient, not black: the bars around the video and the final
+        // crossfade then sit on the same red as the page underneath.
+        background: VAULT_BASE_GRADIENT,
         opacity: phase === "closing" ? 0 : 1,
         transition: `opacity ${CROSSFADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
       }}
@@ -214,7 +218,7 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
         muted
         playsInline
         // `contain`, not `cover`: the door is framed tight in the source, and cropping it to
-        // fill a wide viewport left only the bolts on screen. The container is already black.
+        // fill a wide viewport left only the bolts on screen. The container carries the vault red.
         className="absolute inset-0 h-full w-full object-contain"
       />
 
