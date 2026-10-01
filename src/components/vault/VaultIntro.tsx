@@ -6,6 +6,8 @@ type Phase = "loading" | "blocked" | "playing" | "closing" | "done";
 
 const CROSSFADE_MS = 700;
 const CROSSFADE_LEAD_S = 0.6;
+/** The video itself fades out first, so only the vault gradient is left when the layer fades. */
+const VIDEO_FADE_MS = 500;
 const SAFETY_TIMEOUT_MS = 16000;
 /** Quanto esperamos pelo vídeo antes de assumir que o browser o bloqueou. */
 const STALL_GRACE_MS = 1400;
@@ -18,6 +20,7 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
   const dataReadyRef = useRef(dataReady);
   dataReadyRef.current = dataReady;
   const endedRef = useRef(false);
+  const [videoFading, setVideoFading] = useState(false);
 
   const setPhaseBoth = (next: Phase) => {
     phaseRef.current = next;
@@ -92,15 +95,23 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
       }
     }, STALL_GRACE_MS);
 
+    // Fim: primeiro o vídeo desvanece sozinho (sobre o gradiente do vault, que é o fundo da
+    // camada), e só depois a camada. O vídeo comprime o gradiente na sua faixa 16:9 e a camada
+    // estica-o ao ecrã inteiro; num ecrã estreito os dois não coincidem nas bordas da faixa, e
+    // sem isto via-se uma banda durante o crossfade. Começa VIDEO_FADE_MS antes do ponto onde a
+    // camada sempre começou a fechar, para a duração total da intro não mudar.
+    let videoFadeTimer = 0;
     const onTimeUpdate = () => {
       const duration = video.duration || 0;
       if (duration > 0) setProgress(Math.min(1, video.currentTime / duration));
       if (
         phaseRef.current === "playing" &&
         duration > 0 &&
-        video.currentTime > duration - CROSSFADE_LEAD_S
+        !videoFadeTimer &&
+        video.currentTime > duration - CROSSFADE_LEAD_S - VIDEO_FADE_MS / 1000
       ) {
-        closeAndUnmount();
+        setVideoFading(true);
+        videoFadeTimer = window.setTimeout(closeAndUnmount, VIDEO_FADE_MS);
       }
     };
     const onEnded = finishWhenReady;
@@ -139,6 +150,7 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearTimeout(safety);
       window.clearTimeout(stallCheck);
+      window.clearTimeout(videoFadeTimer);
       document.body.style.overflow = "";
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -220,6 +232,10 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
         // `contain`, not `cover`: the door is framed tight in the source, and cropping it to
         // fill a wide viewport left only the bolts on screen. The container carries the vault red.
         className="absolute inset-0 h-full w-full object-contain"
+        style={{
+          opacity: videoFading ? 0 : 1,
+          transition: `opacity ${VIDEO_FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+        }}
       />
 
       {/* Nada de preto sem explicação: quando o browser recusa o autoplay, o ecrã diz o que é e
