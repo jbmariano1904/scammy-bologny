@@ -49,6 +49,11 @@ function absUrl(url: string): string {
   return `${SITE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
+/** Endereço canónico da carta: sempre o domínio público, seja qual for o host que serviu a página. */
+function cardPageUrl(slug: string): string {
+  return `${SITE_URL}/card/${slug}`;
+}
+
 function ogImageUrl(slug: string): string {
   const base = typeof window !== "undefined" ? window.location.origin : SITE_URL;
   return `${base}/og/card/${slug}`;
@@ -75,6 +80,7 @@ export const Route = createFileRoute("/card/$slug")({
           },
           { property: "og:description", content: loaderData.card.description },
           { property: "og:type", content: "product" },
+          { property: "og:url", content: cardPageUrl(loaderData.card.slug) },
           { property: "og:image", content: ogImageUrl(loaderData.card.slug) },
           { property: "og:image:width", content: "1200" },
           { property: "og:image:height", content: "630" },
@@ -88,6 +94,7 @@ export const Route = createFileRoute("/card/$slug")({
           { name: "twitter:image", content: ogImageUrl(loaderData.card.slug) },
         ]
       : [],
+    links: loaderData ? [{ rel: "canonical", href: cardPageUrl(loaderData.card.slug) }] : [],
     scripts: loaderData
       ? [
           {
