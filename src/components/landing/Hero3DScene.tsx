@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, BlendFunction } from "postprocessing";
@@ -73,7 +73,14 @@ function createRoom(scene: THREE.Scene) {
   };
 }
 
-export function Hero3DScene({ className }: { className?: string }) {
+export function Hero3DScene({
+  className,
+  visibleRef,
+}: {
+  className?: string;
+  /** The loop only runs while this element is on screen: past it, opaque content covers the canvas. */
+  visibleRef?: RefObject<HTMLElement | null>;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -257,10 +264,12 @@ export function Hero3DScene({ className }: { className?: string }) {
 
     const clock = new THREE.Clock();
     let rafId = 0;
+    // Time only advances while the loop runs, so the logo resumes from the angle it stopped at.
+    let t = 0;
 
     function frame() {
       rafId = requestAnimationFrame(frame);
-      const t = clock.getElapsedTime();
+      t += clock.getDelta();
 
       logoGroup.rotation.y = reduced ? 0 : Math.sin(t * 0.24) * 0.62;
 
@@ -280,14 +289,39 @@ export function Hero3DScene({ className }: { className?: string }) {
       composer.render();
     }
 
+    // Nothing to draw while the hero is scrolled away or the tab is hidden.
+    let onScreen = true;
+    function sync() {
+      const run = onScreen && !document.hidden;
+      if (run && !rafId) {
+        clock.getDelta();
+        rafId = requestAnimationFrame(frame);
+      } else if (!run && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+    let io: IntersectionObserver | undefined;
+
     if (reduced) {
       composer.render();
     } else {
-      rafId = requestAnimationFrame(frame);
+      sync();
+      const visibleEl = visibleRef?.current;
+      if (visibleEl) {
+        io = new IntersectionObserver(([entry]) => {
+          onScreen = entry.isIntersecting;
+          sync();
+        });
+        io.observe(visibleEl);
+      }
+      document.addEventListener("visibilitychange", sync);
     }
 
     return () => {
       cancelAnimationFrame(rafId);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       resizeObserver.disconnect();
       composer.dispose();
       room.dispose();
@@ -297,7 +331,7 @@ export function Hero3DScene({ className }: { className?: string }) {
       renderer.dispose();
       container?.removeChild(renderer.domElement);
     };
-  }, []);
+  }, [visibleRef]);
 
   return <div ref={containerRef} className={className} aria-hidden="true" />;
 }

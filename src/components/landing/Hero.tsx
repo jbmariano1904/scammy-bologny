@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { availableCards, resolveImage, type Card } from "@/lib/cards";
 import { useSiteSettings } from "@/lib/siteSettings";
@@ -62,14 +63,18 @@ export function Hero({ allCards }: { allCards: Card[] }) {
   const tcgCard =
     allCards.find((c) => c.category === "tcg" && c.status === "available") ??
     allCards.find((c) => c.category === "tcg");
+  const sectionRef = useRef<HTMLElement>(null);
 
   return (
     <>
-      <Hero3DScene className="fixed inset-0 z-0" />
+      <Hero3DScene className="fixed inset-0 z-0" visibleRef={sectionRef} />
       <div className="landing-veil z-[2]" aria-hidden="true" />
       <div className="landing-vignette z-[2]" aria-hidden="true" />
 
-      <section className="relative z-[15] flex min-h-screen flex-col items-center px-6 pb-[8vh] pt-[13vh] pointer-events-none md:px-10">
+      <section
+        ref={sectionRef}
+        className="relative z-[15] flex min-h-screen flex-col items-center px-6 pb-[8vh] pt-[13vh] pointer-events-none md:px-10"
+      >
         <div
           className="landing-rise flex items-center justify-center gap-3.5"
           style={{ animationDelay: "150ms" }}
