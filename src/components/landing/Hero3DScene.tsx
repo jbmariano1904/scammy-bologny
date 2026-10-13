@@ -147,34 +147,34 @@ export function Hero3DScene({
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
       const SIZE = 3.05;
-      const LAYERS = 64;
-      const STEP = 0.0055;
+      // 32 layers over the same total depth as the original 64 × 0.0055. Fewer than this and the
+      // edge shows moiré bands mid-rotation (16–24 were tried).
+      const LAYERS = 32;
+      const STEP = (63 * 0.0055) / (LAYERS - 1);
       const geo = new THREE.PlaneGeometry(SIZE, SIZE);
-      logoDisposables.push(geo);
+      const frontMat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        transparent: true,
+        alphaTest: 0.5,
+        metalness: 0.85,
+        roughness: 0.16,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        envMapIntensity: 1.9,
+      });
+      // The back layers only show as the edge: one shared, opaque material (alphaTest does the
+      // cut-out), so they skip blending and are drawn front to back.
+      const backMat = new THREE.MeshStandardMaterial({
+        map: tex,
+        alphaTest: 0.5,
+        color: new THREE.Color(0.26, 0.038, 0.03),
+        metalness: 0.94,
+        roughness: 0.34,
+        envMapIntensity: 1.25,
+      });
+      logoDisposables.push(geo, frontMat, backMat);
       for (let i = 0; i < LAYERS; i++) {
-        const isFront = i === LAYERS - 1;
-        const mat: THREE.Material = isFront
-          ? new THREE.MeshPhysicalMaterial({
-              map: tex,
-              transparent: true,
-              alphaTest: 0.5,
-              metalness: 0.85,
-              roughness: 0.16,
-              clearcoat: 1,
-              clearcoatRoughness: 0.05,
-              envMapIntensity: 1.9,
-            })
-          : new THREE.MeshStandardMaterial({
-              map: tex,
-              transparent: true,
-              alphaTest: 0.5,
-              color: new THREE.Color(0.26, 0.038, 0.03),
-              metalness: 0.94,
-              roughness: 0.34,
-              envMapIntensity: 1.25,
-            });
-        logoDisposables.push(mat);
-        const mesh = new THREE.Mesh(geo, mat);
+        const mesh = new THREE.Mesh(geo, i === LAYERS - 1 ? frontMat : backMat);
         mesh.position.z = (i - (LAYERS - 1)) * STEP;
         logoGroup.add(mesh);
       }
