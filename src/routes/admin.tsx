@@ -77,6 +77,7 @@ import {
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { TestimonialsPanel } from "@/components/admin/TestimonialsPanel";
 import { SiteContentPanel } from "@/components/admin/SiteContentPanel";
+import { ThumbnailsTool } from "@/components/admin/ThumbnailsTool";
 import { MessagesPanel } from "@/components/admin/MessagesPanel";
 import { unreadContactCountQueryOptions } from "@/lib/contactMessages";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
@@ -478,6 +479,7 @@ function AdminDashboard({ email }: { email: string }) {
             </TabBtn>
           </div>
 
+          {tab === "content" && <ThumbnailsTool cards={cards} />}
           {tab === "content" && (
             <Suspense
               fallback={

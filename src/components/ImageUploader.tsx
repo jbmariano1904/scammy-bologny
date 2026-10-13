@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "@/lib/cards";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { MAX_LONG_EDGE, THUMB_LONG_EDGE, type CardFormat } from "@/lib/cardFormats";
-import { encodeImage, imageWarnings } from "@/lib/imageUpload";
+import { encodeImage, imageWarnings, loadImage } from "@/lib/imageUpload";
 
 const BUCKET = "card-images";
 
@@ -42,16 +42,6 @@ function readFileAsDataUrl(file: File): Promise<string> {
     r.onload = () => resolve(r.result as string);
     r.onerror = () => reject(r.error);
     r.readAsDataURL(file);
-  });
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
   });
 }
 

@@ -4,6 +4,7 @@ import {
   ASPECT_MIN,
   cardFormatSpec,
   LOW_RES_LONG_EDGE,
+  THUMB_LONG_EDGE,
   type CardFormat,
 } from "@/lib/cardFormats";
 
@@ -57,4 +58,28 @@ export async function encodeImage(
   let blob = await toBlob(canvas, "image/webp");
   if (blob.type !== "image/webp") blob = await toBlob(canvas, "image/jpeg");
   return { blob, width: canvas.width, height: canvas.height };
+}
+
+/** Loads an image with CORS, so its pixels can be read back from a canvas. */
+export function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Couldn't load the image"));
+    img.src = src;
+  });
+}
+
+/**
+ * The listing thumbnail of an existing photo: the whole image, long edge scaled down to
+ * THUMB_LONG_EDGE — the same encoding the uploader uses. WebP only, since it is stored as
+ * `<name>.w800.webp`.
+ */
+export async function makeThumb(src: string): Promise<Blob> {
+  const img = await loadImage(src);
+  const area = { x: 0, y: 0, width: img.naturalWidth, height: img.naturalHeight };
+  const { blob } = await encodeImage(img, area, THUMB_LONG_EDGE);
+  if (blob.type !== "image/webp") throw new Error("This browser can't encode WebP");
+  return blob;
 }
