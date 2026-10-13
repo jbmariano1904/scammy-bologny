@@ -27,6 +27,7 @@ export function VaultNav({
   pieceCount,
   introVh,
   pace,
+  stageH,
 }: {
   wrapperRef: React.RefObject<HTMLDivElement | null>;
   activeIndex: number;
@@ -34,17 +35,23 @@ export function VaultNav({
   pieceCount: number;
   introVh: number;
   pace: VaultPace;
+  stageH: number | null;
 }) {
   const scrollToChapter = useCallback(
     (index: number) => {
       const wrapper = wrapperRef.current;
       if (!wrapper) return;
       const clamped = Math.min(pieceCount - 1, Math.max(0, index));
-      const targetPx = chapterCenterScrollPx(clamped, window.innerHeight, introVh, pace.segVh);
+      const targetPx = chapterCenterScrollPx(
+        clamped,
+        stageH ?? window.innerHeight,
+        introVh,
+        pace.segVh,
+      );
       const top = wrapper.offsetTop + targetPx;
       window.scrollTo({ top, behavior: "smooth" });
     },
-    [wrapperRef, pieceCount, introVh, pace],
+    [wrapperRef, pieceCount, introVh, pace, stageH],
   );
 
   useEffect(() => {

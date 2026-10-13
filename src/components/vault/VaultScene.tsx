@@ -71,6 +71,8 @@ type VaultSceneProps = {
   wrapperRef: React.RefObject<HTMLDivElement | null>;
   introVh: number;
   pace: VaultPace;
+  /** Altura fixa do palco no telemóvel; `null` no PC, onde se usa o innerHeight. */
+  stageH: number | null;
   onStateChange: (state: VaultSceneState) => void;
 };
 
@@ -91,13 +93,15 @@ function setSpin(runtime: CardRuntime, value: number): void {
 }
 
 const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultScene(
-  { cards, wrapperRef, introVh, pace, onStateChange },
+  { cards, wrapperRef, introVh, pace, stageH, onStateChange },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
   // lido a cada frame: o ritmo muda (rodar o telemóvel) sem reconstruir a cena
   const paceRef = useRef(pace);
   paceRef.current = pace;
+  const stageHRef = useRef(stageH);
+  stageHRef.current = stageH;
   const closeRequestRef = useRef<() => void>(() => {});
   const pieceCount = cards.length;
 
@@ -327,7 +331,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
 
     const animate = () => {
       const bounds = wrapper.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
+      const viewportHeight = stageHRef.current ?? window.innerHeight;
       const { segVh, damping } = paceRef.current;
       const totalHeight = wrapperHeightPx(viewportHeight, pieceCount, introVh, segVh);
       const localScrolled = THREE.MathUtils.clamp(-bounds.top, 0, totalHeight - viewportHeight);

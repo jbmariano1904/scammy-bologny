@@ -34,15 +34,35 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
   }, []);
   const introDone = introState === "done";
   // Começa no ritmo do PC (é o que o servidor desenha) e passa ao do telemóvel no cliente.
-  const [phone, setPhone] = useState(false);
+  //
+  // No telemóvel, a altura do palco (100lvh, que não muda com a barra de endereço) é medida
+  // uma vez e só volta a ser medida quando a largura muda (rodar o telemóvel). A barra a
+  // aparecer e a desaparecer muda o innerHeight a meio do scroll; se a cena o usasse, a peça
+  // saltava e podia até mudar de capítulo sem o utilizador mexer. `null` = PC, como sempre.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageH, setStageH] = useState<number | null>(null);
   useEffect(() => {
     const query = window.matchMedia(PHONE_QUERY);
-    const update = () => setPhone(query.matches);
+    let lastWidth = -1;
+    const update = () => {
+      if (!query.matches) {
+        lastWidth = -1;
+        setStageH(null);
+        return;
+      }
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      setStageH(stageRef.current?.getBoundingClientRect().height || window.innerHeight);
+    };
     update();
     query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    window.addEventListener("resize", update);
+    return () => {
+      query.removeEventListener("change", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
-  const pace = phone ? PHONE_PACE : DESKTOP_PACE;
+  const pace = stageH === null ? DESKTOP_PACE : PHONE_PACE;
   const [sceneState, setSceneState] = useState<VaultSceneState>(INITIAL_STATE);
 
   const handleStateChange = useCallback((next: VaultSceneState) => setSceneState(next), []);
@@ -50,6 +70,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
 
   const pieceCount = cards.length;
   const introVh = useMemo(() => introVhFor(pieceCount), [pieceCount]);
+  const wrapperVh = introVh + pieceCount * pace.segVh;
 
   const playerName = sceneState.activeCard?.player ?? cards[0]?.player ?? null;
   const activeEmblemUrl =
@@ -75,9 +96,9 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
       <div
         ref={wrapperRef}
         className="relative"
-        style={{ height: `${(introVh + pieceCount * pace.segVh) * 100}vh` }}
+        style={{ height: stageH === null ? `${wrapperVh * 100}vh` : `${wrapperVh * stageH}px` }}
       >
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
+        <div ref={stageRef} className="sticky top-0 h-screen w-full overflow-hidden phone:h-lvh">
           <VaultBackdrop playerName={playerName} emblemUrl={activeEmblemUrl} />
           <VaultScene
             ref={sceneRef}
@@ -85,6 +106,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             wrapperRef={wrapperRef}
             introVh={introVh}
             pace={pace}
+            stageH={stageH}
             onStateChange={handleStateChange}
           />
           <VaultCardOverlay card={overlayCard} revealStep={sceneState.revealStep} />
@@ -95,6 +117,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             pieceCount={pieceCount}
             introVh={introVh}
             pace={pace}
+            stageH={stageH}
           />
           {/* Inside the sticky stage, not fixed to the viewport: the stage clips it, so it can
               never end up drawn over the footer or whatever follows the vault. */}
