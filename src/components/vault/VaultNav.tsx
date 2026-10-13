@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from "react";
-import { chapterCenterScrollPx } from "./vaultMotion";
+import { chapterCenterScrollPx, type VaultPace } from "./vaultMotion";
 
 /** Acima disto, os traços mostram só as peças vizinhas mais a contagem. */
 const MANY_PIECES_THRESHOLD = 10;
@@ -26,23 +26,25 @@ export function VaultNav({
   showArrows,
   pieceCount,
   introVh,
+  pace,
 }: {
   wrapperRef: React.RefObject<HTMLDivElement | null>;
   activeIndex: number;
   showArrows: boolean;
   pieceCount: number;
   introVh: number;
+  pace: VaultPace;
 }) {
   const scrollToChapter = useCallback(
     (index: number) => {
       const wrapper = wrapperRef.current;
       if (!wrapper) return;
       const clamped = Math.min(pieceCount - 1, Math.max(0, index));
-      const targetPx = chapterCenterScrollPx(clamped, window.innerHeight, introVh);
+      const targetPx = chapterCenterScrollPx(clamped, window.innerHeight, introVh, pace.segVh);
       const top = wrapper.offsetTop + targetPx;
       window.scrollTo({ top, behavior: "smooth" });
     },
-    [wrapperRef, pieceCount, introVh],
+    [wrapperRef, pieceCount, introVh, pace],
   );
 
   useEffect(() => {

@@ -11,12 +11,12 @@ import {
 import {
   HOLD_A,
   HOLD_B,
-  SCROLL_DAMPING,
   decomposeScroll,
   plateauCurve,
   pauseProgress,
   scrollToTarget,
   wrapperHeightPx,
+  type VaultPace,
 } from "./vaultMotion";
 import type { VaultCard } from "./vaultCards";
 
@@ -70,6 +70,7 @@ type VaultSceneProps = {
   cards: VaultCard[];
   wrapperRef: React.RefObject<HTMLDivElement | null>;
   introVh: number;
+  pace: VaultPace;
   onStateChange: (state: VaultSceneState) => void;
 };
 
@@ -90,10 +91,13 @@ function setSpin(runtime: CardRuntime, value: number): void {
 }
 
 const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultScene(
-  { cards, wrapperRef, introVh, onStateChange },
+  { cards, wrapperRef, introVh, pace, onStateChange },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
+  // lido a cada frame: o ritmo muda (rodar o telemóvel) sem reconstruir a cena
+  const paceRef = useRef(pace);
+  paceRef.current = pace;
   const closeRequestRef = useRef<() => void>(() => {});
   const pieceCount = cards.length;
 
@@ -324,11 +328,12 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     const animate = () => {
       const bounds = wrapper.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
-      const totalHeight = wrapperHeightPx(viewportHeight, pieceCount, introVh);
+      const { segVh, damping } = paceRef.current;
+      const totalHeight = wrapperHeightPx(viewportHeight, pieceCount, introVh, segVh);
       const localScrolled = THREE.MathUtils.clamp(-bounds.top, 0, totalHeight - viewportHeight);
-      const target = scrollToTarget(localScrolled, viewportHeight, pieceCount, introVh);
+      const target = scrollToTarget(localScrolled, viewportHeight, pieceCount, introVh, segVh);
       lastTarget = target;
-      actual = THREE.MathUtils.lerp(actual, target, SCROLL_DAMPING);
+      actual = THREE.MathUtils.lerp(actual, target, damping);
 
       const { phase, chapterIndex, u } = decomposeScroll(actual, pieceCount);
       activeIndex = phase === "chapter" ? chapterIndex : -1;

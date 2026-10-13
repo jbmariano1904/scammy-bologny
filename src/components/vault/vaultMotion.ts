@@ -4,10 +4,18 @@
 export const PHONE_QUERY = "(pointer: coarse) and (max-aspect-ratio: 1/1)";
 
 export const INTRO_VH = 1.5;
-export const SEG_VH = 3.6;
 export const HOLD_A = 0.3;
 export const HOLD_B = 0.7;
-export const SCROLL_DAMPING = 0.075;
+
+/**
+ * Ritmo do scroll: quantos ecrãs ocupa cada peça e quão depressa a cena segue o scroll. No
+ * telemóvel, cada swipe tem de valer mais e a carta tem de acompanhar o dedo. A pausa
+ * (HOLD_A/HOLD_B) e a cascata de texto são frações da peça, por isso mantêm as proporções.
+ * Cena, navegação e altura do wrapper leem todos o mesmo objeto.
+ */
+export type VaultPace = { segVh: number; damping: number };
+export const DESKTOP_PACE: VaultPace = { segVh: 3.6, damping: 0.075 };
+export const PHONE_PACE: VaultPace = { segVh: 2.2, damping: 0.12 };
 
 export function easeInOut(t: number): number {
   const clamped = Math.min(1, Math.max(0, t));
@@ -42,9 +50,10 @@ export function scrollToTarget(
   viewportHeight: number,
   pieceCount: number,
   introVh: number,
+  segVh: number,
 ): number {
   const introPx = introVh * viewportHeight;
-  const segPx = SEG_VH * viewportHeight;
+  const segPx = segVh * viewportHeight;
   if (introPx > 0 && localScrolledPx < introPx) {
     return localScrolledPx / introPx;
   }
@@ -59,9 +68,10 @@ export function chapterCenterScrollPx(
   index: number,
   viewportHeight: number,
   introVh: number,
+  segVh: number,
 ): number {
   const introPx = introVh * viewportHeight;
-  const segPx = SEG_VH * viewportHeight;
+  const segPx = segVh * viewportHeight;
   const midU = (HOLD_A + HOLD_B) / 2;
   return introPx + index * segPx + midU * segPx;
 }
@@ -70,8 +80,9 @@ export function wrapperHeightPx(
   viewportHeight: number,
   pieceCount: number,
   introVh: number,
+  segVh: number,
 ): number {
-  return (introVh + pieceCount * SEG_VH) * viewportHeight;
+  return (introVh + pieceCount * segVh) * viewportHeight;
 }
 
 /** actual → { phase, chapterIndex, u } */

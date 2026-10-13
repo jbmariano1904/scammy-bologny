@@ -8,7 +8,7 @@ import { VaultNav } from "./VaultNav";
 import VaultScene, { type VaultSceneHandle, type VaultSceneState } from "./VaultScene";
 import type { VaultCard } from "./vaultCards";
 import { VAULT_EMBLEM_DEFAULT } from "./vaultEmblems";
-import { SEG_VH, introVhFor } from "./vaultMotion";
+import { DESKTOP_PACE, PHONE_PACE, PHONE_QUERY, introVhFor } from "./vaultMotion";
 
 const INITIAL_STATE: VaultSceneState = {
   phase: "showcase",
@@ -33,6 +33,16 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
     setIntroState(introAlreadyPlayedThisSession() ? "done" : "show");
   }, []);
   const introDone = introState === "done";
+  // Começa no ritmo do PC (é o que o servidor desenha) e passa ao do telemóvel no cliente.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia(PHONE_QUERY);
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const pace = phone ? PHONE_PACE : DESKTOP_PACE;
   const [sceneState, setSceneState] = useState<VaultSceneState>(INITIAL_STATE);
 
   const handleStateChange = useCallback((next: VaultSceneState) => setSceneState(next), []);
@@ -65,7 +75,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
       <div
         ref={wrapperRef}
         className="relative"
-        style={{ height: `${(introVh + pieceCount * SEG_VH) * 100}vh` }}
+        style={{ height: `${(introVh + pieceCount * pace.segVh) * 100}vh` }}
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           <VaultBackdrop playerName={playerName} emblemUrl={activeEmblemUrl} />
@@ -74,6 +84,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             cards={cards}
             wrapperRef={wrapperRef}
             introVh={introVh}
+            pace={pace}
             onStateChange={handleStateChange}
           />
           <VaultCardOverlay card={overlayCard} revealStep={sceneState.revealStep} />
@@ -83,6 +94,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             showArrows={sceneState.showArrows && pieceCount > 1}
             pieceCount={pieceCount}
             introVh={introVh}
+            pace={pace}
           />
           {/* Inside the sticky stage, not fixed to the viewport: the stage clips it, so it can
               never end up drawn over the footer or whatever follows the vault. */}
