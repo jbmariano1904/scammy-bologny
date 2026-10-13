@@ -240,19 +240,18 @@ export function Hero3DScene({
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(
-      new EffectPass(
-        camera,
-        new BloomEffect({
-          blendFunction: BlendFunction.ADD,
-          mipmapBlur: true,
-          luminanceThreshold: 0.78,
-          luminanceSmoothing: 0.25,
-          intensity: 0.55,
-          radius: 0.5,
-        }),
-      ),
-    );
+    const bloom = new BloomEffect({
+      blendFunction: BlendFunction.ADD,
+      mipmapBlur: true,
+      luminanceThreshold: 0.78,
+      luminanceSmoothing: 0.25,
+      intensity: 0.55,
+      radius: 0.5,
+    });
+    // Half-resolution bloom. With mipmapBlur, resolutionScale is ignored and the blur chain
+    // already starts at half size: only the luminance threshold pass ran at full size.
+    bloom.luminancePass.resolution.scale = 0.5;
+    composer.addPass(new EffectPass(camera, bloom));
 
     // Same format as the composer's own buffer (8-bit sRGB), so the room comes out unchanged.
     const roomRT = composer.inputBuffer.clone();
