@@ -19,8 +19,8 @@ type TradingCard3DProps = {
 export default function TradingCard3D({
   className = "",
   scrollDriven = true,
-  frontSrc = "/cards/prestianni-front.png",
-  backSrc = "/cards/prestianni-back.png",
+  frontSrc = "/cards/prestianni-front.webp",
+  backSrc = "/cards/prestianni-back.webp",
   rotationY = null,
 }: TradingCard3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);

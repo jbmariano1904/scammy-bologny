@@ -144,7 +144,7 @@ export function Navbar() {
           className="flex shrink-0 items-center opacity-90 transition-opacity hover:opacity-100"
         >
           <img
-            src="/brand/scammy-text.png"
+            src="/brand/scammy-text-nav.webp"
             alt="Scammy Collectors"
             className="hidden h-7 w-auto sm:block xl:h-8"
           />

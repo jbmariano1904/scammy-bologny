@@ -243,7 +243,7 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
       {phase === "blocked" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-black/70 px-6 text-center">
           <img
-            src="/brand/scammy-text.png"
+            src="/brand/scammy-text.webp"
             alt="Scammy Collectors"
             className="h-auto w-44 md:w-56"
           />
@@ -277,7 +277,11 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
       </button>
 
       <div className="absolute bottom-10 left-1/2 flex w-64 -translate-x-1/2 flex-col items-center gap-4 md:w-80">
-        <img src="/brand/scammy-text.png" alt="Scammy Collectors" className="h-auto w-40 md:w-52" />
+        <img
+          src="/brand/scammy-text.webp"
+          alt="Scammy Collectors"
+          className="h-auto w-40 md:w-52"
+        />
         <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
           <div
             className="h-full rounded-full bg-[var(--neon-bright)]"

@@ -14,14 +14,14 @@
  */
 
 export const VAULT_EMBLEM_BY_TEAM: Record<string, string> = {
-  "SL Benfica": "/brand/benfica.png",
+  "SL Benfica": "/brand/benfica.webp",
 };
 
 export const VAULT_EMBLEM_BY_COLLECTION: Record<string, string> = {
   // ex.: "Pokémon TCG": "/brand/pokemon.png",
 };
 
-export const VAULT_EMBLEM_DEFAULT = "/brand/scammy-mark.png";
+export const VAULT_EMBLEM_DEFAULT = "/brand/scammy-mark.webp";
 
 export function resolveVaultEmblem(card: {
   vaultEmblemUrl?: string | null;

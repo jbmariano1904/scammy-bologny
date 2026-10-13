@@ -37,7 +37,12 @@ function HeroPanel({
           />
         ) : (
           <div className="flex flex-col items-center gap-3 opacity-60">
-            <img src="/brand/scammy-mark.png" alt="" aria-hidden="true" className="h-14 w-14" />
+            <img
+              src="/brand/scammy-mark-128.webp"
+              alt=""
+              aria-hidden="true"
+              className="h-14 w-14"
+            />
             <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-[#9a9091]">
               Coming soon
             </span>

@@ -10,7 +10,7 @@ export function VaultEmptyState() {
           "radial-gradient(70% 52% at 50% 106%, rgba(150,16,20,.35), transparent 72%), linear-gradient(180deg, #2a080b 0%, #0a0203 100%)",
       }}
     >
-      <img src="/brand/scammy-text.png" alt="Scammy Collectors" className="h-auto w-48 md:w-64" />
+      <img src="/brand/scammy-text.webp" alt="Scammy Collectors" className="h-auto w-48 md:w-64" />
       <div className="divider-neon mt-8 h-px w-24" />
       <p className="font-vault-label mt-8 text-xs uppercase tracking-[0.4em] text-neon">
         The Vault
