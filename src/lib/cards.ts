@@ -153,9 +153,10 @@ export function resolveImage(url: string): string {
   return seedImageMap[url] ?? url;
 }
 
-// Only uploads made since thumbnails exist are WebP in the bucket; older JPG/PNG never had one,
-// so they aren't even tried.
-const THUMBABLE_RE = /(\/storage\/v1\/object\/public\/card-images\/.+?)(?<!\.w800)\.webp$/;
+// Any photo in the bucket can have one: uploads made since thumbnails exist get it on upload,
+// older JPG/PNG get it from the admin's "Generate thumbnails" (Site content). Always WebP.
+const THUMBABLE_RE =
+  /(\/storage\/v1\/object\/public\/card-images\/.+?)(?<!\.w800)\.(?:webp|jpe?g|png)$/i;
 
 /**
  * The 800px listing thumbnail uploaded next to the original (`<name>.w800.webp`), or the image
