@@ -89,13 +89,16 @@ export function Hero3DScene({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Phones: fewer pixels and no MSAA (the bloom pass already softens the edges).
+    const mobile = window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
+
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true });
     } catch {
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
