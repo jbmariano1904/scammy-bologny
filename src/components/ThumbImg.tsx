@@ -10,6 +10,8 @@ function fallBack(img: HTMLImageElement, full: string) {
 /**
  * A card image for listings: loads the small thumbnail and swaps to the original if it's
  * missing. The ref check covers an error that fired before hydration, which onError misses.
+ * Decodes off the main thread; the listings give it a fixed-ratio box, so it never shifts the
+ * layout (Football's masonry keeps each photo's natural height on purpose).
  */
 export function ThumbImg({
   src,
@@ -20,6 +22,7 @@ export function ThumbImg({
   const thumb = cardThumb(src);
   return (
     <img
+      decoding="async"
       {...rest}
       src={thumb}
       onError={(e) => fallBack(e.currentTarget, full)}
