@@ -12,7 +12,13 @@ const LOGO_TEXTURE_URL = "/brand/scammy-mark.webp";
  * metal itself bleed light — the room gives the space, the bloom gives the sheen.
  * Picked over a reflective-floor and a disc-behind-the-logo bloom alternative
  * during the SPEC-landing-completa.md investigation step.
+ *
+ * Nothing in the room moves, so its meshes live on ROOM_LAYER only: they're drawn once into a
+ * texture (see drawRoom) that every frame shows as the background. Lights sit on every layer,
+ * so the logo keeps exactly the same lighting.
  */
+const ROOM_LAYER = 1;
+
 function createRoom(scene: THREE.Scene) {
   RectAreaLightUniformsLib.init();
   const group = new THREE.Group();
@@ -20,6 +26,7 @@ function createRoom(scene: THREE.Scene) {
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x0a0607, roughness: 1, metalness: 0 });
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(44, 26), wallMat);
   wall.position.set(0, 2, -7);
+  wall.layers.set(ROOM_LAYER);
   group.add(wall);
 
   const floorMat = new THREE.MeshStandardMaterial({
@@ -30,6 +37,7 @@ function createRoom(scene: THREE.Scene) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 30), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, -3, -2);
+  floor.layers.set(ROOM_LAYER);
   group.add(floor);
 
   const keyPanel = new THREE.RectAreaLight(0xfff0e4, 46, 3.2, 1.8);
@@ -56,6 +64,8 @@ function createRoom(scene: THREE.Scene) {
   const keyPanelMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8), panelMat);
   keyPanelMesh.position.copy(keyPanel.position);
   keyPanelMesh.lookAt(0, -1.25, 0);
+  keyPanelMesh.layers.set(ROOM_LAYER);
+  for (const light of [keyPanel, kickPanel, fillPanel]) light.layers.enableAll();
   group.add(keyPanelMesh);
 
   scene.add(group);
@@ -222,7 +232,9 @@ export function Hero3DScene({
     const back = new THREE.PointLight(0xff7a4a, 6, 10, 2);
     back.position.set(0, 0.6, -2.2);
     scene.add(back);
-    scene.add(new THREE.HemisphereLight(0x241c1d, 0x060405, 0.34));
+    const hemi = new THREE.HemisphereLight(0x241c1d, 0x060405, 0.34);
+    scene.add(hemi);
+    for (const light of [key, kick, fill, back, hemi]) light.layers.enableAll();
 
     const room = createRoom(scene);
 
@@ -242,6 +254,21 @@ export function Hero3DScene({
       ),
     );
 
+    // Same format as the composer's own buffer (8-bit sRGB), so the room comes out unchanged.
+    const roomRT = composer.inputBuffer.clone();
+    function drawRoom() {
+      const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+      roomRT.setSize(size.x, size.y);
+      scene.background = null;
+      camera.layers.set(ROOM_LAYER);
+      renderer.setRenderTarget(roomRT);
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      camera.layers.set(0);
+      scene.background = roomRT.texture;
+    }
+
     let lastWidth = -1;
 
     function resize() {
@@ -252,14 +279,18 @@ export function Hero3DScene({
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       // Mobile browsers fire resize when the address bar hides/shows on scroll —
-      // that only changes height, so skip re-laying-out the logo unless the
-      // width crossed the small-screen breakpoint. Otherwise it visibly "jumps".
+      // that only changes height, so skip re-laying-out the logo (and redrawing the
+      // room) unless the width changed. Otherwise it visibly "jumps".
       if (width === lastWidth) return;
       lastWidth = width;
       const small = width < 1080;
       logoGroup.scale.setScalar(small ? 0.6 : 0.86);
       logoGroup.position.y = small ? 0.1 : -1.25;
       camera.position.z = small ? 12.5 : 10.6;
+      key.target.position.copy(logoGroup.position);
+      kick.target.position.copy(logoGroup.position);
+      fill.target.position.copy(logoGroup.position);
+      drawRoom();
     }
     resize();
     const resizeObserver = new ResizeObserver(resize);
@@ -275,10 +306,6 @@ export function Hero3DScene({
       t += clock.getDelta();
 
       logoGroup.rotation.y = reduced ? 0 : Math.sin(t * 0.24) * 0.62;
-
-      key.target.position.copy(logoGroup.position);
-      kick.target.position.copy(logoGroup.position);
-      fill.target.position.copy(logoGroup.position);
 
       if (!reduced) {
         const arr = dustGeo.attributes.position.array as Float32Array;
@@ -327,6 +354,7 @@ export function Hero3DScene({
       document.removeEventListener("visibilitychange", sync);
       resizeObserver.disconnect();
       composer.dispose();
+      roomRT.dispose();
       room.dispose();
       logoDisposables.forEach((d) => d.dispose());
       dustGeo.dispose();
