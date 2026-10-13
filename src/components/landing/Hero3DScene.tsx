@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, BlendFunction } from "postprocessing";
 
-const LOGO_TEXTURE_URL = "/brand/scammy-mark.png";
+const LOGO_TEXTURE_URL = "/brand/scammy-mark.webp";
 
 /**
  * Background: a real room (back wall + floor lit by RectAreaLight panels) so the
