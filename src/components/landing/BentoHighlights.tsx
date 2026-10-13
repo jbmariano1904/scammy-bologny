@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { resolveImage, type Card } from "@/lib/cards";
+import { resolveImage, type Card, squish } from "@/lib/cards";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Reveal } from "./Reveal";
 
@@ -38,7 +38,7 @@ function BentoCell({
         <div className="absolute inset-0 bg-[#040304]/55" />
         <img
           src={resolveImage(card.image_url)}
-          alt={card.title}
+          alt={squish(card.title)}
           width={640}
           height={853}
           className="absolute inset-0 h-full w-full object-contain p-4 drop-shadow-[0_20px_40px_rgba(0,0,0,.7)] transition-transform duration-[1200ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] group-hover:scale-105 md:p-5"

@@ -11,6 +11,7 @@ import {
   cardLink,
   resolveImage,
   type Card,
+  squish,
 } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
@@ -56,7 +57,11 @@ export function CardFiche({
       {!diving && (
         <section className="sec" style={{ borderTop: "none", paddingTop: 34 }}>
           <div className="stillbox">
-            <img className="card-flight" src={resolveImage(card.image_url)} alt={card.title} />
+            <img
+              className="card-flight"
+              src={resolveImage(card.image_url)}
+              alt={squish(card.title)}
+            />
           </div>
         </section>
       )}

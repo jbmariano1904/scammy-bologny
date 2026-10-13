@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
-import { resolveImage, type Card } from "@/lib/cards";
+import { resolveImage, type Card, squish } from "@/lib/cards";
 
 function useDampedPointer() {
   const mx = useMotionValue(0);
@@ -41,7 +41,11 @@ function ParallaxCard({
   rimEnd?: boolean;
 }) {
   const x = useTransform(sx, [-1, 1], invert ? [range, -range] : [-range, range]);
-  const y = useTransform(sy, [-1, 1], invert ? [range * 0.6, -range * 0.6] : [-range * 0.6, range * 0.6]);
+  const y = useTransform(
+    sy,
+    [-1, 1],
+    invert ? [range * 0.6, -range * 0.6] : [-range * 0.6, range * 0.6],
+  );
 
   return (
     <motion.div style={{ x, y }} className={className}>
@@ -52,7 +56,7 @@ function ParallaxCard({
       >
         <img
           src={resolveImage(card.image_url)}
-          alt={card.title}
+          alt={squish(card.title)}
           width={480}
           height={640}
           className={`aspect-[3/4] w-full object-cover ${imgClassName ?? ""}`}

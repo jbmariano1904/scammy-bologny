@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
-import { availableCards, type Card } from "@/lib/cards";
+import { availableCards, type Card, squish } from "@/lib/cards";
 import { ThumbImg } from "@/components/ThumbImg";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { Hero3DScene } from "./Hero3DScene";
@@ -33,7 +33,7 @@ function HeroPanel({
         {card ? (
           <ThumbImg
             src={card.image_url}
-            alt={card.title}
+            alt={squish(card.title)}
             className="w-1/2 rounded-[5px] shadow-[0_26px_54px_-20px_rgba(0,0,0,.95),0_0_0_1px_rgba(255,255,255,.09)] transition-transform duration-[850ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)]"
           />
         ) : (

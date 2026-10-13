@@ -146,7 +146,7 @@ const seedImageMap: Record<string, string> = {
  * "Jean-Pierre" and "Mini-Box" stay as they are. Display only — never write this back.
  */
 export function displayTitle(title: string): string {
-  return title.replace(/\s+-\s+/g, " | ");
+  return squish(title.replace(/\s+-\s+/g, " | "));
 }
 
 /** Junta espaços repetidos e corta os das pontas. Só na apresentação: a base de dados fica igual. */

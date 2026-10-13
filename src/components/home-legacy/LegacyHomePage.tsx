@@ -14,7 +14,7 @@ import { LogoMark } from "@/components/Logo";
 import { ShopSearch } from "@/components/ShopSearch";
 import { SoldTicker } from "@/components/SoldTicker";
 import { TestimonialsStrip } from "@/components/TestimonialsStrip";
-import { availableCards, cardsQueryOptions, recentlySold, resolveImage } from "@/lib/cards";
+import { availableCards, cardsQueryOptions, recentlySold, resolveImage, squish } from "@/lib/cards";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
 import heroBg from "@/assets/hero-bg.png";
@@ -237,7 +237,7 @@ export function LegacyHomePage() {
                   >
                     <img
                       src={resolveImage(c.image_url)}
-                      alt={c.title}
+                      alt={squish(c.title)}
                       loading="lazy"
                       width={768}
                       height={1024}

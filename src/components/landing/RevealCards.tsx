@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { cardParallel, resolveImage, type Card } from "@/lib/cards";
+import { cardParallel, resolveImage, type Card, squish } from "@/lib/cards";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Reveal } from "./Reveal";
 
@@ -16,7 +16,7 @@ function RevealCard({ card, index }: { card: Card; index: number }) {
       >
         <img
           src={resolveImage(card.image_url)}
-          alt={card.title}
+          alt={squish(card.title)}
           width={480}
           height={640}
           className="h-full w-full object-cover transition-transform duration-[800ms] [transition-timing-function:cubic-bezier(.22,1,.28,1)] group-hover:scale-105 group-hover:-translate-y-[2%]"
@@ -32,9 +32,7 @@ function RevealCard({ card, index }: { card: Card; index: number }) {
           </h3>
         </div>
 
-        <div
-          className="absolute inset-x-0 bottom-0 translate-y-full bg-[oklch(0.08_0.005_20/0.96)] backdrop-blur-xl border-t border-[oklch(0.58_0.24_25/0.25)] p-4 transition-transform duration-[800ms] [transition-timing-function:cubic-bezier(.22,1,.28,1)] group-hover:translate-y-0"
-        >
+        <div className="absolute inset-x-0 bottom-0 translate-y-full bg-[oklch(0.08_0.005_20/0.96)] backdrop-blur-xl border-t border-[oklch(0.58_0.24_25/0.25)] p-4 transition-transform duration-[800ms] [transition-timing-function:cubic-bezier(.22,1,.28,1)] group-hover:translate-y-0">
           <p className="font-landing-mono text-[10px] uppercase tracking-widest text-muted-foreground">
             {card.collection ?? card.team}
           </p>

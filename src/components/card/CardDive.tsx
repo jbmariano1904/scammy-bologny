@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { ExternalLink } from "lucide-react";
-import { displayTitle, cardLink, resolveImage, type Card } from "@/lib/cards";
+import { displayTitle, cardLink, resolveImage, type Card, squish } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
 import { ASPECT_MAX, ASPECT_MIN } from "@/lib/cardFormats";
@@ -151,7 +151,7 @@ export function CardDive({ card }: { card: Card }) {
               ref={imgRef}
               src={resolveImage(flipped && backImage ? backImage : card.image_url)}
               onLoad={(e) => measure(e.currentTarget)}
-              alt={card.title}
+              alt={squish(card.title)}
               className="card-flight absolute inset-0 h-full w-full object-cover will-change-transform"
             />
             <div

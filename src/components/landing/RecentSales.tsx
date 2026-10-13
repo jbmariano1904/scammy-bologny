@@ -1,4 +1,4 @@
-import { resolveImage, type Card } from "@/lib/cards";
+import { resolveImage, type Card, squish } from "@/lib/cards";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Reveal } from "./Reveal";
 
@@ -15,7 +15,7 @@ export function RecentSales({ cards }: { cards: Card[] }) {
               <div className="flex items-center gap-4 px-5 py-4">
                 <img
                   src={resolveImage(card.image_url)}
-                  alt={card.title}
+                  alt={squish(card.title)}
                   width={56}
                   height={74}
                   className="h-[74px] w-14 shrink-0 rounded-md object-cover border border-border/60"
