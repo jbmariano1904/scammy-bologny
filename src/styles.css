@@ -199,6 +199,8 @@
 }
 
 @custom-variant dark (&:is(.dark *));
+/* Telemóvel = ecrã de toque na vertical. A mesma condição que PHONE_QUERY (vault/vaultMotion.ts). */
+@custom-variant phone (@media (pointer: coarse) and (max-aspect-ratio: 1/1));
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);

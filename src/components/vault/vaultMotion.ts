@@ -1,5 +1,8 @@
 /** Constantes e curvas do motor de scroll do vault, partilhadas entre a cena 3D e a navegação. */
 
+/** Telemóvel = ecrã de toque na vertical. Igual à variante `phone:` do styles.css. */
+export const PHONE_QUERY = "(pointer: coarse) and (max-aspect-ratio: 1/1)";
+
 export const INTRO_VH = 1.5;
 export const SEG_VH = 3.6;
 export const HOLD_A = 0.3;

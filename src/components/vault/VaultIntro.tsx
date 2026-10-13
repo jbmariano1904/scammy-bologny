@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { VAULT_BASE_GRADIENT } from "./vaultBase";
+import { PHONE_QUERY } from "./vaultMotion";
 
 type Phase = "loading" | "blocked" | "playing" | "closing" | "done";
 
@@ -39,6 +40,9 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
     video.defaultMuted = true;
     video.muted = true;
     video.volume = 0;
+    // O ficheiro escolhe-se aqui, antes de o vídeo começar a carregar, e nunca se troca a meio:
+    // no telemóvel na vertical, o recorte vertical do mesmo vídeo enche o ecrã; no resto, o 16:9.
+    video.src = window.matchMedia(PHONE_QUERY).matches ? "/vault-mobile.mp4" : "/vault.mp4";
 
     // O atributo `autoplay` pode arrancar o vídeo sem passar pelo nosso play(). Se isso acontecer
     // depois de já termos desistido, tiramos o convite do ecrã — o vídeo está mesmo a tocar.
@@ -225,13 +229,13 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
     >
       <video
         ref={videoRef}
-        src="/vault.mp4"
         autoPlay
         muted
         playsInline
         // `contain`, not `cover`: the door is framed tight in the source, and cropping it to
         // fill a wide viewport left only the bolts on screen. The container carries the vault red.
-        className="absolute inset-0 h-full w-full object-contain"
+        // On a phone in portrait the vertical cut (vault-mobile.mp4) is made to fill the screen.
+        className="absolute inset-0 h-full w-full object-contain phone:object-cover"
         style={{
           opacity: videoFading ? 0 : 1,
           transition: `opacity ${VIDEO_FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
@@ -271,12 +275,12 @@ export function VaultIntro({ dataReady, onDone }: { dataReady: boolean; onDone: 
           e.stopPropagation();
           skipNow();
         }}
-        className="absolute right-5 top-5 rounded-full border border-[rgba(255,255,255,0.18)] bg-black/50 px-5 py-2.5 text-[10px] uppercase tracking-[0.2em] text-[#968c8d] backdrop-blur transition-colors duration-500 hover:border-[#ff2d1a] hover:text-white md:right-8 md:top-8"
+        className="absolute right-5 top-5 rounded-full phone:right-[calc(1.25rem+env(safe-area-inset-right))] phone:top-[calc(1.25rem+env(safe-area-inset-top))] phone:py-3.5 border border-[rgba(255,255,255,0.18)] bg-black/50 px-5 py-2.5 text-[10px] uppercase tracking-[0.2em] text-[#968c8d] backdrop-blur transition-colors duration-500 hover:border-[#ff2d1a] hover:text-white md:right-8 md:top-8"
       >
         Skip intro ↦
       </button>
 
-      <div className="absolute bottom-10 left-1/2 flex w-64 -translate-x-1/2 flex-col items-center gap-4 md:w-80">
+      <div className="absolute bottom-10 left-1/2 flex phone:bottom-[calc(2.5rem+env(safe-area-inset-bottom))] w-64 -translate-x-1/2 flex-col items-center gap-4 md:w-80">
         <img
           src="/brand/scammy-text.webp"
           alt="Scammy Collectors"
