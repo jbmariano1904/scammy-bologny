@@ -118,7 +118,7 @@ export function VaultCardOverlay({
       </div>
 
       <div
-        className={`absolute bottom-[9%] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 transition-all duration-500 ${
+        className={`absolute bottom-[9%] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 transition-all duration-500 phone:bottom-[calc(9%+100lvh-100dvh)] ${
           revealStep >= 5 ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
         }`}
         style={{ transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" }}

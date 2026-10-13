@@ -109,7 +109,12 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             stageH={stageH}
             onStateChange={handleStateChange}
           />
-          <VaultCardOverlay card={overlayCard} revealStep={sceneState.revealStep} />
+          {/* No telemóvel, com a ficha aberta, a cascata repetia o que a folha já diz e tapava a
+              peça (que sobe para caber por cima da folha). */}
+          <VaultCardOverlay
+            card={overlayCard}
+            revealStep={stageH !== null && sceneState.isOpen ? 0 : sceneState.revealStep}
+          />
           <VaultNav
             wrapperRef={wrapperRef}
             activeIndex={sceneState.activeIndex}
@@ -125,6 +130,7 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             card={sceneState.activeCard}
             open={sceneState.isOpen}
             onClose={closeDetails}
+            phone={stageH !== null}
           />
         </div>
       </div>

@@ -27,6 +27,13 @@ const CLICK_MAX_DRIFT = 7;
 /** No toque, o arrasto só roda a carta depois de se revelar horizontal por esta margem (px). */
 const TOUCH_AXIS_LOCK = 8;
 const LIFT_AMOUNT = 0.9;
+const OPEN_SHRINK = 0.1;
+/**
+ * No telemóvel a ficha ocupa até 70% do ecrã: a peça sobe e encolhe o bastante para caber
+ * inteira entre a navbar e o topo da folha.
+ */
+const PHONE_LIFT_AMOUNT = 1.6;
+const PHONE_OPEN_SHRINK = 0.55;
 
 /**
  * Fórmulas exatas do protótipo. `m` é a plateauCurve da peça i em relação à sua
@@ -37,7 +44,7 @@ const LIFT_AMOUNT = 0.9;
  * Em am=1 a opacidade fica em 0.45, não em 0 — a fila tem de ficar sempre visível
  * ao fundo, nunca cortada por opacidade zero.
  */
-function cardTransform(d: number, isActive: boolean, lift: number, bob: number) {
+function cardTransform(d: number, isActive: boolean, lift: number, shrink: number, bob: number) {
   const m = plateauCurve(d);
   const am = Math.abs(m);
   const sd = Math.sign(m);
@@ -47,7 +54,7 @@ function cardTransform(d: number, isActive: boolean, lift: number, bob: number) 
   const z = -(am * 2.6 + extra * 1.2);
   const y = bob - am * 0.26 - extra * 0.05 + (isActive ? lift : 0);
   const scaleBase = THREE.MathUtils.clamp(1 - am * 0.42 - extra * 0.05, 0.34, 1);
-  const scale = scaleBase * (isActive ? 1 - (lift / LIFT_AMOUNT) * 0.1 : 1);
+  const scale = scaleBase * (isActive ? 1 - shrink : 1);
   const opacity = THREE.MathUtils.clamp(1 - am * 0.55 - extra * 0.14, 0, 1);
 
   return { m, x, y, z, scale, opacity };
@@ -360,11 +367,13 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         // levanta e encolhe ligeiramente a peça ativa quando a ficha está aberta,
         // para nunca ficar tapada pelo painel
         runtime.liftT = THREE.MathUtils.lerp(runtime.liftT, runtime.opened ? 1 : 0, 0.12);
-        const lift = runtime.liftT * LIFT_AMOUNT;
+        const phone = stageHRef.current !== null;
+        const lift = runtime.liftT * (phone ? PHONE_LIFT_AMOUNT : LIFT_AMOUNT);
+        const shrink = runtime.liftT * (phone ? PHONE_OPEN_SHRINK : OPEN_SHRINK);
         // flutuação em repouso, com fase ligeiramente diferente por peça
         const bob = Math.sin(elapsed * 0.72 + i * 0.4) * 0.055;
 
-        const { m, x, y, z, scale, opacity } = cardTransform(d, isActive, lift, bob);
+        const { m, x, y, z, scale, opacity } = cardTransform(d, isActive, lift, shrink, bob);
 
         runtime.handle.group.position.set(x, y, z);
         runtime.handle.group.scale.setScalar(scale * BASE_SCALE);
