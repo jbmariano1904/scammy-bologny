@@ -24,6 +24,8 @@ THREE.Cache.enabled = true;
 
 const REVEAL_THRESHOLDS = [0.05, 0.22, 0.38, 0.54, 0.7];
 const CLICK_MAX_DRIFT = 7;
+/** No toque, o arrasto só roda a carta depois de se revelar horizontal por esta margem (px). */
+const TOUCH_AXIS_LOCK = 8;
 const LIFT_AMOUNT = 0.9;
 
 /**
@@ -120,6 +122,10 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.domElement.className = "vault-scene-canvas";
+    // O scroll vertical fica para a página; o arrasto horizontal fica para rodar a carta. Sem
+    // isto, o browser tomava conta de qualquer arrasto no ecrã de toque e cortava a rotação com
+    // um pointercancel ao fim de um ou dois eventos.
+    renderer.domElement.style.touchAction = "pan-y";
     renderer.domElement.setAttribute("role", "img");
     renderer.domElement.setAttribute(
       "aria-label",
@@ -166,6 +172,8 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     let hoverX = 0;
     let hoverY = 0;
     let dragging = false;
+    // toque à espera de mostrar a direção: ainda não roda nem captura o ponteiro
+    let touchPending = false;
     let dragStartX = 0;
     let dragStartY = 0;
     let dragMoved = 0;
@@ -194,11 +202,17 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     closeRequestRef.current = requestClose;
 
     const onPointerDown = (event: PointerEvent) => {
-      dragging = true;
       dragStartX = event.clientX;
       dragStartY = event.clientY;
       lastPointerX = event.clientX;
       dragMoved = 0;
+      if (event.pointerType === "touch") {
+        // um gesto vertical nunca pode rodar a carta nem prender o scroll: só depois de ser
+        // claramente horizontal é que vira arrasto (ver onPointerMove)
+        touchPending = true;
+        return;
+      }
+      dragging = true;
       dragVelocityY = 0;
       renderer.domElement.setPointerCapture(event.pointerId);
     };
@@ -208,11 +222,21 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       hoverX = ((event.clientX - bounds.left) / Math.max(bounds.width, 1) - 0.5) * 2;
       hoverY = ((event.clientY - bounds.top) / Math.max(bounds.height, 1) - 0.5) * 2;
 
-      if (!dragging) return;
+      if (!dragging && !touchPending) return;
       dragMoved = Math.max(
         dragMoved,
         Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY),
       );
+      if (touchPending) {
+        const dx = Math.abs(event.clientX - dragStartX);
+        const dy = Math.abs(event.clientY - dragStartY);
+        if (dy > dx + TOUCH_AXIS_LOCK) touchPending = false;
+        if (dx <= dy + TOUCH_AXIS_LOCK) return;
+        touchPending = false;
+        dragging = true;
+        dragVelocityY = 0;
+        renderer.domElement.setPointerCapture(event.pointerId);
+      }
       const runtime = activeRuntime();
       if (!runtime) return;
       // arrasto ativo mesmo com a ficha aberta — deixa a peça rodar para se ver
@@ -228,6 +252,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         renderer.domElement.releasePointerCapture(event.pointerId);
       }
       dragging = false;
+      touchPending = false;
       if (dragMoved >= CLICK_MAX_DRIFT) return;
 
       const runtime = activeRuntime();
@@ -257,6 +282,12 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       openedAtTarget = lastTarget;
     };
 
+    // Cancelado pelo browser (por exemplo, porque o gesto virou scroll): nunca conta como toque.
+    const onPointerCancel = (event: PointerEvent) => {
+      dragMoved = CLICK_MAX_DRIFT;
+      onPointerUp(event);
+    };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") requestClose();
     };
@@ -264,7 +295,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
-    renderer.domElement.addEventListener("pointercancel", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", onPointerCancel);
     window.addEventListener("keydown", onKeyDown);
 
     // --- ciclo de scroll ---
@@ -429,7 +460,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
-      renderer.domElement.removeEventListener("pointercancel", onPointerUp);
+      renderer.domElement.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("keydown", onKeyDown);
       for (const runtime of runtimes) runtime.handle.dispose();
       // `dispose()` sozinho liberta os objetos do Three mas pode deixar o contexto GL vivo até à
