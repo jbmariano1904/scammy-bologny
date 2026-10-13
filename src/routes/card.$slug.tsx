@@ -23,6 +23,7 @@ import {
   recentlySold,
   resolveImage,
   cardLink,
+  cardMetaDescription,
 } from "@/lib/cards";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 import { trackCardView } from "@/lib/tracking";
@@ -73,12 +74,12 @@ export const Route = createFileRoute("/card/$slug")({
     meta: loaderData
       ? [
           { title: `${displayTitle(loaderData.card.title)} | Scammy Collectors` },
-          { name: "description", content: loaderData.card.description },
+          { name: "description", content: cardMetaDescription(loaderData.card) },
           {
             property: "og:title",
             content: `${displayTitle(loaderData.card.title)} | Scammy Collectors`,
           },
-          { property: "og:description", content: loaderData.card.description },
+          { property: "og:description", content: cardMetaDescription(loaderData.card) },
           { property: "og:type", content: "product" },
           { property: "og:url", content: cardPageUrl(loaderData.card.slug) },
           { property: "og:image", content: ogImageUrl(loaderData.card.slug) },

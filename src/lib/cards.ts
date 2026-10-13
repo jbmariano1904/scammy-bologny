@@ -149,6 +149,65 @@ export function displayTitle(title: string): string {
   return title.replace(/\s+-\s+/g, " | ");
 }
 
+/** Junta espaços repetidos e corta os das pontas. Só na apresentação: a base de dados fica igual. */
+export function squish(text: string | null | undefined): string {
+  return (text ?? "").replace(/\s+/g, " ").trim();
+}
+
+const META_DESCRIPTION_MAX = 155;
+const META_DESCRIPTION_SIGNOFF = "Verified by hand, shipped with care from Portugal.";
+
+/**
+ * Descrição para o <head> da carta. Se a carta tiver descrição, é essa. Se não, monta-se uma a
+ * partir só do que a carta tem (título, paralelo, grading, autógrafo, RC, numeração) — nunca se
+ * inventa um dado — mais a assinatura da casa, até ~155 caracteres.
+ */
+export function cardMetaDescription(
+  card: Pick<
+    Card,
+    | "description"
+    | "title"
+    | "card_type"
+    | "card_type_other"
+    | "is_graded"
+    | "grading_company"
+    | "grade_value"
+    | "is_hand_signed"
+    | "is_rookie"
+    | "is_numbered"
+    | "card_number"
+  >,
+): string {
+  const own = squish(card.description);
+  if (own) return own;
+
+  const title = squish(card.title.replace(/\s+-\s+/g, " "));
+  const parallel = squish(card.card_type === "Other" ? card.card_type_other : card.card_type);
+  const name =
+    parallel && !title.toLowerCase().includes(parallel.toLowerCase())
+      ? `${title} ${parallel}`
+      : title;
+
+  const facts: string[] = [];
+  const company = squish(card.grading_company);
+  const grade = squish(card.grade_value);
+  if (card.is_graded && grade)
+    facts.push(company && company !== "Other" ? `${company} ${grade}` : `graded ${grade}`);
+  else if (card.is_graded && company && company !== "Other") facts.push(`graded by ${company}`);
+  if (card.is_hand_signed) facts.push("hand-signed");
+  if (card.is_rookie) facts.push("rookie card");
+  const number = squish(card.card_number);
+  if (card.is_numbered && number.includes("/")) facts.push(`numbered ${number}`);
+  const factLine = facts.length ? `${facts.join(", ")}.` : "";
+
+  const parts = [`${name}.`, factLine.charAt(0).toUpperCase() + factLine.slice(1)].filter(Boolean);
+  const full = [...parts, META_DESCRIPTION_SIGNOFF].join(" ");
+  if (full.length <= META_DESCRIPTION_MAX) return full;
+  const short = parts.join(" ");
+  if (short.length <= META_DESCRIPTION_MAX) return short;
+  return `${short.slice(0, META_DESCRIPTION_MAX - 1).replace(/\s+\S*$/, "")}…`;
+}
+
 export function resolveImage(url: string): string {
   return seedImageMap[url] ?? url;
 }
