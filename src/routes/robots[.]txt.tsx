@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-const SITE_URL = "https://scammycollectors.lovable.app";
+import { SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/robots.txt")({
   server: {

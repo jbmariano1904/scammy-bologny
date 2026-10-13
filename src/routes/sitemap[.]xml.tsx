@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-
-const SITE_URL = "https://scammycollectors.lovable.app";
+import { SITE_URL } from "@/lib/site";
 const STATIC_ROUTES = [
   "",
   "/benfica",

@@ -29,8 +29,7 @@ import { trackCardView } from "@/lib/tracking";
 import { setFluidAccentTarget } from "@/lib/fluidAccent";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { cardFormatSpec } from "@/lib/cardFormats";
-
-const SITE_ORIGIN = "https://scammycollectors.lovable.app";
+import { SITE_URL } from "@/lib/site";
 
 const CATEGORY_INFO: Record<
   string,
@@ -47,11 +46,11 @@ function absUrl(url: string): string {
   if (!url) return "";
   if (url.startsWith("http")) return url;
   if (typeof window !== "undefined") return new URL(url, window.location.origin).toString();
-  return `${SITE_ORIGIN}${url.startsWith("/") ? "" : "/"}${url}`;
+  return `${SITE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
 function ogImageUrl(slug: string): string {
-  const base = typeof window !== "undefined" ? window.location.origin : SITE_ORIGIN;
+  const base = typeof window !== "undefined" ? window.location.origin : SITE_URL;
   return `${base}/og/card/${slug}`;
 }
 

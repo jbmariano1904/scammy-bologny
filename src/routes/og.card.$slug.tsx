@@ -1,4 +1,5 @@
 import { displayTitle } from "@/lib/cards";
+import { SITE_URL } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
@@ -74,7 +75,7 @@ export const Route = createFileRoute("/og/card/$slug")({
       : ""
   }
 
-  <text x="490" y="555" font-family="Space Grotesk, Arial, sans-serif" font-size="18" fill="#888">scammycollectors.lovable.app</text>
+  <text x="490" y="555" font-family="Space Grotesk, Arial, sans-serif" font-size="18" fill="#888">${SITE_URL.replace("https://", "")}</text>
 </svg>`;
 
         return new Response(svg, {

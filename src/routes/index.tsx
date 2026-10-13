@@ -9,8 +9,8 @@ import { Hero } from "@/components/landing/Hero";
 import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
 import { LatestDrops } from "@/components/landing/LatestDrops";
 import { VaultClosingBlock } from "@/components/landing/VaultClosingBlock";
+import { SITE_URL } from "@/lib/site";
 
-const SITE_ORIGIN = "https://scammycollectors.lovable.app";
 const DESCRIPTION =
   "Real cards, sold direct. Every card in our own vault, verified by hand and shipped with care.";
 
@@ -23,12 +23,12 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Scammy Collectors | The Vault" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: SITE_ORIGIN },
+      { property: "og:url", content: SITE_URL },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Scammy Collectors | The Vault" },
       { name: "twitter:description", content: DESCRIPTION },
     ],
-    links: [{ rel: "canonical", href: SITE_ORIGIN }],
+    links: [{ rel: "canonical", href: SITE_URL }],
   }),
   component: HomePage,
 });
