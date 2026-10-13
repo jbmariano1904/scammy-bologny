@@ -65,7 +65,9 @@ export function FluidBackground() {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.4));
+    // Half resolution, stretched to the full screen by CSS: the fluid is soft and shown at 30%
+    // opacity, so the lost pixels don't show — and the shader runs on a quarter of them.
+    renderer.setPixelRatio(0.5);
     renderer.domElement.style.position = "absolute";
     renderer.domElement.style.inset = "0";
     renderer.domElement.style.width = "100%";
