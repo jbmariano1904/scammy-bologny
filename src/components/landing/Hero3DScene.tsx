@@ -99,7 +99,8 @@ export function Hero3DScene({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Phones: fewer pixels and no MSAA (the bloom pass already softens the edges).
+    // Phones: fewer pixels (see adapt() in the loop) and no MSAA (the bloom pass already softens
+    // the edges).
     const mobile = window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
 
     let renderer: THREE.WebGLRenderer;
@@ -108,7 +109,8 @@ export function Hero3DScene({
     } catch {
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.75));
+    let pixelRatio = Math.min(window.devicePixelRatio, mobile ? 1 : 1.75);
+    renderer.setPixelRatio(pixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -270,7 +272,7 @@ export function Hero3DScene({
 
     let lastWidth = -1;
 
-    function resize() {
+    function resize(force = false) {
       if (!container) return;
       const { width, height } = container.getBoundingClientRect();
       renderer.setSize(width, height);
@@ -280,7 +282,7 @@ export function Hero3DScene({
       // Mobile browsers fire resize when the address bar hides/shows on scroll —
       // that only changes height, so skip re-laying-out the logo (and redrawing the
       // room) unless the width changed. Otherwise it visibly "jumps".
-      if (width === lastWidth) return;
+      if (width === lastWidth && !force) return;
       lastWidth = width;
       const small = width < 1080;
       logoGroup.scale.setScalar(small ? 0.6 : 0.86);
@@ -292,7 +294,7 @@ export function Hero3DScene({
       drawRoom();
     }
     resize();
-    const resizeObserver = new ResizeObserver(resize);
+    const resizeObserver = new ResizeObserver(() => resize());
     resizeObserver.observe(container);
 
     const clock = new THREE.Clock();
@@ -300,9 +302,40 @@ export function Hero3DScene({
     // Time only advances while the loop runs, so the logo resumes from the angle it stopped at.
     let t = 0;
 
-    function frame() {
+    // Phones: if the first 2 s average over 22 ms a frame (under ~45 fps), step the resolution
+    // down by 0.15 per further second while that holds, to 0.75 at the least. It never goes back
+    // up mid-session, so the logo can't flicker between sizes.
+    const MIN_RATIO = 0.75;
+    let adapting = mobile && pixelRatio > MIN_RATIO;
+    let windowStart = -1;
+    let windowFrames = 0;
+    let windowMs = 2000;
+    function adapt(now: number) {
+      if (windowStart < 0) {
+        windowStart = now;
+        windowFrames = 0;
+        return;
+      }
+      windowFrames++;
+      const elapsed = now - windowStart;
+      if (elapsed < windowMs) return;
+      windowStart = -1;
+      windowMs = 1000;
+      if (elapsed / windowFrames <= 22) {
+        adapting = false;
+        return;
+      }
+      pixelRatio = Math.max(MIN_RATIO, Math.round((pixelRatio - 0.15) * 100) / 100);
+      adapting = pixelRatio > MIN_RATIO;
+      // Resized and redrawn within this frame, before it's shown: no blank frame.
+      renderer.setPixelRatio(pixelRatio);
+      resize(true);
+    }
+
+    function frame(now: number) {
       rafId = requestAnimationFrame(frame);
       t += clock.getDelta();
+      if (adapting) adapt(now);
 
       logoGroup.rotation.y = reduced ? 0 : Math.sin(t * 0.24) * 0.62;
 
@@ -324,6 +357,7 @@ export function Hero3DScene({
       const run = onScreen && !document.hidden;
       if (run && !rafId) {
         clock.getDelta();
+        windowStart = -1;
         rafId = requestAnimationFrame(frame);
       } else if (!run && rafId) {
         cancelAnimationFrame(rafId);
