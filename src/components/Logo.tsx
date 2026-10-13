@@ -1,4 +1,5 @@
-import logoMark from "@/assets/scammy-logo-mark.png";
+// 128px WebP: shown at 32–64px, so this covers 2× screens (the 1024px PNG weighed 1.8 MB).
+const logoMark = "/brand/scammy-mark-128.webp";
 import logoText from "@/assets/scammy-logo-text.png";
 
 export function LogoMark({
