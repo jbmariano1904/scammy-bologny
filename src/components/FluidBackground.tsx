@@ -103,9 +103,12 @@ export function FluidBackground() {
     let running = false;
     const start = performance.now();
 
+    // The motion is very slow (T * .008), so drawing every other frame (~30 fps) looks the same.
+    let skip = false;
+
     function frame(now: number) {
-      // T is in seconds, matching the prototype's (performance.now() - t0) / 1000.
-      uniforms.T.value = (now - start) / 1000;
+      if (running) rafId = requestAnimationFrame(frame);
+
       // Phase 5: the ambient tint eases toward whatever a TCG card page requested — 3.5% of the
       // remaining distance per frame, never a hard cut. Defaults back to BRAND_TINT (the same
       // literal value the prototype hardcodes) the moment no page is setting a target.
@@ -114,8 +117,11 @@ export function FluidBackground() {
       tint.x += (tr - tint.x) * 0.035;
       tint.y += (tg - tint.y) * 0.035;
       tint.z += (tb - tint.z) * 0.035;
+      skip = !skip;
+      if (skip) return;
+      // T is in seconds, matching the prototype's (performance.now() - t0) / 1000.
+      uniforms.T.value = (now - start) / 1000;
       renderer.render(scene, camera);
-      if (running) rafId = requestAnimationFrame(frame);
     }
 
     function play() {
