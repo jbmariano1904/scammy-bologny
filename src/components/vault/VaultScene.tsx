@@ -13,6 +13,7 @@ import {
   HOLD_B,
   PHONE_QUERY,
   decomposeScroll,
+  easeInOut,
   plateauCurve,
   pauseProgress,
   scrollToTarget,
@@ -35,6 +36,26 @@ const OPEN_SHRINK = 0.1;
  */
 const PHONE_LIFT_AMOUNT = 1.6;
 const PHONE_OPEN_SHRINK = 0.55;
+
+/**
+ * Montra no telemóvel. No PC a fila entra pela direita e as primeiras peças já se veem na
+ * borda; num ecrã estreito ficava toda fora. Aqui as peças abrem-se num leque centrado (a do
+ * meio à frente), à escala que couber na largura, e desfazem-se suavemente até à pose normal
+ * no início da pausa da primeira peça (SHOWCASE_END): a partir daí é a mesma cena de sempre.
+ */
+const SHOWCASE_END = 1 + HOLD_A;
+/** Parte de cada peça tapada que fica sempre à vista. */
+const FAN_MIN_VISIBLE = 0.35;
+const FAN_MAX_SCALE = 0.75;
+/** Fração da largura visível que o leque pode ocupar (folga para a inclinação das pontas). */
+const FAN_WIDTH_USE = 0.84;
+/** Fração da altura visível que uma peça pode ocupar (fica livre da navbar e dos traços). */
+const FAN_HEIGHT_USE = 0.5;
+/** Inclinação das peças das pontas (rad) e quanto recuam em profundidade. */
+const FAN_TILT = 0.12;
+const FAN_DEPTH = 0.3;
+
+type FanPose = { x: number; y: number; z: number; scale: number; rotZ: number };
 
 /**
  * Fórmulas exatas do protótipo. `m` é a plateauCurve da peça i em relação à sua
@@ -343,6 +364,43 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
 
     let lastAriaIndex = -2;
 
+    // Leque da montra no telemóvel, no plano z = 0, a partir da largura real de cada peça (a
+    // malha muda de proporção quando a imagem carrega).
+    const fanLayout = (): FanPose[] => {
+      const n = runtimes.length;
+      let maxW = 0;
+      let maxH = 0;
+      for (const runtime of runtimes) {
+        const geometry = runtime.handle.body.geometry;
+        if (!geometry.boundingBox) geometry.computeBoundingBox();
+        const box = geometry.boundingBox;
+        if (!box) continue;
+        maxW = Math.max(maxW, (box.max.x - box.min.x) * BASE_SCALE);
+        maxH = Math.max(maxH, (box.max.y - box.min.y) * BASE_SCALE);
+      }
+      if (!maxW || !maxH) return [];
+      const halfH = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const availW = 2 * halfH * camera.aspect * FAN_WIDTH_USE;
+      const scale = Math.min(
+        FAN_MAX_SCALE,
+        availW / (maxW * (1 + (n - 1) * FAN_MIN_VISIBLE)),
+        (2 * halfH * FAN_HEIGHT_USE) / maxH,
+      );
+      const step = n > 1 ? Math.min(1.08 * maxW * scale, (availW - maxW * scale) / (n - 1)) : 0;
+      return runtimes.map((runtime) => {
+        const offset = runtime.index - (n - 1) / 2;
+        const t = n > 1 ? offset / ((n - 1) / 2) : 0;
+        return {
+          x: offset * step,
+          y: -t * t * 0.1 * maxH * scale,
+          // a do meio à frente; em empate (n par), a peça anterior fica à frente da seguinte
+          z: -Math.abs(t) * FAN_DEPTH - (offset > 0 ? 0.02 : 0),
+          scale,
+          rotZ: -t * FAN_TILT,
+        };
+      });
+    };
+
     // Telemóvel, como no hero da homepage: se os primeiros 2 s passarem dos 22 ms por frame
     // (menos de ~45 fps), a resolução desce 0,15 por cada segundo seguinte em que isso se
     // mantenha, até 0,75. Nunca volta a subir a meio da sessão, para a carta não piscar.
@@ -378,7 +436,6 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     document.addEventListener("visibilitychange", onVisibility);
 
     const animate = () => {
-      if (adapting) adapt(performance.now());
       const bounds = wrapper.getBoundingClientRect();
       const viewportHeight = stageHRef.current ?? window.innerHeight;
       const { segVh, damping } = paceRef.current;
@@ -401,6 +458,18 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
 
       const elapsed = performance.now() / 1000;
 
+      // telemóvel, no topo da montra: 0 = leque, 1 = pose normal (início da pausa da peça 1)
+      const phoneNow = stageHRef.current !== null;
+      const showcaseK = phoneNow && actual < SHOWCASE_END ? easeInOut(actual / SHOWCASE_END) : 1;
+      const fan = showcaseK < 1 ? fanLayout() : [];
+      // A qualidade decide-se nas peças, onde se passa o tempo, e não no leque da montra (mais
+      // peças à vista, e passageiro): como o pixel ratio nunca volta a subir, medir aqui deixava
+      // a peça mais mole a sessão inteira. Na montra a janela de medida fica parada.
+      if (adapting) {
+        if (showcaseK < 1) windowStart = -1;
+        else adapt(performance.now());
+      }
+
       for (const runtime of runtimes) {
         const i = runtime.index;
         const isActive = i === activeIndex;
@@ -417,12 +486,32 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
 
         const { m, x, y, z, scale, opacity } = cardTransform(d, isActive, lift, shrink, bob);
 
-        runtime.handle.group.position.set(x, y, z);
-        runtime.handle.group.scale.setScalar(scale * BASE_SCALE);
+        const fanPose = fan[i];
+        // pose em que a peça vai estar no fim da montra; aí coincide com a normal
+        const end = fanPose
+          ? cardTransform(SHOWCASE_END - (1 + i), isActive, lift, shrink, bob)
+          : null;
+        if (fanPose && end) {
+          const lerp = THREE.MathUtils.lerp;
+          runtime.handle.group.position.set(
+            lerp(fanPose.x, end.x, showcaseK),
+            lerp(fanPose.y + bob, end.y, showcaseK),
+            lerp(fanPose.z, end.z, showcaseK),
+          );
+          runtime.handle.group.scale.setScalar(
+            lerp(fanPose.scale, end.scale, showcaseK) * BASE_SCALE,
+          );
+          runtime.handle.group.rotation.z = fanPose.rotZ * (1 - showcaseK);
+        } else {
+          runtime.handle.group.position.set(x, y, z);
+          runtime.handle.group.scale.setScalar(scale * BASE_SCALE);
+          if (phoneNow) runtime.handle.group.rotation.z = 0;
+        }
+        const shownOpacity = end ? THREE.MathUtils.lerp(1, end.opacity, showcaseK) : opacity;
 
-        (runtime.handle.body.material as THREE.MeshPhysicalMaterial).opacity = opacity;
-        (runtime.handle.front.material as THREE.MeshPhysicalMaterial).opacity = opacity;
-        (runtime.handle.back.material as THREE.MeshPhysicalMaterial).opacity = opacity;
+        (runtime.handle.body.material as THREE.MeshPhysicalMaterial).opacity = shownOpacity;
+        (runtime.handle.front.material as THREE.MeshPhysicalMaterial).opacity = shownOpacity;
+        (runtime.handle.back.material as THREE.MeshPhysicalMaterial).opacity = shownOpacity;
 
         // --- rotação: cada carta guarda o seu próprio ângulo (userData.spin), nunca partilhado ---
         const inPause = isActive && m === 0;
