@@ -11,6 +11,7 @@ import {
 import {
   HOLD_A,
   HOLD_B,
+  PHONE_QUERY,
   decomposeScroll,
   plateauCurve,
   pauseProgress,
@@ -125,14 +126,20 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
 
     const scene = new THREE.Scene();
     const camera = createCardCamera(1);
+    // Telemóvel: menos píxeis (ver adapt() no ciclo) e sem MSAA, que no bordo da carta não se
+    // nota. Começa em 1,5 e não em 1,0: a 1,0 num ecrã 3× o texto da carta fica mole, a 1,5 fica
+    // quase igual ao 2 de antes. Decidido ao criar o contexto, que é quando o antialias se
+    // escolhe; no PC fica como sempre esteve.
+    const phone = window.matchMedia(PHONE_QUERY).matches;
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: true,
+      antialias: !phone,
       powerPreference: "high-performance",
       premultipliedAlpha: true,
     });
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    let pixelRatio = Math.min(window.devicePixelRatio, phone ? 1.5 : 2);
+    renderer.setPixelRatio(pixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -336,7 +343,42 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
 
     let lastAriaIndex = -2;
 
+    // Telemóvel, como no hero da homepage: se os primeiros 2 s passarem dos 22 ms por frame
+    // (menos de ~45 fps), a resolução desce 0,15 por cada segundo seguinte em que isso se
+    // mantenha, até 0,75. Nunca volta a subir a meio da sessão, para a carta não piscar.
+    const MIN_RATIO = 0.75;
+    let adapting = phone && pixelRatio > MIN_RATIO;
+    let windowStart = -1;
+    let windowFrames = 0;
+    let windowMs = 2000;
+    const adapt = (now: number) => {
+      if (windowStart < 0) {
+        windowStart = now;
+        windowFrames = 0;
+        return;
+      }
+      windowFrames++;
+      const elapsed = now - windowStart;
+      if (elapsed < windowMs) return;
+      windowStart = -1;
+      windowMs = 1000;
+      if (elapsed / windowFrames <= 22) {
+        adapting = false;
+        return;
+      }
+      pixelRatio = Math.max(MIN_RATIO, Math.round((pixelRatio - 0.15) * 100) / 100);
+      adapting = pixelRatio > MIN_RATIO;
+      // setPixelRatio redimensiona o canvas já; o render deste frame sai na resolução nova.
+      renderer.setPixelRatio(pixelRatio);
+    };
+    // Com o separador escondido não há frames: a janela de medida recomeça no regresso.
+    const onVisibility = () => {
+      windowStart = -1;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const animate = () => {
+      if (adapting) adapt(performance.now());
       const bounds = wrapper.getBoundingClientRect();
       const viewportHeight = stageHRef.current ?? window.innerHeight;
       const { segVh, damping } = paceRef.current;
@@ -480,6 +522,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       renderer.domElement.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", onVisibility);
       for (const runtime of runtimes) runtime.handle.dispose();
       // `dispose()` sozinho liberta os objetos do Three mas pode deixar o contexto GL vivo até à
       // recolha de lixo. O browser tem um limite de contextos em simultâneo e, quando o
