@@ -1,0 +1,35 @@
+name: insta-fotos
+on:
+  push:
+    branches: [assets/insta-fotos]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download card photos from the site
+        run: |
+          mkdir -p insta-fotos
+          B=https://nnikhnnntqalsutrklbb.supabase.co/storage/v1/object/public/card-images
+          while read name path; do
+            curl -fsSL "$B/$path" -o "insta-fotos/$name.jpg"
+          done <<'LIST'
+          vault-1-prestianni-chrome-0210 2026/06/a618759f-db8f-4402-9c1d-e4ffd78bc1ad.jpg
+          vault-2-joao-neves-obsidian-22 2026/04/7d18b02e-bbd8-483f-a984-93800689cc22.jpg
+          vault-3-tomas-araujo-select-11 2026/06/b3b6f00c-8b39-4c38-9915-8c0962ae9ddb.jpg
+          vault-4-prestianni-black-lazer-auto-2425 2026/05/0deade2b-8f18-468e-a86e-c94fe485efa2.jpg
+          eusebio-futera-mythicals-0409 2026/04/52816008-241b-4599-ba15-e7faefd9549b.jpg
+          rui-costa-predator-signatures-0110 2026/06/3bc92c7d-baca-4aa0-8066-5df8500571b2.jpg
+          di-maria-futera-kitcard-0207 2026/04/6006c408-2b41-4616-930f-3e40894835e8.jpg
+          joao-neves-select-0510 2026/05/8b001708-f7f9-494a-a311-2e68cddddc30.jpg
+          LIST
+          ls -la insta-fotos
+      - name: Commit photos to this branch only
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add insta-fotos
+          git commit -m "Fotos das cartas para os posts do Instagram" || echo "nothing to commit"
+          git push origin HEAD:assets/insta-fotos
