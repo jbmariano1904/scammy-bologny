@@ -44,6 +44,16 @@ const PHONE_OPEN_SHRINK = 0.55;
  * no início da pausa da primeira peça (SHOWCASE_END): a partir daí é a mesma cena de sempre.
  */
 const SHOWCASE_END = 1 + HOLD_A;
+
+/**
+ * Luz do vault (Pedido 10): a face de frente fica com a luminância e a saturação do scan.
+ * Fill branca (a azulada acinzentava as cartas quentes); key baixa e verniz/base com lóbulos
+ * apertados, para o reflexo passar a ~±0,3 rad de rotação em vez de ficar como véu na face.
+ */
+const VAULT_LIGHTS = { hemi: 1.2, key: 2.3, fill: 0.75, fillColor: 0xffffff };
+const VAULT_KEY_Y = 1;
+const VAULT_FRONT_FINISH = { roughness: 0.12, clearcoatRoughness: 0.1 };
+
 /** Parte de cada peça tapada que fica sempre à vista. */
 const FAN_MIN_VISIBLE = 0.35;
 const FAN_MAX_SCALE = 0.75;
@@ -162,8 +172,10 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     let pixelRatio = Math.min(window.devicePixelRatio, phone ? 1.5 : 2);
     renderer.setPixelRatio(pixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    // Linear e não ACES: o ACES lava e dessatura a face (Pedido 10). Com as luzes de VAULT_LIGHTS
+    // a face sai com a cor e o contraste do scan; só os reflexos de passagem saturam.
+    renderer.toneMapping = THREE.LinearToneMapping;
+    renderer.toneMappingExposure = 1;
     renderer.domElement.className = "vault-scene-canvas";
     // O scroll vertical fica para a página; o arrasto horizontal fica para rodar a carta. Sem
     // isto, o browser tomava conta de qualquer arrasto no ecrã de toque e cortava a rotação com
@@ -176,7 +188,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     );
     host.appendChild(renderer.domElement);
 
-    const { key: keyLight } = createCardLights(scene);
+    const { key: keyLight } = createCardLights(scene, VAULT_LIGHTS);
 
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
@@ -190,6 +202,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         backSrc: card.backImage,
         landscape: card.landscape,
         format: card.format,
+        frontFinish: VAULT_FRONT_FINISH,
       });
       handle.group.userData.spin = 0;
       scene.add(handle.group);
@@ -454,7 +467,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
       }
 
       keyLight.position.x = 4.8 + hoverX * 1.4;
-      keyLight.position.y = 6.2 - hoverY * 1.1;
+      keyLight.position.y = VAULT_KEY_Y - hoverY * 1.1;
 
       const elapsed = performance.now() / 1000;
 

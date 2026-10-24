@@ -107,6 +107,8 @@ export type CardMeshOptions = {
   landscape?: boolean;
   /** Espessura e cantos vêm do CARD_FORMATS. */
   format?: CardFormat;
+  /** Acabamento da frente; por omissão o do TradingCard3D. */
+  frontFinish?: { roughness?: number; clearcoatRoughness?: number };
 };
 
 export type CardMeshHandle = {
@@ -129,6 +131,7 @@ export function buildCardMesh({
   backSrc,
   landscape = false,
   format = "raw",
+  frontFinish,
 }: CardMeshOptions): CardMeshHandle {
   const spec = cardFormatSpec(format);
   const group = new THREE.Group();
@@ -148,6 +151,7 @@ export function buildCardMesh({
     clearcoatRoughness: 0.22,
     side: THREE.FrontSide,
     transparent: true,
+    ...frontFinish,
   });
   const backMaterial = new THREE.MeshPhysicalMaterial({
     roughness: 0.38,
@@ -223,16 +227,26 @@ export type CardLights = {
   rim: THREE.PointLight;
 };
 
-/** Regista as luzes afinadas da carta na cena e devolve as referências. */
-export function createCardLights(scene: THREE.Scene): CardLights {
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x16161a, 1.65);
+export type CardLightLevels = { hemi: number; key: number; fill: number; fillColor: number };
+
+/** Regista as luzes afinadas da carta na cena e devolve as referências. Por omissão, as do TradingCard3D. */
+export function createCardLights(
+  scene: THREE.Scene,
+  {
+    hemi: hemiI = 1.65,
+    key: keyI = 3.8,
+    fill: fillI = 1.05,
+    fillColor = 0xbcd4ff,
+  }: Partial<CardLightLevels> = {},
+): CardLights {
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x16161a, hemiI);
   scene.add(hemi);
 
-  const key = new THREE.DirectionalLight(0xffffff, 3.8);
+  const key = new THREE.DirectionalLight(0xffffff, keyI);
   key.position.set(4.8, 6.2, 8);
   scene.add(key);
 
-  const fill = new THREE.DirectionalLight(0xbcd4ff, 1.05);
+  const fill = new THREE.DirectionalLight(fillColor, fillI);
   fill.position.set(-4, 0.5, 5);
   scene.add(fill);
 
