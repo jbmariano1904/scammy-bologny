@@ -1,12 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { TierCard } from "@/components/mystery/TierCard";
 import { availableCards, cardsQueryOptions, sortCards, type Card } from "@/lib/cards";
 import { SUBCATEGORIES } from "@/lib/card-options";
+import { SHOW_MYSTERY_PACKS } from "@/lib/site";
 
 export const Route = createFileRoute("/mystery-packs")({
+  beforeLoad: () => {
+    if (!SHOW_MYSTERY_PACKS) throw redirect({ to: "/" });
+  },
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(cardsQueryOptions()),
   head: () => ({
     meta: [

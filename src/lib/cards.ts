@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { CardFormat } from "@/lib/cardFormats";
+import { isPublicCategory } from "@/lib/site";
 
 import benfica1 from "@/assets/card-benfica-1.jpg";
 import benfica2 from "@/assets/card-benfica-2.jpg";
@@ -273,16 +274,17 @@ export const cardsQueryOptions = () =>
     queryFn: fetchAllCards,
   });
 
-/** Cards visible to public listings (excludes sold, hidden, and NFS personal-collection pieces) */
+/** Cards visible to public listings (excludes sold, hidden, NFS pieces and hidden categories) */
 export const availableCards = (cards: Card[]) =>
-  cards.filter((c) => c.status === "available" && !c.is_nfs);
+  cards.filter((c) => c.status === "available" && !c.is_nfs && isPublicCategory(c.category));
 
 /**
  * Cards eligible for the vault stage: same status filter as `availableCards`,
  * but includes NFS pieces — the vault is a showcase, not a shop, so
  * personal-collection items that aren't for sale still belong on stage.
  */
-export const vaultEligibleCards = (cards: Card[]) => cards.filter((c) => c.status === "available");
+export const vaultEligibleCards = (cards: Card[]) =>
+  cards.filter((c) => c.status === "available" && isPublicCategory(c.category));
 
 /** Recently sold cards, newest first */
 export const recentlySold = (cards: Card[], limit = 12) =>

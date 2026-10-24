@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { LogoMark } from "./Logo";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { useAuth } from "@/hooks/useAuth";
+import { SHOW_MYSTERY_PACKS } from "@/lib/site";
 import { SearchDialog } from "./SearchDialog";
 import {
   NavigationMenu,
@@ -14,12 +15,13 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 
-const shopItems = [
+const allShopItems = [
   { to: "/football", label: "Football" },
   { to: "/tcg", label: "TCG" },
   { to: "/boxes-cases", label: "Boxes & Cases" },
   { to: "/mystery-packs", label: "Mystery Packs" },
 ] as const;
+const shopItems = allShopItems.filter((item) => SHOW_MYSTERY_PACKS || item.to !== "/mystery-packs");
 
 const mainLinks = [
   { to: "/", label: "Home" },

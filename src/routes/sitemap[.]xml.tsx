@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { SITE_URL } from "@/lib/site";
+import { SHOW_MYSTERY_PACKS, SITE_URL, isPublicCategory } from "@/lib/site";
 const STATIC_ROUTES = [
   "",
   "/benfica",
@@ -14,7 +14,7 @@ const STATIC_ROUTES = [
   "/contact",
   "/privacy",
   "/terms",
-];
+].filter((p) => SHOW_MYSTERY_PACKS || p !== "/mystery-packs");
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -33,10 +33,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         if (supabaseUrl && supabaseKey) {
           try {
             const sb = createClient(supabaseUrl, supabaseKey);
-            const { data } = await sb.from("cards").select("slug, updated_at, is_nfs");
+            const { data } = await sb.from("cards").select("slug, updated_at, is_nfs, category");
             // Peças NFS são da coleção pessoal, não produtos à venda — não
-            // entram no sitemap como se fossem compráveis.
-            cardEntries = (data ?? []).filter((c) => !c.is_nfs);
+            // entram no sitemap como se fossem compráveis. Categorias escondidas também não.
+            cardEntries = (data ?? []).filter((c) => !c.is_nfs && isPublicCategory(c.category));
           } catch {
             cardEntries = [];
           }

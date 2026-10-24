@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -30,7 +30,7 @@ import { trackCardView } from "@/lib/tracking";
 import { setFluidAccentTarget } from "@/lib/fluidAccent";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { cardFormatSpec } from "@/lib/cardFormats";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, isPublicCategory } from "@/lib/site";
 
 const CATEGORY_INFO: Record<
   string,
@@ -68,6 +68,7 @@ export const Route = createFileRoute("/card/$slug")({
     ]);
     const card = cards.find((c) => c.slug === params.slug);
     if (!card) throw notFound();
+    if (!isPublicCategory(card.category)) throw redirect({ to: "/" });
     return { card, storeUrl: settings.vinted.url };
   },
   head: ({ loaderData }) => ({

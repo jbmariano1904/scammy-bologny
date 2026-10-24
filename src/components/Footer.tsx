@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useSiteSettings } from "@/lib/siteSettings";
+import { SHOW_MYSTERY_PACKS } from "@/lib/site";
 
-const navLinks = [
+const allNavLinks = [
   { to: "/benfica", label: "Benfica" },
   { to: "/football", label: "Football" },
   { to: "/tcg", label: "TCG" },
@@ -12,6 +13,7 @@ const navLinks = [
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
+const navLinks = allNavLinks.filter((l) => SHOW_MYSTERY_PACKS || l.to !== "/mystery-packs");
 
 /**
  * Literal port of entrega/prototipos/10-rodape.html — three lines only: the call block, one nav

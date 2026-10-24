@@ -22,6 +22,7 @@ import {
   type Card,
 } from "@/lib/cards";
 import { categoryKind, categoryLabel } from "@/lib/card-options";
+import { SHOW_MYSTERY_PACKS } from "@/lib/site";
 import { ThumbImg } from "@/components/ThumbImg";
 
 /** What the piece is, from the row's category: Card, Box, Case or Pack. */
@@ -121,7 +122,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const normalisedQuery = normalise(query);
   const hasQuery = normalisedQuery !== "";
   const category =
-    normalisedQuery in CATEGORY_LINKS
+    normalisedQuery in CATEGORY_LINKS && (SHOW_MYSTERY_PACKS || normalisedQuery !== "mystery")
       ? CATEGORY_LINKS[normalisedQuery as keyof typeof CATEGORY_LINKS]
       : null;
 
