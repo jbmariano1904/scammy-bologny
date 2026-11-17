@@ -17,6 +17,7 @@ import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
 import { CardInspect, CardLoupe } from "@/components/card/CardLoupe";
 import { CardPriceComps } from "@/components/card/CardPriceComps";
+import { CardPlayerForm } from "@/components/card/CardPlayerForm";
 
 /**
  * Literal port of entrega/prototipos/05-ficha-carta.html, the `.sec` sections below the dive:
@@ -108,6 +109,8 @@ export function CardFiche({
       {verifiable && <VerifyBlock card={card} />}
 
       <CardPriceComps card={card} />
+
+      <CardPlayerForm card={card} />
 
       <Section eyebrow="Before it leaves here">
         <h2 className="display-font">How we check</h2>

@@ -24,6 +24,7 @@ import {
   FileText,
   Inbox,
   ScanLine,
+  Users,
 } from "lucide-react";
 import {
   DndContext,
@@ -47,6 +48,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { PriceCompsEditor } from "@/components/admin/PriceCompsEditor";
+import { PlayersPanel } from "@/components/admin/PlayersPanel";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { supabase } from "@/integrations/supabase/client";
@@ -223,9 +225,9 @@ function AdminDashboard({ email }: { email: string }) {
   const [editing, setEditing] = useState<CardForm | null>(null);
   const [filter, setFilter] = useState<"all" | CardCategory>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | CardStatus>("available");
-  const [tab, setTab] = useState<"cards" | "analytics" | "testimonials" | "messages" | "content">(
-    "cards",
-  );
+  const [tab, setTab] = useState<
+    "cards" | "analytics" | "players" | "testimonials" | "messages" | "content"
+  >("cards");
   // Not suspense: the dashboard shouldn't wait on the badge, and a failed count just hides it.
   const { data: unreadMessages = 0 } = useQuery(unreadContactCountQueryOptions());
 
@@ -472,6 +474,9 @@ function AdminDashboard({ email }: { email: string }) {
             >
               Analytics
             </TabBtn>
+            <TabBtn active={tab === "players"} onClick={() => setTab("players")} icon={Users}>
+              Players
+            </TabBtn>
             <TabBtn
               active={tab === "testimonials"}
               onClick={() => setTab("testimonials")}
@@ -517,6 +522,18 @@ function AdminDashboard({ email }: { email: string }) {
               }
             >
               <AnalyticsPanel cards={cards} />
+            </Suspense>
+          )}
+
+          {tab === "players" && (
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
+              <PlayersPanel cards={cards} />
             </Suspense>
           )}
 

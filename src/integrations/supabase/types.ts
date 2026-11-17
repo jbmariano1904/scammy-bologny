@@ -285,6 +285,42 @@ export type Database = {
         }
         Relationships: []
       }
+      player_stats: {
+        Row: {
+          assists: number
+          games: number
+          goals: number
+          id: string
+          last5: number[] | null
+          player_key: string
+          player_name: string
+          season: string
+          updated_at: string
+        }
+        Insert: {
+          assists?: number
+          games?: number
+          goals?: number
+          id?: string
+          last5?: number[] | null
+          player_key: string
+          player_name: string
+          season: string
+          updated_at?: string
+        }
+        Update: {
+          assists?: number
+          games?: number
+          goals?: number
+          id?: string
+          last5?: number[] | null
+          player_key?: string
+          player_name?: string
+          season?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           key: string

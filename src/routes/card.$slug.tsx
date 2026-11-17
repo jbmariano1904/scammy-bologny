@@ -26,6 +26,7 @@ import {
   cardMetaDescription,
 } from "@/lib/cards";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
+import { isFootballCard, playerStatsQueryOptions } from "@/lib/playerStats";
 import { trackCardView } from "@/lib/tracking";
 import { setFluidAccentTarget } from "@/lib/fluidAccent";
 import { extractAccentColor } from "@/lib/extractAccentColor";
@@ -69,6 +70,8 @@ export const Route = createFileRoute("/card/$slug")({
     const card = cards.find((c) => c.slug === params.slug);
     if (!card) throw notFound();
     if (!isPublicCategory(card.category)) throw redirect({ to: "/" });
+    // "Player form" renders with the page instead of popping in. Never throws: no table, no block.
+    if (isFootballCard(card)) await queryClient.ensureQueryData(playerStatsQueryOptions());
     return { card, storeUrl: settings.vinted.url };
   },
   head: ({ loaderData }) => ({
