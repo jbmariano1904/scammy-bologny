@@ -2253,7 +2253,24 @@
     color: var(--neon-bright);
     border-color: oklch(0.58 0.24 25 / 0.4);
   }
-  .card-fiche .inspect {
+  .card-fiche .note {
+    margin: 12px 0 22px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted-foreground);
+    max-width: 62ch;
+  }
+  .card-fiche .specs dd {
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .card-fiche .inspect,
+  .card-fiche .act {
     margin-top: 18px;
     display: inline-flex;
     align-items: center;
@@ -2268,7 +2285,8 @@
     font-weight: 600;
     transition: box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .card-fiche .inspect:hover {
+  .card-fiche .inspect:hover,
+  .card-fiche .act:hover {
     box-shadow: var(--glow-neon);
   }
   /* No painel "Inspect" a carta cabe sempre inteira por cima dos botões. */

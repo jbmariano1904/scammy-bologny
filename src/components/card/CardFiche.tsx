@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSiteSettings } from "@/lib/siteSettings";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Check, Copy } from "lucide-react";
 import {
   displayTitle,
   cardParallel,
@@ -9,6 +10,7 @@ import {
   cardShortTitle,
   cardTeams,
   cardLink,
+  squish,
   type Card,
 } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
@@ -36,6 +38,8 @@ export function CardFiche({
   const buyUrl = cardLink(card, useSiteSettings().vinted.url);
   const quantity = cardQuantity(card);
   const grading = [card.grading_company, card.grade_value].filter(Boolean).join(" ");
+  // Graded with a certificate number: the "Verify it" block shows it, so the spec sheet doesn't.
+  const verifiable = card.is_graded && squish(card.certification_number) !== "";
   const specs: { k: string; v: string }[] = [
     // No "Brand" row: the prototype had one ("Topps"), we have no column behind it.
     { k: "Collection", v: card.collection ?? "" },
@@ -47,7 +51,7 @@ export function CardFiche({
     { k: "Competition", v: (card.competitions ?? []).join(", ") },
     { k: "Patch", v: card.patch_type ?? "" },
     { k: "Grading", v: grading },
-    { k: "Certificate", v: card.certification_number ?? "" },
+    { k: "Certificate", v: verifiable ? "" : (card.certification_number ?? "") },
     { k: "Available", v: quantity > 0 ? `${quantity} unit${quantity === 1 ? "" : "s"}` : "" },
   ].filter((s) => s.v.trim() !== "");
 
@@ -100,6 +104,8 @@ export function CardFiche({
         </Section>
       )}
 
+      {verifiable && <VerifyBlock card={card} />}
+
       <Section eyebrow="Before it leaves here">
         <h2 className="display-font">How we check</h2>
         <div className="proc">
@@ -150,6 +156,61 @@ export function CardFiche({
         </Section>
       )}
     </div>
+  );
+}
+
+/** Graded cards: grader, grade and certificate number, to check against the grader's own records. */
+function VerifyBlock({ card }: { card: Card }) {
+  const [copied, setCopied] = useState(false);
+  const cert = squish(card.certification_number);
+  const company = squish(card.grading_company);
+  const facts = [
+    { k: "Grader", v: company },
+    { k: "Grade", v: squish(card.grade_value) },
+    { k: "Certificate", v: cert },
+  ].filter((f) => f.v !== "");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(cert);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // No clipboard access (old browser, plain http): the number is on screen to copy by hand.
+    }
+  };
+
+  return (
+    <Section eyebrow="Nothing scammy">
+      <h2 className="display-font">Verify it</h2>
+      <p className="note">
+        Don&apos;t take our word for it. This is the number printed on the slab&apos;s label.
+      </p>
+      <dl className="specs">
+        {facts.map((f) => (
+          <div key={f.k}>
+            <dt className="font-mono">{f.k}</dt>
+            <dd className="font-mono">{f.v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="acts">
+        {/* Only PSA has a lookup address we know to be right; we don't guess the others. */}
+        {company.toLowerCase() === "psa" && (
+          <a
+            className="act"
+            href={`https://www.psacard.com/cert/${encodeURIComponent(cert)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Verify on PSA ↗
+          </a>
+        )}
+        <button type="button" className="act" onClick={copy}>
+          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+          <span aria-live="polite">{copied ? "Copied" : "Copy cert number"}</span>
+        </button>
+      </div>
+    </Section>
   );
 }
 
