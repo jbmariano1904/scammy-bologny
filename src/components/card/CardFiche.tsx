@@ -9,12 +9,11 @@ import {
   cardShortTitle,
   cardTeams,
   cardLink,
-  resolveImage,
   type Card,
-  squish,
 } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
+import { CardInspect, CardLoupe } from "@/components/card/CardLoupe";
 
 /**
  * Literal port of entrega/prototipos/05-ficha-carta.html, the `.sec` sections below the dive:
@@ -56,19 +55,14 @@ export function CardFiche({
     <div className="card-fiche">
       {!diving && (
         <section className="sec" style={{ borderTop: "none", paddingTop: 34 }}>
-          <div className="stillbox">
-            <img
-              className="card-flight"
-              src={resolveImage(card.image_url)}
-              alt={squish(card.title)}
-            />
-          </div>
+          <CardLoupe card={card} />
         </section>
       )}
 
       <Section eyebrow="The piece">
         <h2 className="display-font">{displayTitle(card.title)}</h2>
         {card.description && <p className="lead">{card.description}</p>}
+        {diving && <CardInspect card={card} />}
 
         {!diving && !card.is_nfs && (
           <>

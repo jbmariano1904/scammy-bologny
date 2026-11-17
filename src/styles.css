@@ -2180,6 +2180,101 @@
       max-height: 46vh;
     }
   }
+  /* Lupa de condição (CardLoupe): a lente segue o rato ou cai onde se toca. */
+  .card-fiche .loupe {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .card-fiche .stillbox.zoomable {
+    cursor: crosshair;
+  }
+  .card-fiche .lens {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 14px;
+    border: 2px solid var(--neon-bright);
+    background-color: var(--background);
+    background-repeat: no-repeat;
+    box-shadow:
+      0 0 30px oklch(0.58 0.24 25 / 0.7),
+      0 12px 40px oklch(0.02 0.005 20 / 0.8);
+    pointer-events: none;
+    transition:
+      transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+      background-position 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .lens.live {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-fiche .lens {
+      transition: none;
+    }
+  }
+  .card-fiche .loupe-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+  }
+  .card-fiche .loupe-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-fiche .loupe-label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    margin-right: 4px;
+  }
+  .card-fiche .loupe-pill {
+    padding: 7px 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+    transition:
+      color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .loupe-pill:hover {
+    color: var(--neon-bright);
+    border-color: var(--neon);
+  }
+  .card-fiche .loupe-pill.badge-neon {
+    color: var(--neon-bright);
+    border-color: oklch(0.58 0.24 25 / 0.4);
+  }
+  .card-fiche .inspect {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 2px;
+    border: 1px solid var(--neon);
+    color: var(--neon-bright);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .inspect:hover {
+    box-shadow: var(--glow-neon);
+  }
+  /* No painel "Inspect" a carta cabe sempre inteira por cima dos botões. */
+  .card-fiche.inspect-panel .stillbox img {
+    max-height: 62dvh;
+  }
   .card-fiche .price {
     font-size: clamp(28px, 3.2vw, 42px);
     font-weight: 800;
