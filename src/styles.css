@@ -893,6 +893,13 @@
   .football-tile:hover .tg {
     opacity: 1;
   }
+  /* "Your club": sempre visível, na intensidade `common` das etiquetas. */
+  .football-tile .tg.yc {
+    top: auto;
+    bottom: 9px;
+    opacity: 1;
+    border-color: oklch(0.58 0.24 25 / 0.28);
+  }
   .football-tile .cap {
     padding: 11px 2px 0;
   }
@@ -2007,6 +2014,37 @@
     width: 42px;
     background: #ff2d1a;
     box-shadow: 0 0 9px #ff2d1a;
+  }
+
+  /* ═══ "Your club" — o seletor discreto (páginas de futebol e rodapé) ═══ */
+  .club-picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .club-picker select {
+    max-width: 220px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+    letter-spacing: 0.08em;
+    transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .club-picker select:hover,
+  .club-picker select:focus-visible {
+    border-color: var(--neon);
+    outline: none;
+  }
+  .club-picker option {
+    background: var(--card);
+    color: var(--foreground);
   }
 
   /* ═══ /sold — o arquivo de vendidas: a carta apagada, o carimbo por cima ═══ */

@@ -1,7 +1,9 @@
 import { FootballTile } from "@/components/football/FootballTile";
 import type { Card } from "@/lib/cards";
+import { isClubCard, mineFirst, useMyClub } from "@/lib/myClub";
 
 export function ClubSection({ club, cards }: { club: string; cards: Card[] }) {
+  const myClub = useMyClub();
   return (
     <section className="relative">
       <div className="football-clubband">
@@ -12,8 +14,8 @@ export function ClubSection({ club, cards }: { club: string; cards: Card[] }) {
         </span>
       </div>
       <div className="football-mosaic py-[22px]">
-        {cards.map((c) => (
-          <FootballTile key={c.id} card={c} />
+        {mineFirst(cards, (c) => isClubCard(c, myClub)).map((c) => (
+          <FootballTile key={c.id} card={c} yourClub={isClubCard(c, myClub)} />
         ))}
       </div>
     </section>

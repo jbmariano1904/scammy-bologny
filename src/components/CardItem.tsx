@@ -9,8 +9,20 @@ const MAX_GRID_BADGES = 3;
  * `variant="art"` is the TCG grid: bigger artwork, and the title/edition/price rise from the
  * base on hover instead of sitting in a static block below the image.
  */
-export function CardItem({ card, variant = "grid" }: { card: Card; variant?: "grid" | "art" }) {
-  const badges = cardBadges(card).slice(0, MAX_GRID_BADGES);
+export function CardItem({
+  card,
+  variant = "grid",
+  yourClub = false,
+}: {
+  card: Card;
+  variant?: "grid" | "art";
+  /** The visitor's picked club ("My club"): a "Your club" badge leads, in the common tone. */
+  yourClub?: boolean;
+}) {
+  const badges = [
+    ...(yourClub ? [{ key: "your-club", label: "Your club", tier: "common" as const }] : []),
+    ...cardBadges(card),
+  ].slice(0, MAX_GRID_BADGES);
   const isArt = variant === "art";
 
   return (

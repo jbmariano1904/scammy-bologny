@@ -7,6 +7,8 @@ import { EmptyState, emptyStateLinkClass } from "@/components/EmptyState";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { FilterChip } from "@/components/FilterChip";
 import { ClubSection } from "@/components/football/ClubSection";
+import { ClubPicker } from "@/components/ClubPicker";
+import { isClubCard, mineFirst, useMyClub } from "@/lib/myClub";
 import {
   availableCards,
   cardTeams,
@@ -75,7 +77,10 @@ function FootballPage() {
       cardTeams(c).includes(filter) ||
       (filter === "Patch / Auto" && isPatchAutoCard(c)),
   );
-  const clubs = groupByClub(filtered);
+  // "My club": after the filters, the groups holding the visitor's club come first; the rest
+  // keep their order.
+  const myClub = useMyClub();
+  const clubs = mineFirst(groupByClub(filtered), (g) => g.cards.some((c) => isClubCard(c, myClub)));
 
   return (
     <PageShell>
@@ -86,6 +91,7 @@ function FootballPage() {
             title="Rest of Football"
             description="Every league. Every legend. From Old Trafford to the Bernabéu — the world's best football cards, grouped by club."
           />
+          <ClubPicker className="pb-[18px]" />
           <div className="flex flex-wrap gap-2 pb-[26px]">
             {filters.map((cat) => (
               <FilterChip

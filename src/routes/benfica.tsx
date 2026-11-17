@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { PlayerRow, type PlayerGroup } from "@/components/benfica/PlayerRow";
 import { PlayerPanel } from "@/components/benfica/PlayerPanel";
+import { ClubPicker } from "@/components/ClubPicker";
 import {
   availableCards,
   cardPlayers,
@@ -102,6 +103,7 @@ function BenficaPage() {
             title="E Pluribus Unum"
             description="Pick a player to see their whole collection. Then narrow it down by edition."
           />
+          <ClubPicker className="pb-[26px]" />
         </ProtoWrap>
       </section>
 

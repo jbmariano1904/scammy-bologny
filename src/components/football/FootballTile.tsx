@@ -8,7 +8,7 @@ import { ThumbImg } from "@/components/ThumbImg";
  * styled entirely by the `.football-tile*` rules in styles.css. See FluidBackground.tsx's header
  * comment for the same rule applied to the shader.
  */
-export function FootballTile({ card }: { card: Card }) {
+export function FootballTile({ card, yourClub = false }: { card: Card; yourClub?: boolean }) {
   const tag = cardBadges(card)[0]?.label;
 
   return (
@@ -16,6 +16,7 @@ export function FootballTile({ card }: { card: Card }) {
       <div className="im">
         <ThumbImg src={card.image_url} alt="" loading="lazy" />
         {tag && <span className="tg">{tag}</span>}
+        {yourClub && <span className="tg yc">Your club</span>}
         <span className="pr font-mono">€{card.price}</span>
       </div>
       <div className="cap">
