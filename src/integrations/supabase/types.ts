@@ -407,6 +407,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      hot_cards: {
+        Args: { period: string }
+        Returns: {
+          card_id: string
+          views: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

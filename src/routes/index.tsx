@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
 import { LatestDrops } from "@/components/landing/LatestDrops";
+import { HotRightNow } from "@/components/landing/HotRightNow";
 import { VaultClosingBlock } from "@/components/landing/VaultClosingBlock";
 import { SITE_URL } from "@/lib/site";
 
@@ -51,6 +52,7 @@ function HomePage() {
       <div className="relative z-[16] bg-[#040304]">
         <CollectionsMarquee />
         <LatestDrops cards={dropsPool} />
+        <HotRightNow cards={dropsPool} />
         <VaultClosingBlock />
       </div>
       {/* Outside the opaque block: the footer is transparent on every route and sits on whatever

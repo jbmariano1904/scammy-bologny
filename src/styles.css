@@ -2009,6 +2009,95 @@
     box-shadow: 0 0 9px #ff2d1a;
   }
 
+  /* ═══ homepage: "Hot right now" — as mais vistas, em fila ═══ */
+  .hot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 760px;
+  }
+  .hot-row {
+    display: grid;
+    grid-template-columns: auto 56px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .hot-row:hover {
+    border-color: var(--neon);
+  }
+  .hot-list li:first-child .hot-row {
+    border-color: oklch(0.58 0.24 25 / 0.4);
+    box-shadow: 0 0 30px oklch(0.58 0.24 25 / 0.2);
+  }
+  .hot-row .rank {
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .hot-list li:first-child .rank {
+    color: var(--neon-bright);
+  }
+  .hot-row img {
+    width: 56px;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .hot-row .main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hot-row .name {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-weight: 500;
+  }
+  .hot-row .t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hot-row .n {
+    flex: none;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .hot-row .bar {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .hot-row .bar i {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, oklch(0.42 0.2 25), var(--neon-bright));
+    box-shadow: 0 0 12px oklch(0.58 0.24 25 / 0.7);
+    transform-origin: left;
+    animation: hot-bar 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  @keyframes hot-bar {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hot-row .bar i {
+      animation: none;
+    }
+  }
+
   /* ═══ ficha de carta — porte literal do protótipo 05, secções `.sec` ═══ */
   .card-fiche .sec {
     padding: 64px 0;
@@ -2268,6 +2357,20 @@
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 4px;
+  }
+  /* "Looked at n times": a linha das visualizações na ficha. */
+  .card-fiche .hot-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    clear: both;
+  }
+  .card-fiche .hot-line i {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--neon);
   }
   /* "Why this price" e "Player form": números grandes em mono, lado a lado. */
   .card-fiche .stats {

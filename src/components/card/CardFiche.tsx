@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import {
   displayTitle,
@@ -18,6 +19,7 @@ import { ThumbImg } from "@/components/ThumbImg";
 import { CardInspect, CardLoupe } from "@/components/card/CardLoupe";
 import { CardPriceComps } from "@/components/card/CardPriceComps";
 import { CardPlayerForm } from "@/components/card/CardPlayerForm";
+import { HOT_MIN_VIEWS, hotCardsQueryOptions } from "@/lib/hotCards";
 
 /**
  * Literal port of entrega/prototipos/05-ficha-carta.html, the `.sec` sections below the dive:
@@ -39,6 +41,9 @@ export function CardFiche({
 }) {
   const buyUrl = cardLink(card, useSiteSettings().vinted.url);
   const quantity = cardQuantity(card);
+  // Views in the last 24 hours — shown only from HOT_MIN_VIEWS up, exactly as counted.
+  const viewsToday =
+    useQuery(hotCardsQueryOptions("today")).data?.find((h) => h.card_id === card.id)?.views ?? 0;
   const grading = [card.grading_company, card.grade_value].filter(Boolean).join(" ");
   // Graded with a certificate number: the "Verify it" block shows it, so the spec sheet doesn't.
   const verifiable = card.is_graded && squish(card.certification_number) !== "";
@@ -68,6 +73,12 @@ export function CardFiche({
       <Section eyebrow="The piece">
         <h2 className="display-font">{displayTitle(card.title)}</h2>
         {card.description && <p className="lead">{card.description}</p>}
+        {viewsToday >= HOT_MIN_VIEWS && (
+          <p className="micro font-mono hot-line">
+            <i className="pulse-neon" />
+            Looked at {viewsToday} times in the last 24 hours
+          </p>
+        )}
         {diving && <CardInspect card={card} />}
 
         {!diving && !card.is_nfs && (
