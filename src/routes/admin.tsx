@@ -46,6 +46,7 @@ import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
 import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
+import { PriceCompsEditor } from "@/components/admin/PriceCompsEditor";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,6 +57,7 @@ import {
   type CardCategory,
   type CardStatus,
   cardsQueryOptions,
+  cleanPriceComps,
   resolveImage,
 } from "@/lib/cards";
 import {
@@ -211,6 +213,7 @@ const emptyForm: CardForm = {
   accent_intensity: 100,
   orientation: "portrait",
   card_format: "raw",
+  price_comps: [],
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -295,7 +298,20 @@ function AdminDashboard({ email }: { email: string }) {
           form.available_quantity != null && Number(form.available_quantity) > 0
             ? Number(form.available_quantity)
             : null,
+        price_comps: cleanPriceComps(form.price_comps),
       };
+      const droppedComps = (form.price_comps ?? []).length - payload.price_comps.length;
+      if (droppedComps > 0) {
+        toast.warning(
+          `${droppedComps} comparable sale${droppedComps === 1 ? "" : "s"} left out: each needs a date, a description and a price.`,
+        );
+      }
+      // Empty is the column default, so a card that never had comps doesn't send the field —
+      // saves keep working before the price_comps migration is applied.
+      const storedComps = cards.find((c) => c.id === form.id)?.price_comps ?? [];
+      if (payload.price_comps.length === 0 && storedComps.length === 0) {
+        delete (payload as Partial<typeof payload>).price_comps;
+      }
       // Portrait is the column default, so a portrait card that was already portrait doesn't
       // send it — saves keep working before the orientation migration is applied.
       const storedOrientation = cards.find((c) => c.id === form.id)?.orientation ?? "portrait";
@@ -1337,6 +1353,13 @@ function CardEditor({
                 />
               </Field>
             </div>
+          )}
+
+          {isCard && !form.is_nfs && (
+            <PriceCompsEditor
+              comps={form.price_comps ?? []}
+              onChange={(comps) => set("price_comps", comps)}
+            />
           )}
 
           <div className="flex gap-3 pt-2">

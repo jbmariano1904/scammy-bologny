@@ -115,7 +115,54 @@ export type Card = {
   accent_mode: "auto" | "manual" | "brand";
   accent_color: string | null;
   accent_intensity: number;
+  /** Comparable sales behind the price, typed in by hand in the admin. Never filled automatically. */
+  price_comps: PriceComp[];
 };
+
+/** One comparable sale. `date` is YYYY-MM-DD, `price` is in euros, `where` is free text ("eBay"). */
+export type PriceComp = {
+  date: string;
+  label: string;
+  where: string;
+  price: number;
+  url: string | null;
+};
+
+export const MAX_PRICE_COMPS = 8;
+
+/** Our price against the average of the comparable sales. */
+export function priceCompStats(price: number, comps: Pick<PriceComp, "price">[]) {
+  const average = comps.reduce((sum, c) => sum + c.price, 0) / comps.length;
+  return { average, diffPct: Math.round(((price - average) / average) * 100) };
+}
+
+/**
+ * The comparable sales fit to show or store: a real date, a description and a price above zero.
+ * A link survives only if it is http(s) — it ends up in an href. Anything else is dropped.
+ */
+export function cleanPriceComps(raw: unknown): PriceComp[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((r: Partial<Record<keyof PriceComp, unknown>> | null) => {
+      const url = squish(String(r?.url ?? ""));
+      return {
+        date: String(r?.date ?? ""),
+        label: squish(String(r?.label ?? "")),
+        where: squish(String(r?.where ?? "")),
+        price: Number(r?.price),
+        url: /^https?:\/\//i.test(url) ? url : null,
+      };
+    })
+    .filter(
+      (c) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(c.date) &&
+        !Number.isNaN(Date.parse(c.date)) &&
+        c.label !== "" &&
+        Number.isFinite(c.price) &&
+        c.price > 0,
+    )
+    .slice(0, MAX_PRICE_COMPS);
+}
 
 export type FocalPointKind = "rookie" | "serial" | "auto" | "patch" | "finish";
 
@@ -264,6 +311,7 @@ async function fetchAllCards(): Promise<Card[]> {
       scan_back_url: partial.scan_back_url ?? null,
       orientation: partial.orientation ?? "portrait",
       card_format: partial.card_format ?? "raw",
+      price_comps: cleanPriceComps(partial.price_comps),
     };
   }) as Card[];
 }

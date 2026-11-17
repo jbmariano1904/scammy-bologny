@@ -2269,6 +2269,107 @@
     gap: 12px;
     margin-top: 4px;
   }
+  /* "Why this price" e "Player form": números grandes em mono, lado a lado. */
+  .card-fiche .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 44px;
+    margin: 6px 0 26px;
+  }
+  .card-fiche .stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .card-fiche .stats .k,
+  .card-fiche .micro {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .stats .v {
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .card-fiche .chart {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-fiche .chart text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--muted-foreground);
+  }
+  .card-fiche .chart circle {
+    fill: var(--foreground);
+  }
+  .card-fiche .chart .ours {
+    stroke: var(--neon);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+  .card-fiche .chart .ours-label {
+    fill: var(--neon-bright);
+  }
+  .card-fiche .comps-wrap {
+    margin-top: 22px;
+    max-width: 720px;
+    overflow-x: auto;
+  }
+  .card-fiche .comps {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .card-fiche .comps th {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    text-align: left;
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-fiche .comps td {
+    padding: 11px 12px 11px 0;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .card-fiche .comps td.d {
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .comps th:last-child,
+  .card-fiche .comps td:last-child {
+    text-align: right;
+    padding-right: 0;
+  }
+  .card-fiche .comps a {
+    transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .comps a:hover {
+    color: var(--neon-bright);
+  }
+  @media (max-width: 560px) {
+    .card-fiche .comps th:nth-child(3),
+    .card-fiche .comps td:nth-child(3) {
+      display: none;
+    }
+    .card-fiche .comps td {
+      white-space: normal;
+    }
+    .card-fiche .comps td.d,
+    .card-fiche .comps td:last-child {
+      white-space: nowrap;
+    }
+  }
   .card-fiche .inspect,
   .card-fiche .act {
     margin-top: 18px;

@@ -112,6 +112,7 @@ export type Database = {
           player: string
           players: string[]
           price: number
+          price_comps: Json
           rarity: string | null
           recommendation_score: number
           scan_back_url: string | null
@@ -172,6 +173,7 @@ export type Database = {
           player: string
           players?: string[]
           price?: number
+          price_comps?: Json
           rarity?: string | null
           recommendation_score?: number
           scan_back_url?: string | null
@@ -232,6 +234,7 @@ export type Database = {
           player?: string
           players?: string[]
           price?: number
+          price_comps?: Json
           rarity?: string | null
           recommendation_score?: number
           scan_back_url?: string | null
