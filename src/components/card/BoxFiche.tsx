@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { Link } from "@tanstack/react-router";
-import { displayTitle, cardLink, cardQuantity, type Card } from "@/lib/cards";
+import { isBuyable, displayTitle, cardLink, cardQuantity, type Card } from "@/lib/cards";
+import { SoldState } from "@/components/card/SoldState";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
 
@@ -126,7 +127,8 @@ export function BoxFiche({ card, chase }: { card: Card; chase: Card[] }) {
               <dd>Buyer</dd>
             </div>
           </dl>
-          {!card.is_nfs && (
+          <SoldState card={card} />
+          {isBuyable(card) && (
             <>
               <p className="price-label display-font">Price</p>
               <p className="price display-font font-mono">€{card.price}</p>

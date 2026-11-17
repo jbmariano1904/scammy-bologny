@@ -24,6 +24,7 @@ import {
   resolveImage,
   cardLink,
   cardMetaDescription,
+  isBuyable,
 } from "@/lib/cards";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 import { isFootballCard, playerStatsQueryOptions } from "@/lib/playerStats";
@@ -89,7 +90,7 @@ export const Route = createFileRoute("/card/$slug")({
           { property: "og:image", content: ogImageUrl(loaderData.card.slug) },
           { property: "og:image:width", content: "1200" },
           { property: "og:image:height", content: "630" },
-          ...(loaderData.card.is_nfs
+          ...(!isBuyable(loaderData.card)
             ? []
             : [
                 { property: "product:price:amount", content: String(loaderData.card.price) },
@@ -112,9 +113,9 @@ export const Route = createFileRoute("/card/$slug")({
               image: absUrl(loaderData.card.image_url),
               brand: { "@type": "Brand", name: loaderData.card.team || "Scammy Collectors" },
               category: loaderData.card.category,
-              // Peça NFS (coleção pessoal): sem bloco de oferta — não está à
+              // Peça NFS (coleção pessoal) ou já vendida: sem bloco de oferta — não está à
               // venda, não se declara preço nem disponibilidade de compra.
-              ...(loaderData.card.is_nfs
+              ...(!isBuyable(loaderData.card)
                 ? {}
                 : {
                     offers: {

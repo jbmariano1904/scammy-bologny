@@ -11,6 +11,7 @@ import {
   cardShortTitle,
   cardTeams,
   cardLink,
+  isBuyable,
   squish,
   type Card,
 } from "@/lib/cards";
@@ -18,6 +19,7 @@ import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
 import { CardInspect, CardLoupe } from "@/components/card/CardLoupe";
 import { CardPriceComps } from "@/components/card/CardPriceComps";
+import { SoldState } from "@/components/card/SoldState";
 import { CardPlayerForm } from "@/components/card/CardPlayerForm";
 import { HOT_MIN_VIEWS, hotCardsQueryOptions } from "@/lib/hotCards";
 
@@ -81,7 +83,8 @@ export function CardFiche({
         )}
         {diving && <CardInspect card={card} />}
 
-        {!diving && !card.is_nfs && (
+        <SoldState card={card} />
+        {!diving && isBuyable(card) && (
           <>
             <p className="price display-font font-mono">€{card.price}</p>
             <div>

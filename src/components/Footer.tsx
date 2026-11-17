@@ -11,6 +11,7 @@ const allNavLinks = [
   { to: "/boxes-cases", label: "Boxes & Cases" },
   { to: "/mystery-packs", label: "Mystery Packs" },
   { to: "/vault", label: "The Vault" },
+  { to: "/sold", label: "Sold archive" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;

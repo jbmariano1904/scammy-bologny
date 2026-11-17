@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { ExternalLink } from "lucide-react";
-import { displayTitle, cardLink, resolveImage, type Card, squish } from "@/lib/cards";
+import { displayTitle, cardLink, isBuyable, resolveImage, type Card, squish } from "@/lib/cards";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
 import { ASPECT_MAX, ASPECT_MIN } from "@/lib/cardFormats";
@@ -53,8 +53,11 @@ export function CardDive({ card }: { card: Card }) {
     })),
     {
       key: "buy",
-      title: "Ready to ship",
-      text: "Verified by hand, photographed front and back, packed with care.",
+      title: card.status === "sold" ? "Sold" : "Ready to ship",
+      text:
+        card.status === "sold"
+          ? "This one already found its collector."
+          : "Verified by hand, photographed front and back, packed with care.",
       x: 50,
       y: 50,
       z: 1,
@@ -194,7 +197,7 @@ export function CardDive({ card }: { card: Card }) {
           <p className="mt-4 max-w-[38ch] text-sm leading-[1.85] text-muted-foreground">
             {active.text}
           </p>
-          {active.isBuy && !card.is_nfs && (
+          {active.isBuy && isBuyable(card) && (
             <>
               <p className="font-mono mt-4 text-3xl font-extrabold tracking-[-0.03em] text-foreground">
                 €{card.price}
@@ -213,7 +216,7 @@ export function CardDive({ card }: { card: Card }) {
         </div>
       </div>
 
-      {showBar && !card.is_nfs && (
+      {showBar && isBuyable(card) && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-border bg-[rgba(5,4,5,.96)] px-4 py-3 backdrop-blur-md md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <ThumbImg

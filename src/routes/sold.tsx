@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { EmptyState } from "@/components/EmptyState";
@@ -30,9 +30,9 @@ export const Route = createFileRoute("/sold")({
 });
 
 /**
- * The sold archive: every card marked sold, newest first. A record, not a shop — the tiles are
- * not links and carry no buy or contact button. The sale price only shows if the owner turned
- * it on in the admin (Site content → Sold archive).
+ * The sold archive: every card marked sold, newest first. A record, not a shop — each tile opens
+ * the card's page, which for a sold card has no buy or contact button. The sale price only shows
+ * if the owner turned it on in the admin (Site content → Sold archive).
  */
 function SoldPage() {
   const { data: allCards } = useSuspenseQuery(cardsQueryOptions());
@@ -57,16 +57,18 @@ function SoldPage() {
           {sold.length > 0 ? (
             <ul className="sold-grid">
               {sold.map((card) => (
-                <li key={card.id} className="sold-tile">
-                  <div className="im">
-                    <ThumbImg src={card.image_url} alt="" loading="lazy" />
-                    <span className="stamp display-font">Sold</span>
-                    <span className="when font-mono" suppressHydrationWarning>
-                      {soldWhen(card.sold_at!, now)}
-                    </span>
-                  </div>
-                  <p className="t">{displayTitle(card.title)}</p>
-                  {showPrices && <p className="p font-mono">Sold for €{card.price}</p>}
+                <li key={card.id}>
+                  <Link to="/card/$slug" params={{ slug: card.slug }} className="sold-tile">
+                    <div className="im">
+                      <ThumbImg src={card.image_url} alt="" loading="lazy" />
+                      <span className="stamp display-font">Sold</span>
+                      <span className="when font-mono" suppressHydrationWarning>
+                        {soldWhen(card.sold_at!, now)}
+                      </span>
+                    </div>
+                    <p className="t">{displayTitle(card.title)}</p>
+                    {showPrices && <p className="p font-mono">Sold for €{card.price}</p>}
+                  </Link>
                 </li>
               ))}
             </ul>

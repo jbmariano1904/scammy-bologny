@@ -279,6 +279,10 @@ export function cardLink(card: Pick<Card, "vinted_url">, storeUrl: string): stri
   return card.vinted_url && card.vinted_url.trim() !== "" ? card.vinted_url : storeUrl;
 }
 
+/** Can this piece be bought? Not if it lives in the personal collection, and not once it sold. */
+export const isBuyable = (card: Pick<Card, "is_nfs" | "status">) =>
+  !card.is_nfs && card.status !== "sold";
+
 export function cardQuantity(card: Pick<Card, "available_quantity">): number {
   const q = card.available_quantity;
   return q && q > 0 ? q : 1;

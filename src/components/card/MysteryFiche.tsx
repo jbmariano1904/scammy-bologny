@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSiteSettings } from "@/lib/siteSettings";
-import { displayTitle, cardLink, cardMarkers, type Card } from "@/lib/cards";
+import { isBuyable, displayTitle, cardLink, cardMarkers, type Card } from "@/lib/cards";
+import { SoldState } from "@/components/card/SoldState";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
 
@@ -58,7 +59,8 @@ export function MysteryFiche({ card, recentPulls }: { card: Card; recentPulls: C
             </div>
           )}
 
-          {!card.is_nfs && (
+          <SoldState card={card} />
+          {isBuyable(card) && (
             <div className="mpbuy">
               <p className="price display-font font-mono" style={{ margin: 0 }}>
                 €{card.price}
