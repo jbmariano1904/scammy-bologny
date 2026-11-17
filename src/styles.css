@@ -2432,7 +2432,59 @@
   .card-fiche .act:hover {
     box-shadow: var(--glow-neon);
   }
-  /* No painel "Inspect" a carta cabe sempre inteira por cima dos botões. */
+  /* Painel "Inspect": <dialog> nativo. A carta cabe sempre inteira por cima dos botões. */
+  .card-fiche.inspect-panel {
+    margin: auto;
+    padding: 0;
+    width: 100%;
+    max-width: min(768px, 100vw);
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .card-fiche.inspect-panel[open] {
+    animation: inspect-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche.inspect-panel::backdrop {
+    background: oklch(0.02 0.005 20 / 0.82);
+  }
+  @keyframes inspect-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-fiche.inspect-panel[open] {
+      animation: none;
+    }
+  }
+  .card-fiche .inspect-body {
+    padding: 22px 24px 26px;
+  }
+  .card-fiche .inspect-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .card-fiche .inspect-head button {
+    padding: 8px;
+    color: var(--muted-foreground);
+    transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .inspect-head button:hover {
+    color: var(--neon-bright);
+  }
   .card-fiche.inspect-panel .stillbox img {
     max-height: 62dvh;
   }

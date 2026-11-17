@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { Search } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Search, X } from "lucide-react";
 import { resolveImage, squish, type Card } from "@/lib/cards";
 
 const ZOOM = 2.5;
@@ -204,20 +203,48 @@ export function CardLoupe({ card }: { card: Card }) {
 export function CardInspect({ card }: { card: Card }) {
   const sides = cardSides(card);
   const { zoomable } = useLensSource(sides.front, sides.frontScan, false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  // The native <dialog> traps focus and closes on Esc by itself; it doesn't stop the page
+  // behind from scrolling, so that is done here.
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
   if (!zoomable) return null;
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <button type="button" className="inspect">
-          <Search className="h-3.5 w-3.5" /> Inspect
-        </button>
-      </DialogTrigger>
-      <DialogContent className="card-fiche inspect-panel max-h-[100dvh] max-w-3xl overflow-y-auto border-border bg-background">
-        <DialogTitle className="display-font text-sm uppercase tracking-[0.2em]">
-          Check every corner
-        </DialogTitle>
-        <CardLoupe card={card} />
-      </DialogContent>
-    </Dialog>
+    <>
+      <button
+        type="button"
+        className="inspect"
+        onClick={() => {
+          setOpen(true);
+          dialogRef.current?.showModal();
+        }}
+      >
+        <Search className="h-3.5 w-3.5" /> Inspect
+      </button>
+      <dialog
+        ref={dialogRef}
+        className="card-fiche inspect-panel"
+        aria-label="Check every corner"
+        onClose={() => setOpen(false)}
+        // The dialog has no padding of its own, so a click that lands on it is on the backdrop.
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      >
+        <div className="inspect-body">
+          <div className="inspect-head">
+            <span className="display-font">Check every corner</span>
+            <button type="button" aria-label="Close" onClick={() => dialogRef.current?.close()}>
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          {open && <CardLoupe card={card} />}
+        </div>
+      </dialog>
+    </>
   );
 }
