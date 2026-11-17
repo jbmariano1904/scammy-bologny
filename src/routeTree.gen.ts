@@ -13,6 +13,7 @@ import { Route as VintedRouteImport } from './routes/vinted'
 import { Route as VaultRouteImport } from './routes/vault'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TcgRouteImport } from './routes/tcg'
+import { Route as SoldRouteImport } from './routes/sold'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -48,6 +49,11 @@ const TermsRoute = TermsRouteImport.update({
 const TcgRoute = TcgRouteImport.update({
   id: '/tcg',
   path: '/tcg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoldRoute = SoldRouteImport.update({
+  id: '/sold',
+  path: '/sold',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sold': typeof SoldRoute
   '/tcg': typeof TcgRoute
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sold': typeof SoldRoute
   '/tcg': typeof TcgRoute
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sold': typeof SoldRoute
   '/tcg': typeof TcgRoute
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/sold'
     | '/tcg'
     | '/terms'
     | '/vault'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/sold'
     | '/tcg'
     | '/terms'
     | '/vault'
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/sold'
     | '/tcg'
     | '/terms'
     | '/vault'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SoldRoute: typeof SoldRoute
   TcgRoute: typeof TcgRoute
   TermsRoute: typeof TermsRoute
   VaultRoute: typeof VaultRoute
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/tcg'
       fullPath: '/tcg'
       preLoaderRoute: typeof TcgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sold': {
+      id: '/sold'
+      path: '/sold'
+      fullPath: '/sold'
+      preLoaderRoute: typeof SoldRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SoldRoute: SoldRoute,
   TcgRoute: TcgRoute,
   TermsRoute: TermsRoute,
   VaultRoute: VaultRoute,

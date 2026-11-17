@@ -9,6 +9,7 @@ const STATIC_ROUTES = [
   "/boxes-cases",
   "/mystery-packs",
   "/vault",
+  "/sold",
   "/vinted",
   "/about",
   "/contact",

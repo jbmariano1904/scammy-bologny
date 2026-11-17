@@ -53,6 +53,7 @@ export function SiteContentPanel() {
       await saveSiteSetting("about", draft.about);
       await saveSiteSetting("trust", draft.trust);
       await saveSiteSetting("legal", draft.legal);
+      await saveSiteSetting("shop", draft.shop);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["site-settings"] });
@@ -616,6 +617,20 @@ export function SiteContentPanel() {
         >
           <Plus className="h-3.5 w-3.5" /> Add link
         </button>
+
+        <p className={sectionCls}>Sold archive</p>
+        <label className="mb-1 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.shop.show_sold_prices}
+            onChange={(e) => setDraft({ ...draft, shop: { show_sold_prices: e.target.checked } })}
+          />
+          Show the sale price on /sold
+        </label>
+        <p className="mb-4 text-[11px] leading-[1.7] text-muted-foreground">
+          Off by default: the archive shows the card, the SOLD stamp and when it went, not what it
+          went for.
+        </p>
 
         <p className={sectionCls}>Trust claims</p>
         <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">

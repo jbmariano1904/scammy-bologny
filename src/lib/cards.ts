@@ -341,6 +341,24 @@ export const recentlySold = (cards: Card[], limit = 12) =>
     .sort((a, b) => (b.sold_at ?? "").localeCompare(a.sold_at ?? ""))
     .slice(0, limit);
 
+/** The sold archive (/sold): every sold card with a sale date in a public category, newest first. */
+export const soldArchive = (cards: Card[]) =>
+  recentlySold(cards, Infinity).filter((c) => isPublicCategory(c.category));
+
+/** When a card sold, the way the archive says it: "2 days ago", "Last week", then month and year. */
+export function soldWhen(soldAt: string, now: number): string {
+  const days = Math.floor((now - Date.parse(soldAt)) / 86_400_000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+  if (days < 14) return "Last week";
+  return new Date(soldAt).toLocaleDateString("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export function cardPlayers(card: Pick<Card, "player" | "players">): string[] {
   return card.players?.length ? card.players : card.player ? [card.player] : [];
 }

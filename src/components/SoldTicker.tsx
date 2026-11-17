@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Flame } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Flame } from "lucide-react";
 import { type Card, resolveImage } from "@/lib/cards";
 
 export function SoldTicker({ cards }: { cards: Card[] }) {
@@ -24,6 +25,13 @@ export function SoldTicker({ cards }: { cards: Card[] }) {
           </span>
           <p className="display-font text-xs uppercase tracking-[0.4em] text-neon">Recently sold</p>
           <span className="text-xs text-muted-foreground">live from our shelves</span>
+          <Link
+            to="/sold"
+            className="group ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-300 ease-in-out hover:text-neon"
+          >
+            View all
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-in-out group-hover:translate-x-1" />
+          </Link>
         </div>
       </div>
 

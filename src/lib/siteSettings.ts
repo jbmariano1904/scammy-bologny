@@ -181,6 +181,11 @@ export const DEFAULT_ABOUT: AboutSettings = {
   },
 };
 
+/** Shop-wide switches. `show_sold_prices`: whether /sold shows what each card sold for. */
+export type ShopSettings = { show_sold_prices: boolean };
+
+export const DEFAULT_SHOP: ShopSettings = { show_sold_prices: false };
+
 export const DEFAULT_TRUST: TrustSettings = {
   claims: ["Verified by hand", "Front & back photographed", "Tracked shipping", "Buyer protection"],
 };
@@ -199,6 +204,7 @@ export type SiteSettings = {
   about: AboutSettings;
   trust: TrustSettings;
   legal: LegalSettings;
+  shop: ShopSettings;
 };
 
 const DEFAULTS: SiteSettings = {
@@ -207,6 +213,7 @@ const DEFAULTS: SiteSettings = {
   about: DEFAULT_ABOUT,
   trust: DEFAULT_TRUST,
   legal: DEFAULT_LEGAL,
+  shop: DEFAULT_SHOP,
 };
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
@@ -223,6 +230,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
     about: { ...DEFAULTS.about, ...(byKey.get("about") ?? {}) },
     trust: { ...DEFAULTS.trust, ...(byKey.get("trust") ?? {}) },
     legal: { ...DEFAULTS.legal, ...(byKey.get("legal") ?? {}) },
+    shop: { ...DEFAULTS.shop, ...(byKey.get("shop") ?? {}) },
   };
 }
 
