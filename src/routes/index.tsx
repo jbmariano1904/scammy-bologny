@@ -9,6 +9,7 @@ import { Hero } from "@/components/landing/Hero";
 import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
 import { LatestDrops } from "@/components/landing/LatestDrops";
 import { HotRightNow } from "@/components/landing/HotRightNow";
+import { NextDrop } from "@/components/landing/NextDrop";
 import { FromYourClub } from "@/components/landing/FromYourClub";
 import { VaultClosingBlock } from "@/components/landing/VaultClosingBlock";
 import { SITE_URL } from "@/lib/site";
@@ -52,6 +53,7 @@ function HomePage() {
       <Hero allCards={allCards} />
       <div className="relative z-[16] bg-[#040304]">
         <CollectionsMarquee />
+        <NextDrop />
         <LatestDrops cards={dropsPool} />
         <FromYourClub cards={dropsPool} />
         <HotRightNow cards={dropsPool} />

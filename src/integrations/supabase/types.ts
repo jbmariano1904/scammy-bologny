@@ -86,6 +86,8 @@ export type Database = {
           condition: string | null
           created_at: string
           description: string
+          drop_at: string | null
+          drop_name: string | null
           dive_enabled: boolean
           extra_images: string[]
           featured: boolean
@@ -147,6 +149,8 @@ export type Database = {
           condition?: string | null
           created_at?: string
           description?: string
+          drop_at?: string | null
+          drop_name?: string | null
           dive_enabled?: boolean
           extra_images?: string[]
           featured?: boolean
@@ -208,6 +212,8 @@ export type Database = {
           condition?: string | null
           created_at?: string
           description?: string
+          drop_at?: string | null
+          drop_name?: string | null
           dive_enabled?: boolean
           extra_images?: string[]
           featured?: boolean
@@ -412,6 +418,15 @@ export type Database = {
         Returns: {
           card_id: string
           views: number
+        }[]
+      }
+      upcoming_drop: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          drop_at: string
+          drop_name: string | null
+          card_count: number
+          server_now: string
         }[]
       }
       has_role: {

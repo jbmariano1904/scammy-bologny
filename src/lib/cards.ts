@@ -115,6 +115,9 @@ export type Card = {
   accent_mode: "auto" | "manual" | "brand";
   accent_color: string | null;
   accent_intensity: number;
+  /** Drop: until this moment the card is locked and the database keeps it from visitors. */
+  drop_at: string | null;
+  drop_name: string | null;
   /** Comparable sales behind the price, typed in by hand in the admin. Never filled automatically. */
   price_comps: PriceComp[];
 };
@@ -316,6 +319,8 @@ async function fetchAllCards(): Promise<Card[]> {
       orientation: partial.orientation ?? "portrait",
       card_format: partial.card_format ?? "raw",
       price_comps: cleanPriceComps(partial.price_comps),
+      drop_at: partial.drop_at ?? null,
+      drop_name: partial.drop_name ?? null,
     };
   }) as Card[];
 }

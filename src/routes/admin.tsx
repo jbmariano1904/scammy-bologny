@@ -24,6 +24,7 @@ import {
   FileText,
   Inbox,
   ScanLine,
+  Timer,
   Users,
 } from "lucide-react";
 import {
@@ -49,6 +50,7 @@ import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { PriceCompsEditor } from "@/components/admin/PriceCompsEditor";
 import { PlayersPanel } from "@/components/admin/PlayersPanel";
+import { fromLocalInput, isLocked, toLocalInput } from "@/lib/drops";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { supabase } from "@/integrations/supabase/client";
@@ -216,6 +218,8 @@ const emptyForm: CardForm = {
   orientation: "portrait",
   card_format: "raw",
   price_comps: [],
+  drop_at: null,
+  drop_name: null,
 };
 
 function AdminDashboard({ email }: { email: string }) {
@@ -301,6 +305,8 @@ function AdminDashboard({ email }: { email: string }) {
             ? Number(form.available_quantity)
             : null,
         price_comps: cleanPriceComps(form.price_comps),
+        drop_at: form.drop_at || null,
+        drop_name: form.drop_at ? form.drop_name?.trim() || null : null,
       };
       const droppedComps = (form.price_comps ?? []).length - payload.price_comps.length;
       if (droppedComps > 0) {
@@ -376,6 +382,30 @@ function AdminDashboard({ email }: { email: string }) {
             ? "Hidden from site"
             : "Restored to available";
       toast.success(msg);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  // Drops: several cards marked for the same moment in one go (or cleared).
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkDropAt, setBulkDropAt] = useState("");
+  const [bulkDropName, setBulkDropName] = useState("");
+  const dropMutation = useMutation({
+    mutationFn: async (drop: { drop_at: string | null; drop_name: string | null }) => {
+      const { error } = await supabase
+        .from("cards")
+        .update(drop)
+        .in("id", [...selected]);
+      if (error) throw error;
+    },
+    onSuccess: (_data, drop) => {
+      qc.invalidateQueries({ queryKey: ["cards"] });
+      toast.success(
+        drop.drop_at
+          ? `${selected.size} card${selected.size === 1 ? "" : "s"} locked until the drop`
+          : "Drop cleared",
+      );
+      setSelected(new Set());
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -602,6 +632,61 @@ function AdminDashboard({ email }: { email: string }) {
                 ))}
               </div>
 
+              {selected.size > 0 && (
+                <div className="admin-panel mb-4 flex flex-wrap items-end gap-3 p-4">
+                  <p className="mr-2 self-center text-sm">
+                    <span className="font-mono text-neon">{selected.size}</span> selected
+                  </p>
+                  <label className="block">
+                    <span className="admin-label">Drop date &amp; time</span>
+                    <input
+                      type="datetime-local"
+                      value={bulkDropAt}
+                      onChange={(e) => setBulkDropAt(e.target.value)}
+                      className="admin-input"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="admin-label">Drop name (optional)</span>
+                    <input
+                      value={bulkDropName}
+                      onChange={(e) => setBulkDropName(e.target.value)}
+                      maxLength={60}
+                      placeholder="Drop 001"
+                      className="admin-input"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="admin-btn"
+                    disabled={dropMutation.isPending || !fromLocalInput(bulkDropAt)}
+                    onClick={() =>
+                      dropMutation.mutate({
+                        drop_at: fromLocalInput(bulkDropAt),
+                        drop_name: bulkDropName.trim() || null,
+                      })
+                    }
+                  >
+                    Schedule drop
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn-ghost"
+                    disabled={dropMutation.isPending}
+                    onClick={() => dropMutation.mutate({ drop_at: null, drop_name: null })}
+                  >
+                    Clear drop
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn-ghost"
+                    onClick={() => setSelected(new Set())}
+                  >
+                    Deselect
+                  </button>
+                </div>
+              )}
+
               <div className="admin-panel overflow-hidden">
                 <div className="overflow-x-auto">
                   <DndContext
@@ -630,6 +715,12 @@ function AdminDashboard({ email }: { email: string }) {
                             <SortableRow
                               key={c.id}
                               card={c}
+                              selected={selected.has(c.id)}
+                              onToggleSelected={() => {
+                                const next = new Set(selected);
+                                if (!next.delete(c.id)) next.add(c.id);
+                                setSelected(next);
+                              }}
                               onEdit={() => setEditing({ ...c })}
                               onDelete={() => {
                                 if (
@@ -1372,6 +1463,29 @@ function CardEditor({
             </div>
           )}
 
+          <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+            <Field
+              label="Drop date & time"
+              hint="optional: until then the card is locked. Visitors see the countdown, never the card"
+            >
+              <input
+                type="datetime-local"
+                value={toLocalInput(form.drop_at)}
+                onChange={(e) => set("drop_at", fromLocalInput(e.target.value))}
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Drop name" hint="optional: shown above the countdown, e.g. Drop 001">
+              <input
+                value={form.drop_name ?? ""}
+                onChange={(e) => set("drop_name", e.target.value)}
+                maxLength={60}
+                disabled={!form.drop_at}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
           {isCard && !form.is_nfs && (
             <PriceCompsEditor
               comps={form.price_comps ?? []}
@@ -1601,12 +1715,16 @@ function Field({
 
 function SortableRow({
   card,
+  selected,
+  onToggleSelected,
   onEdit,
   onDelete,
   onSavePrice,
   onSetStatus,
 }: {
   card: Card;
+  selected: boolean;
+  onToggleSelected: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onSavePrice: (price: number) => void;
@@ -1643,14 +1761,22 @@ function SortableRow({
   return (
     <tr ref={setNodeRef} style={style} className="border-t border-border">
       <td>
-        <button
-          {...attributes}
-          {...listeners}
-          className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-neon p-1"
-          aria-label="Drag to reorder"
-        >
-          <GripVertical className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onToggleSelected}
+            aria-label={`Select ${displayTitle(card.title)}`}
+          />
+          <button
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-neon p-1"
+            aria-label="Drag to reorder"
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
+        </div>
       </td>
       <td>
         <div className="flex items-center gap-3">
@@ -1681,6 +1807,17 @@ function SortableRow({
               {displayTitle(card.title)}
             </p>
             <p className="text-xs text-muted-foreground">{card.slug}</p>
+            {isLocked(card) && (
+              <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-neon">
+                <Timer className="h-3 w-3" />
+                Locked until{" "}
+                {new Date(card.drop_at!).toLocaleString("en-GB", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+                {card.drop_name ? ` · ${card.drop_name}` : ""}
+              </p>
+            )}
           </div>
         </div>
       </td>

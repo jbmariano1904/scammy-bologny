@@ -2016,6 +2016,145 @@
     box-shadow: 0 0 9px #ff2d1a;
   }
 
+  /* ═══ homepage: "Next drop" — contagem e mosaicos trancados ═══ */
+  .drop-clock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .drop-clock .cell {
+    min-width: 74px;
+    padding: 10px 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: oklch(0.12 0.008 20 / 0.7);
+  }
+  .drop-clock .n {
+    font-size: 34px;
+    line-height: 1.1;
+  }
+  .drop-clock .l {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .drop-tiles {
+    display: grid;
+    /* 8 mosaicos + o "+N" na mesma fila. */
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 1100px;
+  }
+  @media (max-width: 900px) {
+    .drop-tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .drop-slot,
+  .drop-more {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 7;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid oklch(0.58 0.24 25 / 0.4);
+  }
+  .drop-slot {
+    background:
+      linear-gradient(oklch(0.58 0.24 25 / 0.12) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, oklch(0.58 0.24 25 / 0.12) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--card);
+    transition:
+      border-color 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .drop-more {
+    display: grid;
+    place-items: center;
+    border-style: dashed;
+    font-size: 18px;
+    color: var(--muted-foreground);
+  }
+  .drop-slot .lock {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .drop-slot .lock img {
+    width: 58%;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 14px oklch(0.58 0.24 25 / 0.8));
+  }
+  .drop-slot .real {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: inset(0 0 100% 0);
+  }
+  .drop-slot .beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: oklch(1 0 0);
+    opacity: 0;
+    box-shadow:
+      0 0 12px 3px oklch(0.75 0.25 25),
+      0 0 50px 14px oklch(0.58 0.24 25 / 0.9);
+  }
+  /* Destrancar: o feixe desce, a carta aparece por trás dele, em cascata (--i é o índice). */
+  .drop-slot.open {
+    border-color: var(--neon-bright);
+    box-shadow: var(--glow-neon);
+    transition-delay: calc(var(--i) * 220ms);
+  }
+  .drop-slot.open .real {
+    animation: drop-uncover 0.7s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 220ms) forwards;
+  }
+  .drop-slot.open .beam {
+    animation: drop-sweep 0.7s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 220ms);
+  }
+  .drop-slot.open .lock {
+    opacity: 0;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 220ms + 500ms);
+  }
+  @keyframes drop-sweep {
+    from {
+      top: 0;
+      opacity: 1;
+    }
+    to {
+      top: 100%;
+      opacity: 1;
+    }
+  }
+  @keyframes drop-uncover {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drop-slot.open,
+    .drop-slot.open .lock {
+      transition: none;
+    }
+    .drop-slot.open .real {
+      animation: none;
+      clip-path: none;
+    }
+    .drop-slot.open .beam {
+      animation: none;
+    }
+  }
+
   /* ═══ "Your club" — o seletor discreto (páginas de futebol e rodapé) ═══ */
   .club-picker {
     display: flex;
