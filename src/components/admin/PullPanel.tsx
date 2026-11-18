@@ -3,6 +3,8 @@ import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-quer
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { signedSellPhotoUrls } from "@/lib/sellPhotos";
+import { deletePullPhotos, duePullPhotos } from "@/lib/communityRetention";
+import { PhotoRetention } from "./PhotoRetention";
 import {
   PULL_MAX_PER_WEEK,
   approvePull,
@@ -29,9 +31,19 @@ export function PullPanel() {
   const shown = all.filter((e) => e.status === filter);
   const inVote = new Set(thisWeek.map((e) => e.id));
   const full = thisWeek.length >= PULL_MAX_PER_WEEK;
+  const qc = useQueryClient();
+  const due = duePullPhotos(all);
 
   return (
     <div>
+      <PhotoRetention
+        photos={due.reduce((n, e) => n + (e.photo ? 1 : 0) + (e.public_photo ? 1 : 0), 0)}
+        rule="not approved: 3 months after sending · approved: 3 months after their vote week"
+        onDelete={async () => {
+          await deletePullPhotos(due);
+          await qc.invalidateQueries({ queryKey: ["pull"] });
+        }}
+      />
       <p className="mb-4 font-mono text-xs text-muted-foreground">
         This week&apos;s vote: {thisWeek.length}/{PULL_MAX_PER_WEEK} approved · closes Sunday at
         23:59, Lisbon time. The winner goes on the homepage for the week after.
@@ -75,7 +87,7 @@ function PullRow({ e, full, votes }: { e: PullEntryAdmin; full: boolean; votes: 
   const qc = useQueryClient();
   const { data: urls = [] } = useQuery({
     queryKey: ["pull", "photo", e.id],
-    queryFn: () => signedSellPhotoUrls([e.photo]),
+    queryFn: () => (e.photo ? signedSellPhotoUrls([e.photo]) : Promise.resolve([])),
     staleTime: 8 * 60 * 1000,
   });
   const [busy, setBusy] = useState(false);
@@ -98,7 +110,11 @@ function PullRow({ e, full, votes }: { e: PullEntryAdmin; full: boolean; votes: 
   return (
     <li className="surface-glass flex flex-col gap-3 rounded-lg p-4">
       <div className="aspect-[3/4] overflow-hidden rounded border border-border">
-        {urls[0] ? (
+        {!e.photo ? (
+          <p className="p-4 text-center font-mono text-[11px] text-muted-foreground">
+            Photo deleted (3-month clean-up)
+          </p>
+        ) : urls[0] ? (
           <img src={urls[0]} alt={e.card} className="h-full w-full object-cover" />
         ) : (
           <Loader2 className="m-auto mt-10 h-5 w-5 animate-spin text-neon" />
@@ -118,7 +134,7 @@ function PullRow({ e, full, votes }: { e: PullEntryAdmin; full: boolean; votes: 
           <button
             type="button"
             className="admin-btn"
-            disabled={busy || full}
+            disabled={busy || full || !e.photo}
             title={full ? "This week already has 8" : undefined}
             onClick={() => run(() => approvePull(e), "Approved — it's in this week's vote")}
           >

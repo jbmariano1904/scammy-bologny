@@ -33,8 +33,9 @@ export type PullEntryAdmin = {
   week: string;
   card: string;
   display_name: string;
-  photo: string;
+  photo: string | null;
   public_photo: string | null;
+  photos_deleted_at: string | null;
   status: PullStatus;
   created_at: string;
   approved_at: string | null;
@@ -157,6 +158,7 @@ export const pullEntriesAdminQueryOptions = () =>
 
 /** Copies the photo to public storage and approves (the database puts it in this week). */
 export async function approvePull(e: PullEntryAdmin): Promise<void> {
+  if (!e.photo) throw new Error("Its photo was deleted (3-month clean-up).");
   const { data: blob, error: e1 } = await supabase.storage.from(SELL_BUCKET).download(e.photo);
   if (e1 || !blob) throw new Error(e1?.message ?? "Couldn't read the photo.");
   const ext = e.photo.split(".").pop() ?? "webp";
@@ -189,6 +191,6 @@ export async function hidePull(e: PullEntryAdmin, status: "pending" | "rejected"
 export async function deletePull(e: PullEntryAdmin): Promise<void> {
   const { error } = await supabase.from("pull_entries").delete().eq("id", e.id);
   if (error) throw new Error(error.message);
-  await supabase.storage.from(SELL_BUCKET).remove([e.photo]);
+  if (e.photo) await supabase.storage.from(SELL_BUCKET).remove([e.photo]);
   if (e.public_photo) await supabase.storage.from(COMMUNITY_BUCKET).remove([e.public_photo]);
 }

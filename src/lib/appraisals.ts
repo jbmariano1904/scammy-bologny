@@ -38,6 +38,9 @@ export type Appraisal = {
   note: string | null;
   status: AppraisalStatus;
   public_photo: string | null;
+  /** The private photo chosen as main when publishing; kept while it's published. */
+  main_photo: string | null;
+  photos_deleted_at: string | null;
   created_at: string;
   published_at: string | null;
 };
@@ -174,6 +177,7 @@ export async function publishAppraisal(a: Appraisal, d: AppraisalDraft, main: st
       note: d.note.trim() || null,
       status: "published",
       public_photo: path,
+      main_photo: main,
       published_at: new Date().toISOString(),
     })
     .eq("id", a.id);

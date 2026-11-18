@@ -1,0 +1,69 @@
+import { useState } from "react";
+import { toast } from "sonner";
+
+/**
+ * "N photos past 3 months · Delete them", with the confirmation in the page. Renders nothing
+ * when there's nothing due.
+ */
+export function PhotoRetention({
+  photos,
+  rule,
+  onDelete,
+}: {
+  photos: number;
+  rule: string;
+  onDelete: () => Promise<void>;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (photos === 0) return null;
+  const label = `${photos} photo${photos === 1 ? "" : "s"}`;
+  return (
+    <div className="surface-glass mb-6 flex flex-wrap items-center gap-2 rounded-lg p-3 text-xs">
+      {confirming ? (
+        <>
+          <span>Delete {label} for good? The entries stay, without them.</span>
+          <button
+            type="button"
+            disabled={busy}
+            className="rounded border border-destructive px-3 py-1.5 text-destructive"
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await onDelete();
+                toast.success(`${label} deleted`);
+                setConfirming(false);
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "Couldn't delete them.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? "Deleting…" : "Yes, delete"}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="rounded border border-border px-3 py-1.5"
+            onClick={() => setConfirming(false)}
+          >
+            Cancel
+          </button>
+        </>
+      ) : (
+        <>
+          <span className="text-neon">{label} past 3 months</span>
+          <span className="text-muted-foreground">· {rule}</span>
+          <button
+            type="button"
+            className="ml-auto rounded border border-border px-3 py-1.5 hover:border-destructive hover:text-destructive"
+            onClick={() => setConfirming(true)}
+          >
+            Delete them
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

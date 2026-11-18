@@ -3,6 +3,8 @@ import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-quer
 import { toast } from "sonner";
 import { Copy, Loader2 } from "lucide-react";
 import { signedSellPhotoUrls } from "@/lib/sellPhotos";
+import { deleteAppraisalPhotos, dueAppraisalPhotos } from "@/lib/communityRetention";
+import { PhotoRetention } from "./PhotoRetention";
 import {
   VERDICTS,
   appraisalsQueryOptions,
@@ -26,9 +28,19 @@ const FILTERS: AppraisalStatus[] = ["pending", "published", "rejected"];
 export function AppraisalsPanel() {
   const { data: all } = useSuspenseQuery(appraisalsQueryOptions());
   const [filter, setFilter] = useState<AppraisalStatus>("pending");
+  const qc = useQueryClient();
   const shown = all.filter((a) => a.status === filter);
+  const due = dueAppraisalPhotos(all);
   return (
     <div>
+      <PhotoRetention
+        photos={due.reduce((n, d) => n + d.remove.length, 0)}
+        rule="not published: every photo · published: all but the main one"
+        onDelete={async () => {
+          await deleteAppraisalPhotos(due);
+          await qc.invalidateQueries({ queryKey: ["appraisals"] });
+        }}
+      />
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Appraisal status">
         {FILTERS.map((f) => (
           <button
@@ -66,7 +78,7 @@ function AppraisalRow({ a }: { a: Appraisal }) {
     queryFn: () => signedSellPhotoUrls(a.photos),
     staleTime: 8 * 60 * 1000,
   });
-  const [main, setMain] = useState(a.photos[0]);
+  const [main, setMain] = useState(a.main_photo ?? a.photos[0]);
   const [d, setD] = useState<AppraisalDraft>({
     value_min: a.value_min,
     value_max: a.value_max,
@@ -75,7 +87,7 @@ function AppraisalRow({ a }: { a: Appraisal }) {
   });
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  useEffect(() => setMain(a.photos[0]), [a.photos]);
+  useEffect(() => setMain(a.main_photo ?? a.photos[0]), [a.main_photo, a.photos]);
 
   const run = async (what: () => Promise<void>, done: string) => {
     setBusy(true);
@@ -116,6 +128,12 @@ function AppraisalRow({ a }: { a: Appraisal }) {
         <span>Consent to publish: yes</span>
       </p>
 
+      {a.photos_deleted_at && (
+        <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+          {a.photos.length === 0 ? "Photos deleted" : "Other photos deleted"} (3-month clean-up) on{" "}
+          {new Date(a.photos_deleted_at).toLocaleDateString("en-GB")}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Photos">
         {a.photos.map((p, i) => (
           <button
@@ -189,7 +207,7 @@ function AppraisalRow({ a }: { a: Appraisal }) {
         <button
           type="button"
           className="admin-btn"
-          disabled={busy}
+          disabled={busy || !main}
           onClick={() =>
             run(
               () => publishAppraisal(a, d, main),

@@ -121,37 +121,40 @@ export type Database = {
       }
       pull_entries: {
         Row: {
+          photos_deleted_at: string | null
           approved_at: string | null
           card: string
           consent: boolean
           created_at: string
           display_name: string
           id: string
-          photo: string
+          photo: string | null
           public_photo: string | null
           status: string
           week: string
         }
         Insert: {
+          photos_deleted_at?: string | null
           approved_at?: string | null
           card: string
           consent: boolean
           created_at?: string
           display_name: string
           id?: string
-          photo: string
+          photo?: string | null
           public_photo?: string | null
           status?: string
           week?: string
         }
         Update: {
+          photos_deleted_at?: string | null
           approved_at?: string | null
           card?: string
           consent?: boolean
           created_at?: string
           display_name?: string
           id?: string
-          photo?: string
+          photo?: string | null
           public_photo?: string | null
           status?: string
           week?: string
@@ -160,6 +163,8 @@ export type Database = {
       }
       appraisals: {
         Row: {
+          main_photo: string | null
+          photos_deleted_at: string | null
           card: string
           consent: boolean
           created_at: string
@@ -176,6 +181,8 @@ export type Database = {
           verdict: string | null
         }
         Insert: {
+          main_photo?: string | null
+          photos_deleted_at?: string | null
           card: string
           consent: boolean
           created_at?: string
@@ -192,6 +199,8 @@ export type Database = {
           verdict?: string | null
         }
         Update: {
+          main_photo?: string | null
+          photos_deleted_at?: string | null
           card?: string
           consent?: boolean
           created_at?: string
