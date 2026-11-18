@@ -86,10 +86,10 @@ export const walletLink = createServerFn({ method: "POST" })
       .gte("created_at", hourAgo);
     if ((count ?? 0) >= PER_HOUR)
       throw new Error("That's a lot of passes for one hour. Give it a while and try again.");
+    // The log is only for this limit: anything older than a day goes, whoever it belongs to.
     await supabaseAdmin
       .from("wallet_pass_requests")
       .delete()
-      .eq("user_id", userId)
       .lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
     await supabaseAdmin.from("wallet_pass_requests").insert({ user_id: userId, kind: data.kind });
 
