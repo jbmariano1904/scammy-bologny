@@ -1,0 +1,250 @@
+/**
+ * Google Wallet (Pedido 18) — server-side only. Signs with the service account key through
+ * WebCrypto (RS256), so no extra library. Nothing in here may reach the browser: it's only
+ * imported by the handlers in googleWallet.functions.ts.
+ *
+ * Flow: get an OAuth token → make sure the class exists (insert, or update on 409) → insert the
+ * object, or update it on 409 → sign a "skinny" save JWT that only carries the object id. The
+ * object ids are stable (collector number, certificate code), so saving again updates the same
+ * pass instead of adding another.
+ */
+
+export type ServiceAccount = { client_email: string; private_key: string };
+type LocalString = { defaultValue: { language: string; value: string } };
+
+const API = "https://walletobjects.googleapis.com/walletobjects/v1";
+const SCOPE = "https://www.googleapis.com/auth/wallet_object.issuer";
+export const BACKGROUND = "#0e0909"; // the site background, oklch(0.08 0.005 20)
+
+/** The key from the server secret, or null when it's missing or not a service account key. */
+export function readServiceAccount(raw: string | undefined): ServiceAccount | null {
+  if (!raw) return null;
+  try {
+    const key = JSON.parse(raw) as Partial<ServiceAccount>;
+    if (typeof key.client_email !== "string" || typeof key.private_key !== "string") return null;
+    if (!key.private_key.includes("PRIVATE KEY")) return null;
+    return { client_email: key.client_email, private_key: key.private_key };
+  } catch {
+    return null;
+  }
+}
+
+/** Issuer ids are long numbers. */
+export const cleanIssuerId = (raw: string | undefined) =>
+  raw && /^\d{6,25}$/.test(raw.trim()) ? raw.trim() : null;
+
+// ── JWT (RS256) ─────────────────────────────────────────────────────────────────────────────
+
+const b64url = (bytes: Uint8Array) => {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+const utf8 = (s: string) => new TextEncoder().encode(s);
+
+async function importKey(pem: string): Promise<CryptoKey> {
+  const body = pem.replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  return crypto.subtle.importKey(
+    "pkcs8",
+    der,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+}
+
+export async function signJwt(payload: object, privateKeyPem: string): Promise<string> {
+  const head = b64url(utf8(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+  const body = b64url(utf8(JSON.stringify(payload)));
+  const key = await importKey(privateKeyPem);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, utf8(`${head}.${body}`));
+  return `${head}.${body}.${b64url(new Uint8Array(sig))}`;
+}
+
+// ── Google APIs ─────────────────────────────────────────────────────────────────────────────
+
+async function accessToken(sa: ServiceAccount): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await signJwt(
+    {
+      iss: sa.client_email,
+      scope: SCOPE,
+      aud: "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600,
+    },
+    sa.private_key,
+  );
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }),
+  });
+  const json = (await res.json().catch(() => ({}))) as { access_token?: string };
+  if (!res.ok || !json.access_token) throw new WalletError("google_auth", res.status);
+  return json.access_token;
+}
+
+export class WalletError extends Error {
+  constructor(
+    readonly step: string,
+    readonly status: number,
+  ) {
+    super(`Google Wallet ${step} failed (${status})`);
+  }
+}
+
+/** Insert, or update when it already exists (409). */
+async function upsert(token: string, kind: "genericClass" | "genericObject", body: { id: string }) {
+  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const ins = await fetch(`${API}/${kind}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+  if (ins.ok) return;
+  if (ins.status !== 409) throw new WalletError(`${kind}.insert`, ins.status);
+  const upd = await fetch(`${API}/${kind}/${encodeURIComponent(body.id)}`, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+  });
+  if (!upd.ok) throw new WalletError(`${kind}.update`, upd.status);
+}
+
+/** Puts the class and the object in place, then returns the "Save to Google Wallet" link. */
+export async function saveLink(
+  sa: ServiceAccount,
+  pass: { cls: { id: string }; obj: { id: string; classId: string } },
+  origin: string,
+): Promise<string> {
+  const token = await accessToken(sa);
+  await upsert(token, "genericClass", pass.cls);
+  await upsert(token, "genericObject", pass.obj);
+  const jwt = await signJwt(
+    {
+      iss: sa.client_email,
+      aud: "google",
+      typ: "savetowallet",
+      origins: [origin],
+      payload: { genericObjects: [{ id: pass.obj.id, classId: pass.obj.classId }] },
+    },
+    sa.private_key,
+  );
+  return `https://pay.google.com/gp/v/save/${jwt}`;
+}
+
+// ── The two passes ──────────────────────────────────────────────────────────────────────────
+
+const ls = (value: string): LocalString => ({ defaultValue: { language: "en-US", value } });
+const field = (id: string) => ({
+  firstValue: { fields: [{ fieldPath: `object.textModulesData['${id}']` }] },
+});
+/** Object ids: issuer id, a dot, then letters, digits, "-", "_" or "." only. */
+const safe = (s: string) => s.replace(/[^A-Za-z0-9_.-]/g, "_");
+
+function template(ids: [string, string, string]) {
+  return {
+    classTemplateInfo: {
+      cardTemplateOverride: {
+        cardRowTemplateInfos: [
+          {
+            threeItems: {
+              startItem: field(ids[0]),
+              middleItem: field(ids[1]),
+              endItem: field(ids[2]),
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+const text = (id: string, header: string, body: string | null | undefined) =>
+  body ? [{ id, header, body }] : [];
+
+export type CollectorPassInput = {
+  issuerId: string;
+  siteUrl: string;
+  handle: string;
+  collectorNumber: number;
+  level: string | null;
+  club: string | null;
+  vaultPublic: boolean;
+};
+
+export function collectorPass(i: CollectorPassInput) {
+  const classId = `${i.issuerId}.scammy_collector_card`;
+  const vault = `${i.siteUrl}/v/${encodeURIComponent(i.handle)}`;
+  return {
+    cls: { id: classId, ...template(["number", "level", "club"]) },
+    obj: {
+      id: `${i.issuerId}.collector-${i.collectorNumber}`,
+      classId,
+      state: "ACTIVE",
+      hexBackgroundColor: BACKGROUND,
+      logo: {
+        sourceUri: { uri: `${i.siteUrl}/brand/wallet-logo.png` },
+        contentDescription: ls("Scammy Collectors"),
+      },
+      cardTitle: ls("Scammy Collectors"),
+      subheader: ls("Collector card"),
+      header: ls(`@${i.handle}`),
+      textModulesData: [
+        ...text("number", "Collector No.", `#${String(i.collectorNumber).padStart(4, "0")}`),
+        ...text("level", "Level", i.level),
+        ...text("club", "Club", i.club),
+      ],
+      // The QR only when the vault is public: it opens the public vault.
+      ...(i.vaultPublic
+        ? { barcode: { type: "QR_CODE", value: vault, alternateText: "Public vault" } }
+        : {}),
+    },
+  };
+}
+
+export type CardPassInput = {
+  issuerId: string;
+  siteUrl: string;
+  certCode: string;
+  title: string;
+  cardNumber: string | null;
+  imageUrl: string | null;
+  since: string;
+};
+
+/** Only what the public certificate page already shows: the card, its photo and the date. */
+export function cardPass(i: CardPassInput) {
+  const classId = `${i.issuerId}.scammy_card_in_collection`;
+  const cert = `${i.siteUrl}/cert/${encodeURIComponent(i.certCode)}`;
+  // Wallet wants JPG or PNG; the few WebP photos go without a hero image.
+  const hero = i.imageUrl && /\.(jpe?g|png)(\?|$)/i.test(i.imageUrl) ? i.imageUrl : null;
+  return {
+    cls: { id: classId, ...template(["numbering", "certificate", "since"]) },
+    obj: {
+      id: `${i.issuerId}.cert-${safe(i.certCode)}`,
+      classId,
+      state: "ACTIVE",
+      hexBackgroundColor: BACKGROUND,
+      logo: {
+        sourceUri: { uri: `${i.siteUrl}/brand/wallet-logo.png` },
+        contentDescription: ls("Scammy Collectors"),
+      },
+      cardTitle: ls("Scammy Collectors"),
+      subheader: ls("Card in my collection"),
+      header: ls(i.title),
+      ...(hero ? { heroImage: { sourceUri: { uri: hero }, contentDescription: ls(i.title) } } : {}),
+      textModulesData: [
+        ...text("numbering", "Numbering", i.cardNumber),
+        ...text("certificate", "Certificate", i.certCode),
+        ...text("since", "Since", i.since),
+      ],
+      barcode: { type: "QR_CODE", value: cert, alternateText: i.certCode },
+    },
+  };
+}

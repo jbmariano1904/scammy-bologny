@@ -653,6 +653,25 @@ export function SiteContentPanel() {
           before switching this on.
         </p>
 
+        <p className={sectionCls}>Google Wallet</p>
+        <label className="mb-1 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.shop.google_wallet_enabled}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                shop: { ...draft.shop, google_wallet_enabled: e.target.checked },
+              })
+            }
+          />
+          Show &quot;Add to Google Wallet&quot; to every customer
+        </label>
+        <p className="mb-4 text-[11px] leading-[1.7] text-muted-foreground">
+          Off by default: only admins see the button, for testing in demo mode. Switch it on once
+          Google has approved publishing access.
+        </p>
+
         <p className={sectionCls}>Offers</p>
         <Field label="Lowest offer taken (% of the price)">
           <input

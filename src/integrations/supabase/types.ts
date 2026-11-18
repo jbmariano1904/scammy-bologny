@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      wallet_pass_requests: {
+        Row: {
+          created_at: string
+          id: number
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       break_spots: {
         Row: {
           break_id: string

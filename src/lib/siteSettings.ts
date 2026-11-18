@@ -189,6 +189,8 @@ export const DEFAULT_ABOUT: AboutSettings = {
  * `bundle_min_cards` shows its price `bundle_discount_pct`% under the lot total.
  * `breaks_enabled`: the break room (/breaks) — off by default; while off there's no page,
  * no link and no sitemap entry, and the database functions return nothing.
+ * `google_wallet_enabled`: "Add to Google Wallet" for every customer — off by default; while
+ * off only admins see the button, and the server function turns everyone else away.
  */
 export type ShopSettings = {
   show_sold_prices: boolean;
@@ -197,6 +199,7 @@ export type ShopSettings = {
   bundle_min_cards: number;
   bundle_discount_pct: number;
   breaks_enabled: boolean;
+  google_wallet_enabled: boolean;
 };
 
 export const DEFAULT_SHOP: ShopSettings = {
@@ -206,6 +209,7 @@ export const DEFAULT_SHOP: ShopSettings = {
   bundle_min_cards: 3,
   bundle_discount_pct: 10,
   breaks_enabled: false,
+  google_wallet_enabled: false,
 };
 
 export const DEFAULT_TRUST: TrustSettings = {
