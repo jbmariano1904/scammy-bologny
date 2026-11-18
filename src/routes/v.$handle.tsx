@@ -8,6 +8,8 @@ import { VaultExperience } from "@/components/vault/VaultExperience";
 import { ownedVaultCards } from "@/components/vault/vaultCards";
 import { cardsQueryOptions } from "@/lib/cards";
 import { publicVaultQueryOptions } from "@/lib/vaults";
+import { levelFor } from "@/lib/levels";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 export const Route = createFileRoute("/v/$handle")({
   loader: async ({ context: { queryClient }, params }) => {
@@ -48,6 +50,7 @@ function PublicVaultPage() {
   const { handle } = Route.useParams();
   const { data: vault } = useSuspenseQuery(publicVaultQueryOptions(handle));
   const { data: cards } = useSuspenseQuery(cardsQueryOptions());
+  const { levels } = useSiteSettings();
   const vaultCards = useMemo(() => {
     if (!vault) return [];
     const ids = new Set(vault.cardIds);
@@ -71,7 +74,9 @@ function PublicVaultPage() {
           }
         />
         <div className="card-fiche public-vault-card">
-          <CollectorCard face={vault.profile} />
+          <CollectorCard
+            face={{ ...vault.profile, level: levelFor(levels, vault.cardIds.length).current.name }}
+          />
         </div>
       </ProtoWrap>
       {vaultCards.length > 0 && <VaultExperience cards={vaultCards} intro={false} />}

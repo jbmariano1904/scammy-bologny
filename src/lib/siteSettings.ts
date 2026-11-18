@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { cleanLevels, DEFAULT_LEVELS, type Level } from "@/lib/levels";
 
 /**
  * Editable site content (Phase 6). Every block has a default here, so /about, /contact and
@@ -222,6 +223,8 @@ export type SiteSettings = {
   trust: TrustSettings;
   legal: LegalSettings;
   shop: ShopSettings;
+  /** Collector levels (Pedido 16). */
+  levels: Level[];
 };
 
 const DEFAULTS: SiteSettings = {
@@ -231,6 +234,7 @@ const DEFAULTS: SiteSettings = {
   trust: DEFAULT_TRUST,
   legal: DEFAULT_LEGAL,
   shop: DEFAULT_SHOP,
+  levels: DEFAULT_LEVELS,
 };
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
@@ -248,6 +252,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
     trust: { ...DEFAULTS.trust, ...(byKey.get("trust") ?? {}) },
     legal: { ...DEFAULTS.legal, ...(byKey.get("legal") ?? {}) },
     shop: { ...DEFAULTS.shop, ...(byKey.get("shop") ?? {}) },
+    levels: byKey.has("levels") ? cleanLevels(byKey.get("levels")) : DEFAULT_LEVELS,
   };
 }
 

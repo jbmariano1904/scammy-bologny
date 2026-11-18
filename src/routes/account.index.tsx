@@ -14,6 +14,8 @@ import { PurchasePass } from "@/components/account/PurchasePass";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
 import { setVaultPublic, vaultUrl } from "@/lib/vaults";
+import { levelFor, type Level } from "@/lib/levels";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/account/")({
@@ -73,6 +75,7 @@ function AccountPage() {
         />
         <div className="card-fiche account-page">
           <CardSection profile={profile} userId={user.id} />
+          <Levels userId={user.id} />
           <MyCards userId={user.id} />
           <MyVault profile={profile} />
           <section className="sec">
@@ -107,7 +110,10 @@ function AccountPage() {
 function CardSection({ profile, userId }: { profile: Profile; userId: string }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const { levels } = useSiteSettings();
+  const { data: purchases = [] } = useQuery(myPurchasesQueryOptions(userId));
   const face = {
+    level: levelFor(levels, purchases.length).current.name,
     handle: profile.handle,
     club: profile.club,
     collects: profile.collects,
@@ -258,6 +264,51 @@ function MyVault({ profile }: { profile: Profile }) {
         />
         <span>Make my vault public</span>
       </label>
+    </section>
+  );
+}
+
+/** The collector's level, the way to the next one and every level with its perk (if any). */
+function Levels({ userId }: { userId: string }) {
+  const { levels } = useSiteSettings();
+  const { data: purchases = [] } = useQuery(myPurchasesQueryOptions(userId));
+  const count = purchases.length;
+  const { index, current, next, toNext, progress } = levelFor(levels, count);
+  return (
+    <section className="sec">
+      <div className="eyeb">
+        <i />
+        <span>Collector level</span>
+      </div>
+      <h2 className="display-font">{current.name}</h2>
+      <p className="note">
+        {count} card{count === 1 ? "" : "s"} bought from us.
+        {next ? ` ${toNext} more to ${next.name}.` : " Top of the ladder."}
+      </p>
+      <div
+        className="level-bar"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+        aria-label={next ? `Progress to ${next.name}` : "Top level reached"}
+      >
+        <i style={{ width: `${progress * 100}%` }} />
+      </div>
+      <ol className="levels">
+        {levels.map((l: Level, i) => (
+          <li
+            key={`${l.name}-${i}`}
+            className={`lvl${i <= index ? " on" : ""}${i === index ? " cur" : ""}`}
+          >
+            <span className="name display-font">{l.name}</span>
+            <span className="need font-mono">
+              {l.cards === 0 ? "From the first card" : `${l.cards}+ cards`}
+            </span>
+            {l.perk && <span className="perk">{l.perk}</span>}
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

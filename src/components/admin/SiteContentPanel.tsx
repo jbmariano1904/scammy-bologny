@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { ImageUploader } from "@/components/ImageUploader";
 import { saveSiteSetting, siteSettingsQueryOptions, type SiteSettings } from "@/lib/siteSettings";
+import { cleanLevels } from "@/lib/levels";
 
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
@@ -54,6 +55,7 @@ export function SiteContentPanel() {
       await saveSiteSetting("trust", draft.trust);
       await saveSiteSetting("legal", draft.legal);
       await saveSiteSetting("shop", draft.shop);
+      await saveSiteSetting("levels", cleanLevels(draft.levels));
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["site-settings"] });
@@ -724,6 +726,91 @@ export function SiteContentPanel() {
         <p className="mb-4 -mt-2 text-[11px] leading-[1.7] text-muted-foreground">
           Off by default: the bundle panel shows the lot total and you answer each ask by hand.
         </p>
+
+        <p className={sectionCls}>Collector levels</p>
+        <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">
+          By number of cards bought. The perk is a promise to your customers: leave it empty and the
+          level shows only its name. The site never applies a perk by itself.
+        </p>
+        {draft.levels.map((level, i) => (
+          <div
+            key={i}
+            className="mb-2 grid grid-cols-[minmax(0,1fr)_80px_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_80px_minmax(0,2fr)_auto]"
+          >
+            <input
+              aria-label={`Level ${i + 1} name`}
+              value={level.name}
+              maxLength={30}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  levels: draft.levels.map((l, j) =>
+                    j === i ? { ...l, name: e.target.value } : l,
+                  ),
+                })
+              }
+              className={inputCls}
+            />
+            <input
+              aria-label={`Level ${i + 1} cards`}
+              type="number"
+              min={0}
+              value={level.cards}
+              disabled={i === 0}
+              title={i === 0 ? "The first level starts at 0 cards" : "Cards bought to reach it"}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  levels: draft.levels.map((l, j) =>
+                    j === i
+                      ? { ...l, cards: Math.max(0, Math.round(Number(e.target.value) || 0)) }
+                      : l,
+                  ),
+                })
+              }
+              className={`${inputCls} font-mono`}
+            />
+            <input
+              aria-label={`Level ${i + 1} perk`}
+              value={level.perk}
+              maxLength={140}
+              placeholder="Perk (optional)"
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  levels: draft.levels.map((l, j) =>
+                    j === i ? { ...l, perk: e.target.value } : l,
+                  ),
+                })
+              }
+              className={`${inputCls} col-span-2 sm:col-span-1`}
+            />
+            <button
+              type="button"
+              aria-label={`Remove level ${i + 1}`}
+              disabled={draft.levels.length <= 1}
+              onClick={() => setDraft({ ...draft, levels: draft.levels.filter((_, j) => j !== i) })}
+              className="row-start-1 col-start-3 rounded-md border border-border px-2.5 text-muted-foreground hover:border-destructive hover:text-destructive sm:col-start-4 disabled:opacity-40"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() =>
+            setDraft({
+              ...draft,
+              levels: [
+                ...draft.levels,
+                { name: "", cards: (draft.levels.at(-1)?.cards ?? 0) + 5, perk: "" },
+              ],
+            })
+          }
+          className="mb-5 inline-flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-[var(--neon)] hover:text-neon"
+        >
+          <Plus className="h-3.5 w-3.5" /> Add level
+        </button>
 
         <p className={sectionCls}>Trust claims</p>
         <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">

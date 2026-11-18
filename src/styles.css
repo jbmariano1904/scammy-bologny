@@ -2301,6 +2301,76 @@
     margin-top: 0;
   }
 
+  /* ═══ Níveis de colecionador (protótipo 3, #levels) ═══ */
+  .card-fiche .level-bar {
+    height: 8px;
+    max-width: 520px;
+    margin: 6px 0 22px;
+    border-radius: 4px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .card-fiche .level-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, oklch(0.42 0.2 25), var(--neon-bright));
+    box-shadow: 0 0 12px oklch(0.58 0.24 25 / 0.7);
+    transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-fiche .level-bar i {
+      transition: none;
+    }
+  }
+  .card-fiche .levels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 820px) {
+    .card-fiche .levels {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .card-fiche .lvl {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    opacity: 0.45;
+    transition:
+      opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .lvl.on {
+    opacity: 1;
+    border-color: oklch(0.58 0.24 25 / 0.4);
+  }
+  .card-fiche .lvl.cur {
+    border-color: var(--neon-bright);
+    box-shadow: 0 0 30px oklch(0.58 0.24 25 / 0.3);
+  }
+  .card-fiche .lvl .name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .lvl .need {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .lvl .perk {
+    font-size: 14px;
+    color: var(--foreground);
+  }
+
   /* ═══ Cofre público /v/<handle> e o interruptor em /account ═══ */
   .card-fiche.public-vault-card {
     padding-bottom: 48px;
