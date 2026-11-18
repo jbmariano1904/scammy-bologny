@@ -14,6 +14,7 @@ const allNavLinks = [
   { to: "/sold", label: "Sold archive" },
   { to: "/find-sell", label: "Find or sell" },
   { to: "/appraise", label: "Appraise my card" },
+  { to: "/pull-of-the-week", label: "Pull of the week" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;

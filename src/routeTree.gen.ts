@@ -17,6 +17,7 @@ import { Route as SoldRouteImport } from './routes/sold'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as PullOfTheWeekRouteImport } from './routes/pull-of-the-week'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as MysteryPacksRouteImport } from './routes/mystery-packs'
 import { Route as LandingRouteImport } from './routes/landing'
@@ -79,6 +80,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PullOfTheWeekRoute = PullOfTheWeekRouteImport.update({
+  id: '/pull-of-the-week',
+  path: '/pull-of-the-week',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
   '/privacy': typeof PrivacyRoute
+  '/pull-of-the-week': typeof PullOfTheWeekRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
   '/privacy': typeof PrivacyRoute
+  '/pull-of-the-week': typeof PullOfTheWeekRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
   '/privacy': typeof PrivacyRoute
+  '/pull-of-the-week': typeof PullOfTheWeekRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -313,6 +322,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/mystery-packs'
     | '/privacy'
+    | '/pull-of-the-week'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -346,6 +356,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/mystery-packs'
     | '/privacy'
+    | '/pull-of-the-week'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/mystery-packs'
     | '/privacy'
+    | '/pull-of-the-week'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -413,6 +425,7 @@ export interface RootRouteChildren {
   LandingRoute: typeof LandingRoute
   MysteryPacksRoute: typeof MysteryPacksRoute
   PrivacyRoute: typeof PrivacyRoute
+  PullOfTheWeekRoute: typeof PullOfTheWeekRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -489,6 +502,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pull-of-the-week': {
+      id: '/pull-of-the-week'
+      path: '/pull-of-the-week'
+      fullPath: '/pull-of-the-week'
+      preLoaderRoute: typeof PullOfTheWeekRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -669,6 +689,7 @@ const rootRouteChildren: RootRouteChildren = {
   LandingRoute: LandingRoute,
   MysteryPacksRoute: MysteryPacksRoute,
   PrivacyRoute: PrivacyRoute,
+  PullOfTheWeekRoute: PullOfTheWeekRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

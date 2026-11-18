@@ -14,6 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
+      pull_winners: {
+        Row: {
+          decided_at: string
+          entry_id: string
+          votes: number
+          week: string
+        }
+        Insert: {
+          decided_at?: string
+          entry_id: string
+          votes: number
+          week: string
+        }
+        Update: {
+          decided_at?: string
+          entry_id?: string
+          votes?: number
+          week?: string
+        }
+        Relationships: []
+      }
+      pull_votes: {
+        Row: {
+          created_at: string
+          entry_id: string
+          voter: string
+          week: string
+        }
+        Insert: {
+          created_at?: string
+          entry_id: string
+          voter: string
+          week: string
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string
+          voter?: string
+          week?: string
+        }
+        Relationships: []
+      }
+      pull_entries: {
+        Row: {
+          approved_at: string | null
+          card: string
+          consent: boolean
+          created_at: string
+          display_name: string
+          id: string
+          photo: string
+          public_photo: string | null
+          status: string
+          week: string
+        }
+        Insert: {
+          approved_at?: string | null
+          card: string
+          consent: boolean
+          created_at?: string
+          display_name: string
+          id?: string
+          photo: string
+          public_photo?: string | null
+          status?: string
+          week?: string
+        }
+        Update: {
+          approved_at?: string | null
+          card?: string
+          consent?: boolean
+          created_at?: string
+          display_name?: string
+          id?: string
+          photo?: string
+          public_photo?: string | null
+          status?: string
+          week?: string
+        }
+        Relationships: []
+      }
       appraisals: {
         Row: {
           card: string
@@ -605,6 +686,42 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      pull_of_the_week: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          entry_id: string
+          card: string
+          display_name: string
+          public_photo: string
+          votes: number
+          week: string
+        }[]
+      }
+      cast_pull_vote: {
+        Args: { p_entry: string; p_voter: string }
+        Returns: boolean
+      }
+      pull_vote_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          entry_id: string
+          votes: number
+        }[]
+      }
+      pull_week_entries: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          card: string
+          display_name: string
+          public_photo: string
+          week: string
+        }[]
+      }
+      pull_current_week: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       published_appraisals: {
         Args: Record<PropertyKey, never>
         Returns: {

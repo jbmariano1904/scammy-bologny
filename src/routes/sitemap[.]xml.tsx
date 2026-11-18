@@ -12,6 +12,7 @@ const STATIC_ROUTES = [
   "/sold",
   "/find-sell",
   "/appraise",
+  "/pull-of-the-week",
   "/vinted",
   "/about",
   "/contact",

@@ -9,6 +9,7 @@ import { BundleDock } from "@/components/BundleDock";
 import { Hero } from "@/components/landing/Hero";
 import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
 import { LatestDrops } from "@/components/landing/LatestDrops";
+import { PullOfTheWeek } from "@/components/landing/PullOfTheWeek";
 import { HotRightNow } from "@/components/landing/HotRightNow";
 import { NextDrop } from "@/components/landing/NextDrop";
 import { FromYourClub } from "@/components/landing/FromYourClub";
@@ -58,6 +59,7 @@ function HomePage() {
         <LatestDrops cards={dropsPool} />
         <FromYourClub cards={dropsPool} />
         <HotRightNow cards={dropsPool} />
+        <PullOfTheWeek />
         <VaultClosingBlock />
       </div>
       {/* Outside the opaque block: the footer is transparent on every route and sits on whatever
