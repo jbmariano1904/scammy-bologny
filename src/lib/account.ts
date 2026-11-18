@@ -16,6 +16,8 @@ export type Profile = {
   looking_for: string | null;
   collector_number: number;
   vault_public: boolean;
+  /** A logo an admin put in the middle of the card (path in community-photos), or null. */
+  center_logo: string | null;
   /** Optional name shown big on the card, with the @handle under it. */
   display_name: string | null;
   /** A level an admin gave by hand (by name); null = automatic, from purchases. */

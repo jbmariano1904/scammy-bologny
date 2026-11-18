@@ -2,6 +2,8 @@ import type { Collects } from "@/lib/account";
 
 export type CardFace = {
   handle: string;
+  /** A logo an admin put in the middle of the card instead of the emblem (public URL). */
+  logoUrl?: string | null;
   /** Optional: shown big, with the @handle smaller under it. */
   display_name?: string | null;
   club: string | null;
@@ -35,9 +37,11 @@ export function cardRows(face: CardFace): [string, string][] {
 const W = 1080;
 const H = 1512;
 
-function loadImg(src: string): Promise<HTMLImageElement> {
+function loadImg(src: string, crossOrigin = false): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    // Images from storage need CORS, or the canvas can't be saved as a PNG.
+    if (crossOrigin) img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`Couldn't load ${src}`));
     img.src = src;
@@ -69,9 +73,11 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
     document.fonts.load('800 30px "Archivo"'),
     document.fonts.load('400 40px "JetBrains Mono"'),
   ]);
-  const [wordmark, mark] = await Promise.all([
+  const [wordmark, mark, logo] = await Promise.all([
     loadImg("/brand/scammy-text.webp"),
     loadImg("/brand/scammy-mark-outline.png"),
+    // The collector's own logo, when there is one; if it won't load, the emblem stays.
+    face.logoUrl ? loadImg(face.logoUrl, true).catch(() => null) : Promise.resolve(null),
   ]);
   const c = document.createElement("canvas");
   c.width = W;
@@ -120,7 +126,14 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
   ctx.shadowColor = "rgba(255,45,26,0.85)";
   ctx.shadowBlur = 50;
   const mW = 520;
-  ctx.drawImage(mark, (W - mW) / 2, 250, mW, mW);
+  if (logo) {
+    // Fitted inside the same 520×520 square, keeping its proportions.
+    const k = Math.min(mW / logo.width, mW / logo.height);
+    const w = logo.width * k;
+    const h = logo.height * k;
+    ctx.shadowBlur = 30;
+    ctx.drawImage(logo, (W - w) / 2, 250 + (mW - h) / 2, w, h);
+  } else ctx.drawImage(mark, (W - mW) / 2, 250, mW, mW);
   ctx.restore();
 
   // handle

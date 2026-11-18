@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PurchasePass } from "@/components/account/PurchasePass";
 import { PackingVideo } from "@/components/PackingVideo";
 import { GoogleWalletButton } from "@/components/account/GoogleWalletButton";
+import { communityPhotoUrl } from "@/lib/appraisals";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
 import { setVaultPublic, vaultUrl } from "@/lib/vaults";
@@ -118,6 +119,7 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
     level: collectorLevel(levels, purchases.length, profile.level_override).level.name,
     handle: profile.handle,
     display_name: profile.display_name,
+    logoUrl: profile.center_logo ? communityPhotoUrl(profile.center_logo) : null,
     club: profile.club,
     collects: profile.collects,
     looking_for: profile.looking_for,

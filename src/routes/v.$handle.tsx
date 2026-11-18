@@ -9,6 +9,7 @@ import { ownedVaultCards } from "@/components/vault/vaultCards";
 import { cardsQueryOptions } from "@/lib/cards";
 import { publicVaultQueryOptions } from "@/lib/vaults";
 import { collectorLevel } from "@/lib/levels";
+import { communityPhotoUrl } from "@/lib/appraisals";
 import { useSiteSettings } from "@/lib/siteSettings";
 
 export const Route = createFileRoute("/v/$handle")({
@@ -77,6 +78,9 @@ function PublicVaultPage() {
           <CollectorCard
             face={{
               ...vault.profile,
+              logoUrl: vault.profile.center_logo
+                ? communityPhotoUrl(vault.profile.center_logo)
+                : null,
               level: collectorLevel(levels, vault.cardIds.length, vault.profile.level_override)
                 .level.name,
             }}

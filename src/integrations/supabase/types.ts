@@ -584,6 +584,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          center_logo: string | null
           display_name: string | null
           level_override: string | null
           club: string | null
@@ -597,6 +598,7 @@ export type Database = {
           vault_public: boolean
         }
         Insert: {
+          center_logo?: string | null
           display_name?: string | null
           level_override?: string | null
           club?: string | null
@@ -610,6 +612,7 @@ export type Database = {
           vault_public?: boolean
         }
         Update: {
+          center_logo?: string | null
           display_name?: string | null
           level_override?: string | null
           club?: string | null
@@ -785,6 +788,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      set_profile_logo: {
+        Args: { p_user: string; p_path: string }
+        Returns: undefined
+      }
       set_profile_level: {
         Args: { p_user: string; p_level: string }
         Returns: undefined
@@ -910,6 +917,7 @@ export type Database = {
       public_profile: {
         Args: { p_handle: string }
         Returns: {
+          center_logo: string | null
           display_name: string | null
           level_override: string | null
           club: string

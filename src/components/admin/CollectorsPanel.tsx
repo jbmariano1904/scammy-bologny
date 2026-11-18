@@ -5,6 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Profile } from "@/lib/account";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { collectorLevel, levelFor } from "@/lib/levels";
+import { COMMUNITY_BUCKET, communityPhotoUrl } from "@/lib/appraisals";
+
+const LOGO_MAX = 2 * 1024 * 1024;
 
 const collectorsQueryOptions = () =>
   queryOptions({
@@ -97,6 +100,7 @@ function CollectorRow({ profile, cards }: { profile: Profile; cards: number }) {
           ))}
         </select>
       </label>
+      <LogoField profile={profile} />
       {missing && (
         <p className="w-full font-mono text-[11px] text-neon">
           The level &quot;{profile.level_override}&quot; no longer exists, so the automatic one
@@ -104,5 +108,91 @@ function CollectorRow({ profile, cards }: { profile: Profile; cards: number }) {
         </p>
       )}
     </li>
+  );
+}
+
+/** The logo in the middle of the card: PNG, 2 MB at most. Admins only (as is this whole tab). */
+function LogoField({ profile }: { profile: Profile }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const save = async (path: string | null) => {
+    const { error } = await supabase.rpc("set_profile_logo", {
+      p_user: profile.user_id,
+      p_path: path as string,
+    });
+    if (error) throw error;
+    if (profile.center_logo)
+      await supabase.storage.from(COMMUNITY_BUCKET).remove([profile.center_logo]);
+    await qc.invalidateQueries({ queryKey: ["collectors"] });
+    await qc.invalidateQueries({ queryKey: ["profile"] });
+  };
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type !== "image/png") return toast.error("PNG only.");
+    if (file.size > LOGO_MAX) return toast.error("2 MB at most.");
+    setBusy(true);
+    const path = `collector-logos/${profile.user_id}-${crypto.randomUUID().slice(0, 8)}.png`;
+    try {
+      const { error } = await supabase.storage
+        .from(COMMUNITY_BUCKET)
+        .upload(path, file, { contentType: "image/png", upsert: false });
+      if (error) throw error;
+      await save(path);
+      toast.success("Logo on the card");
+    } catch (e) {
+      await supabase.storage.from(COMMUNITY_BUCKET).remove([path]);
+      toast.error(e instanceof Error ? e.message : "Couldn't upload the logo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded border border-border bg-black">
+        <img
+          src={
+            profile.center_logo
+              ? communityPhotoUrl(profile.center_logo)
+              : "/brand/scammy-mark-outline.png"
+          }
+          alt=""
+          className="h-full w-full object-contain"
+        />
+      </span>
+      <label className="cursor-pointer rounded border border-border px-2 py-1 hover:border-[var(--neon)] hover:text-neon">
+        {busy ? "Uploading…" : profile.center_logo ? "Replace logo" : "Logo (PNG, 2 MB)"}
+        <input
+          type="file"
+          accept="image/png"
+          className="sr-only"
+          disabled={busy}
+          aria-label={`Logo for @${profile.handle}`}
+          onChange={(e) => {
+            upload(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      {profile.center_logo && (
+        <button
+          type="button"
+          disabled={busy}
+          className="rounded border border-border px-2 py-1 hover:border-destructive hover:text-destructive"
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await save(null);
+              toast.success("Back to the emblem");
+            } catch (e) {
+              toast.error(e instanceof Error ? e.message : "Couldn't remove it.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Remove logo
+        </button>
+      )}
+    </div>
   );
 }

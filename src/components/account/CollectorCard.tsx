@@ -10,7 +10,7 @@ export function CollectorCard({ face, id }: { face: CardFace; id?: string }) {
         <span className="badge">Collector</span>
       </div>
       <div className="mark" aria-hidden="true">
-        <img src="/brand/scammy-mark-outline.png" alt="" />
+        <img src={face.logoUrl || "/brand/scammy-mark-outline.png"} alt="" />
       </div>
       {face.display_name?.trim() ? (
         <>

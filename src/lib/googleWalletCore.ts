@@ -183,6 +183,8 @@ export type CollectorPassInput = {
   siteUrl: string;
   handle: string;
   name: string | null;
+  /** The collector's own logo (public PNG), shown as the pass's big image. */
+  logoUrl?: string | null;
   collectorNumber: number;
   level: string | null;
   club: string | null;
@@ -207,6 +209,9 @@ export function collectorPass(i: CollectorPassInput) {
       // With a name: the name as the title and the @handle under it; without, as before.
       subheader: ls(i.name ? `@${i.handle}` : "Collector card"),
       header: ls(i.name ?? `@${i.handle}`),
+      ...(i.logoUrl
+        ? { heroImage: { sourceUri: { uri: i.logoUrl }, contentDescription: ls(`@${i.handle}`) } }
+        : {}),
       textModulesData: [
         ...text("number", "Collector No.", `#${String(i.collectorNumber).padStart(4, "0")}`),
         ...text("level", "Level", i.level),

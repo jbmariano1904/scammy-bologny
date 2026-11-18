@@ -118,7 +118,9 @@ export const walletLink = createServerFn({ method: "POST" })
     // The customer's own profile, through their own session.
     const { data: profile } = await supabase
       .from("profiles")
-      .select("handle, display_name, club, collector_number, vault_public, level_override")
+      .select(
+        "handle, display_name, club, collector_number, vault_public, level_override, center_logo",
+      )
       .eq("user_id", userId)
       .maybeSingle();
     if (!profile) throw new Error("Make your collector card first.");
@@ -146,6 +148,10 @@ export const walletLink = createServerFn({ method: "POST" })
         siteUrl: SITE_URL,
         handle: profile.handle,
         name: profile.display_name?.trim() || null,
+        logoUrl: profile.center_logo
+          ? supabase.storage.from("community-photos").getPublicUrl(profile.center_logo).data
+              .publicUrl
+          : null,
         collectorNumber: profile.collector_number,
         level: collectorLevel(list, owned ?? 0, profile.level_override).level.name,
         club: profile.club,

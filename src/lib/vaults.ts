@@ -13,6 +13,7 @@ export type PublicVault = {
     collector_number: number;
     level_override: string | null;
     display_name: string | null;
+    center_logo: string | null;
   };
   cardIds: string[];
 };
