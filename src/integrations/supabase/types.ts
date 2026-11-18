@@ -393,6 +393,42 @@ export type Database = {
         }
         Relationships: []
       }
+      purchases: {
+        Row: {
+          buyer_email: string
+          card_id: string
+          cert_code: string
+          created_at: string
+          id: string
+          packing_video_path: string | null
+          price_paid: number | null
+          purchased_at: string
+          user_id: string | null
+        }
+        Insert: {
+          buyer_email: string
+          card_id: string
+          cert_code?: string
+          created_at?: string
+          id?: string
+          packing_video_path?: string | null
+          price_paid?: number | null
+          purchased_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          buyer_email?: string
+          card_id?: string
+          cert_code?: string
+          created_at?: string
+          id?: string
+          packing_video_path?: string | null
+          price_paid?: number | null
+          purchased_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       requests: {
         Row: {
           card_ids: string[]

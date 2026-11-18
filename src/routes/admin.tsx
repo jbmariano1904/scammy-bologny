@@ -50,6 +50,9 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { PriceCompsEditor } from "@/components/admin/PriceCompsEditor";
+import { MarkSoldModal } from "@/components/admin/MarkSoldModal";
+import { CardPurchases } from "@/components/admin/CardPurchases";
+import { addPurchase } from "@/lib/purchases";
 import { PlayersPanel } from "@/components/admin/PlayersPanel";
 import { fromLocalInput, isLocked, toLocalInput } from "@/lib/drops";
 import { alertKeyLabel, alertMatches, fetchCardAlerts, type CardAlertRow } from "@/lib/alerts";
@@ -436,6 +439,9 @@ function AdminDashboard({ email }: { email: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // Pedido 16: marking sold asks (optionally) who bought it.
+  const [markingSold, setMarkingSold] = useState<Card | null>(null);
+
   const reorderMutation = useMutation({
     mutationFn: async (updates: { id: string; sort_order: number }[]) => {
       await Promise.all(
@@ -519,6 +525,21 @@ function AdminDashboard({ email }: { email: string }) {
           </div>
 
           {alertHits && <AlertHits hits={alertHits} onClose={() => setAlertHits(null)} />}
+          {markingSold && (
+            <MarkSoldModal
+              card={markingSold}
+              onCancel={() => setMarkingSold(null)}
+              onConfirm={async ({ email, price }) => {
+                await statusMutation.mutateAsync({ id: markingSold.id, status: "sold" });
+                if (email.trim()) {
+                  await addPurchase({ cardId: markingSold.id, email, price });
+                  qc.invalidateQueries({ queryKey: ["purchases"] });
+                  toast.success("Buyer saved — certificate created");
+                }
+                setMarkingSold(null);
+              }}
+            />
+          )}
 
           {/* Tabs */}
           <div className="admin-tabs mb-8">
@@ -785,7 +806,9 @@ function AdminDashboard({ email }: { email: string }) {
                                 priceMutation.mutate({ id: c.id, price })
                               }
                               onSetStatus={(status: CardStatus) =>
-                                statusMutation.mutate({ id: c.id, status })
+                                status === "sold"
+                                  ? setMarkingSold(c)
+                                  : statusMutation.mutate({ id: c.id, status })
                               }
                             />
                           ))}
@@ -1545,6 +1568,10 @@ function CardEditor({
             </Field>
           </div>
 
+          {form.id && form.status === "sold" && (
+            <CardPurchases cardId={form.id} soldAt={form.sold_at} />
+          )}
+
           {isCard && !form.is_nfs && (
             <PriceCompsEditor
               comps={form.price_comps ?? []}
@@ -2047,7 +2074,7 @@ function StatusControl({
         </span>
         <button
           onClick={() => {
-            if (confirm("Mark this card as sold?")) onSetStatus("sold");
+            onSetStatus("sold");
           }}
           className="h-6 inline-flex items-center gap-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider border border-border hover:border-[var(--neon)] hover:text-neon"
           title="Mark as sold"
