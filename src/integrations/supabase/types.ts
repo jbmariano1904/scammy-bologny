@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      collection_orphan_photos: {
+        Row: {
+          bucket: string
+          created_at: string
+          id: number
+          path: string
+        }
+        Insert: {
+          bucket: string
+          created_at?: string
+          id?: number
+          path: string
+        }
+        Update: {
+          bucket?: string
+          created_at?: string
+          id?: number
+          path?: string
+        }
+        Relationships: []
+      }
+      collection_rejections: {
+        Row: {
+          card_name: string
+          created_at: string
+          dismissed_at: string | null
+          id: string
+          note: string | null
+          user_id: string
+        }
+        Insert: {
+          card_name: string
+          created_at?: string
+          dismissed_at?: string | null
+          id?: string
+          note?: string | null
+          user_id: string
+        }
+        Update: {
+          card_name?: string
+          created_at?: string
+          dismissed_at?: string | null
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       collection_cards: {
         Row: {
           back_path: string | null
@@ -845,6 +893,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      purge_old_collection_rejections: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       public_collection: {
         Args: { p_handle: string }
         Returns: {
@@ -863,7 +915,10 @@ export type Database = {
       }
       review_collection_card: {
         Args: { p_id: string; p_status: string; p_note: string; p_public_front: string; p_public_back: string }
-        Returns: undefined
+        Returns: {
+          bucket: string
+          path: string
+        }[]
       }
       set_profile_logo: {
         Args: { p_user: string; p_path: string }
