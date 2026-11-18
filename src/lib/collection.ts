@@ -80,7 +80,9 @@ async function signed(paths: string[]): Promise<Map<string, string>> {
   if (list.length === 0) return new Map();
   const { data } = await supabase.storage.from(PRIVATE_BUCKET).createSignedUrls(list, 600);
   return new Map(
-    (data ?? []).flatMap((d) => (d.signedUrl && d.path ? [[d.path, d.signedUrl] as const] : [])),
+    (Array.isArray(data) ? data : []).flatMap((d) =>
+      d.signedUrl && d.path ? [[d.path, d.signedUrl] as const] : [],
+    ),
   );
 }
 

@@ -3382,6 +3382,208 @@
     font-size: 12px;
   }
 
+  /* ═══ /account/vault — "From my collection" (Pedido 19) ═══ */
+  .card-fiche.collection-manager .sec {
+    border-top: none;
+    padding-top: 40px;
+  }
+  .card-fiche .collection-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 18px;
+  }
+  .card-fiche .collection-count {
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .collection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .card-fiche .collection-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .card-fiche .collection-thumb {
+    flex: none;
+    width: 56px;
+    aspect-ratio: 5 / 7;
+    overflow: hidden;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: oklch(0.05 0.005 20);
+  }
+  .card-fiche .collection-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .card-fiche .collection-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .collection-meta {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .collection-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .collection-status.rejected span:last-child,
+  .card-fiche .collection-status.pending span:last-child {
+    color: var(--neon-bright);
+  }
+  .card-fiche .collection-note {
+    margin: 4px 0 0;
+  }
+  .card-fiche .collection-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-fiche .icon-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    transition:
+      border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .icon-act:hover:not(:disabled) {
+    border-color: var(--neon);
+    color: var(--neon-bright);
+  }
+  .card-fiche .icon-act:disabled {
+    opacity: 0.35;
+  }
+  .card-fiche .collection-form {
+    max-width: 620px;
+    margin: 8px 0 20px;
+    padding: 18px;
+    border: 1px solid oklch(0.58 0.24 25 / 0.4);
+    border-radius: 12px;
+  }
+  .card-fiche .collection-form-title {
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  .card-fiche .photo-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card-fiche .photo-slot-preview {
+    width: 120px;
+    aspect-ratio: 5 / 7;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .card-fiche .photo-slot-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-fiche .photo-slot-acts label.act {
+    cursor: pointer;
+  }
+  /* The cropper: the photo, the outline and four corners to drag. */
+  .card-fiche .cropper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-fiche .cropper-stage {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 70vh;
+    touch-action: none;
+    user-select: none;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+  }
+  .card-fiche .cropper-stage img,
+  .card-fiche .cropper-stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .card-fiche .cropper-stage img {
+    object-fit: fill;
+    pointer-events: none;
+  }
+  .card-fiche .cropper-stage polygon {
+    fill: oklch(0.58 0.24 25 / 0.12);
+    stroke: var(--neon-bright);
+    stroke-width: 2;
+  }
+  .card-fiche .cropper-stage polygon.bad {
+    stroke: #fff;
+    stroke-dasharray: 6 4;
+  }
+  .card-fiche .cropper-handle {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border-radius: 9999px;
+    border: 2px solid #fff;
+    background: var(--neon);
+    box-shadow: var(--glow-neon);
+    touch-action: none;
+    cursor: grab;
+  }
+  .card-fiche .cropper-handle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  .card-fiche .cropper-landscape {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .cropper-acts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-fiche .act.danger {
+    border-color: var(--neon);
+    color: var(--neon-bright);
+  }
+
   /* ═══ "Your club" — o seletor discreto (páginas de futebol e rodapé) ═══ */
   .club-picker {
     display: flex;

@@ -9,6 +9,8 @@ import { ownedVaultCards } from "@/components/vault/vaultCards";
 import { useAccount } from "@/lib/account";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
+import { myCollectionQueryOptions } from "@/lib/collection";
+import { CollectionManager } from "@/components/account/CollectionManager";
 
 export const Route = createFileRoute("/account/vault")({
   head: () => ({
@@ -23,6 +25,7 @@ function MyVaultPage() {
   const { user, loading, profile } = useAccount();
   const { data: purchases, isLoading } = useQuery(myPurchasesQueryOptions(user?.id));
   const { data: cards } = useQuery(cardsQueryOptions());
+  const { data: collection = [] } = useQuery(myCollectionQueryOptions(user?.id));
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/account/sign-in" });
@@ -69,6 +72,11 @@ function MyVaultPage() {
               </Link>
             </div>
           </div>
+          <CollectionManager
+            userId={user.id}
+            cards={collection}
+            vaultPublic={Boolean(profile?.vault_public)}
+          />
         </ProtoWrap>
       </PageShell>
     );
@@ -77,6 +85,13 @@ function MyVaultPage() {
   return (
     <PageShell fullBleed hideStickyCta>
       <VaultExperience cards={vaultCards} intro={false} />
+      <ProtoWrap className="pb-24">
+        <CollectionManager
+          userId={user.id}
+          cards={collection}
+          vaultPublic={Boolean(profile?.vault_public)}
+        />
+      </ProtoWrap>
     </PageShell>
   );
 }
