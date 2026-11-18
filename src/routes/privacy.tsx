@@ -36,7 +36,8 @@ export const Route = createFileRoute("/privacy")({
  *   - requests kind 'break' → reservas de breaks, só com shop.breaks_enabled
  *   - localStorage           → identificador de votação e voto da semana (src/lib/pull.ts)
  *   - collection_cards + collection-photos (privado) / collection-public → cartas da coleção
- *                              do cliente (src/lib/collection.ts); fotos rejeitadas: 3 meses
+ *                              do cliente (src/lib/collection.ts); rejeitar apaga a carta e as
+ *                              fotos; collection_rejections (nome + nota) guardado 12 meses
  *   - Google Wallet          → só ao carregar no botão (src/lib/googleWallet.functions.ts);
  *                              wallet_pass_requests: registo do limite, apagado ao fim de um dia
  *   Limpezas: à mão no admin (src/lib/communityRetention.ts).
@@ -286,9 +287,10 @@ function PrivacyPage() {
       </p>
       <p>
         You can edit or delete any of them whenever you like; deleting a card deletes its photos.
-        When a card comes off your public vault (deleted, changed, turned down, or your vault goes
-        private), its public copy is deleted straight away. If we turn a card down, we delete its
-        photos 3 months later. That clean-up is done by hand, not automatically. Deleting your
+        When a card comes off your public vault (deleted, changed, or your vault goes private), its
+        public copy is deleted straight away. If we don&apos;t accept a card from your collection
+        for your public vault, we delete it and its photos straight away. We keep only the
+        card&apos;s name and our note, so we can tell you why, for up to 12 months. Deleting your
         account deletes all these cards and their photos too.
       </p>
       <p>
