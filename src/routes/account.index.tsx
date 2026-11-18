@@ -12,6 +12,7 @@ import { downloadCollectorCard } from "@/lib/collectorCard";
 import { useQuery } from "@tanstack/react-query";
 import { PurchasePass } from "@/components/account/PurchasePass";
 import { PackingVideo } from "@/components/PackingVideo";
+import { GoogleWalletButton } from "@/components/account/GoogleWalletButton";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
 import { setVaultPublic, vaultUrl } from "@/lib/vaults";
@@ -167,6 +168,12 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
             Edit card
           </button>
         </div>
+        <GoogleWalletButton
+          userId={userId}
+          pass={{ kind: "collector" }}
+          label="your collector card"
+          note="Updated your level or club? Tap again to refresh the pass."
+        />
       </div>
     </section>
   );
@@ -205,7 +212,16 @@ function MyCards({ userId }: { userId: string }) {
                 key={p.id}
                 purchase={p}
                 card={byId.get(p.card_id)}
-                extra={p.packing_video_path ? <PackingVideo path={p.packing_video_path} /> : null}
+                extra={
+                  <>
+                    {p.packing_video_path && <PackingVideo path={p.packing_video_path} />}
+                    <GoogleWalletButton
+                      userId={userId}
+                      pass={{ kind: "card", purchaseId: p.id }}
+                      label="this card"
+                    />
+                  </>
+                }
               />
             ))}
           </div>

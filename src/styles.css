@@ -3330,6 +3330,43 @@
     text-transform: uppercase;
   }
 
+  /* ═══ "Add to Google Wallet" — o botão oficial da Google, sem alterações ═══ */
+  .gwallet {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .gwallet-btn {
+    /* 8px of clear space all round, as Google asks */
+    margin: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .gwallet-btn img {
+    display: block;
+    height: 48px;
+    width: auto;
+  }
+  .gwallet-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .gwallet-btn:focus-visible {
+    outline: 2px solid var(--neon-bright);
+    outline-offset: 4px;
+    border-radius: 9999px;
+  }
+  .card-fiche .gwallet-note {
+    margin: 0 8px;
+    font-size: 12px;
+  }
+
   /* ═══ "Your club" — o seletor discreto (páginas de futebol e rodapé) ═══ */
   .club-picker {
     display: flex;
