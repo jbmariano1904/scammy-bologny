@@ -83,9 +83,9 @@ export function SiteContentPanel() {
   const initials = (v.handle || "SC").slice(0, 2).toUpperCase();
 
   return (
-    <div className="grid gap-0 lg:grid-cols-[minmax(340px,1fr)_minmax(320px,430px)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-0 lg:grid-cols-[minmax(340px,1fr)_minmax(320px,430px)]">
       {/* ─── fields ─── */}
-      <div className="border-border p-1 lg:border-r lg:pr-7">
+      <div className="min-w-0 border-border p-1 lg:border-r lg:pr-7">
         <p className={sectionCls}>Store identity</p>
         <div className="mb-4 flex items-center gap-4">
           <div className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full border border-border bg-[#0a0809]">
@@ -97,7 +97,7 @@ export function SiteContentPanel() {
               </span>
             )}
           </div>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <ImageUploader value={v.logo_url} onChange={(url) => setV("logo_url", url)} />
           </div>
         </div>
@@ -925,7 +925,7 @@ export function SiteContentPanel() {
       </div>
 
       {/* ─── live preview ─── */}
-      <div className="p-1 lg:pl-7">
+      <div className="min-w-0 p-1 lg:pl-7">
         <div className="sticky top-6">
           <p className="mb-3.5 text-[9px] uppercase tracking-[0.3em] text-muted-foreground">
             How it looks on the page
