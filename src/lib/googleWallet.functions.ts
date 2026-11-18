@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { DEFAULT_LEVELS, cleanLevels, levelFor } from "@/lib/levels";
+import { DEFAULT_LEVELS, cleanLevels, collectorLevel } from "@/lib/levels";
 import { displayTitle } from "@/lib/cards";
 import { SITE_URL } from "@/lib/site";
 import {
@@ -118,7 +118,7 @@ export const walletLink = createServerFn({ method: "POST" })
     // The customer's own profile, through their own session.
     const { data: profile } = await supabase
       .from("profiles")
-      .select("handle, club, collector_number, vault_public")
+      .select("handle, club, collector_number, vault_public, level_override")
       .eq("user_id", userId)
       .maybeSingle();
     if (!profile) throw new Error("Make your collector card first.");
@@ -146,7 +146,7 @@ export const walletLink = createServerFn({ method: "POST" })
         siteUrl: SITE_URL,
         handle: profile.handle,
         collectorNumber: profile.collector_number,
-        level: levelFor(list, owned ?? 0).current?.name ?? null,
+        level: collectorLevel(list, owned ?? 0, profile.level_override).level.name,
         club: profile.club,
         vaultPublic: profile.vault_public,
       });

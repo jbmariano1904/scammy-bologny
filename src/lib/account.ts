@@ -16,6 +16,8 @@ export type Profile = {
   looking_for: string | null;
   collector_number: number;
   vault_public: boolean;
+  /** A level an admin gave by hand (by name); null = automatic, from purchases. */
+  level_override: string | null;
   created_at: string;
 };
 

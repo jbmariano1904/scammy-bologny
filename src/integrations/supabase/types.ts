@@ -584,6 +584,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          level_override: string | null
           club: string | null
           collector_number: number
           collects: string
@@ -595,6 +596,7 @@ export type Database = {
           vault_public: boolean
         }
         Insert: {
+          level_override?: string | null
           club?: string | null
           collector_number?: number
           collects?: string
@@ -606,6 +608,7 @@ export type Database = {
           vault_public?: boolean
         }
         Update: {
+          level_override?: string | null
           club?: string | null
           collector_number?: number
           collects?: string
@@ -779,6 +782,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      set_profile_level: {
+        Args: { p_user: string; p_level: string }
+        Returns: undefined
+      }
       wallet_note_request: {
         Args: { p_kind: string }
         Returns: boolean
@@ -900,6 +907,7 @@ export type Database = {
       public_profile: {
         Args: { p_handle: string }
         Returns: {
+          level_override: string | null
           club: string
           collector_number: number
           collects: string

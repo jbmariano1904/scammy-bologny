@@ -16,7 +16,7 @@ import { GoogleWalletButton } from "@/components/account/GoogleWalletButton";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
 import { setVaultPublic, vaultUrl } from "@/lib/vaults";
-import { levelFor, type Level } from "@/lib/levels";
+import { collectorLevel, levelFor, type Level } from "@/lib/levels";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -77,7 +77,7 @@ function AccountPage() {
         />
         <div className="card-fiche account-page">
           <CardSection profile={profile} userId={user.id} />
-          <Levels userId={user.id} />
+          <Levels userId={user.id} override={profile.level_override} />
           <MyCards userId={user.id} />
           <MyVault profile={profile} />
           <section className="sec">
@@ -115,7 +115,7 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
   const { levels } = useSiteSettings();
   const { data: purchases = [] } = useQuery(myPurchasesQueryOptions(userId));
   const face = {
-    level: levelFor(levels, purchases.length).current.name,
+    level: collectorLevel(levels, purchases.length, profile.level_override).level.name,
     handle: profile.handle,
     club: profile.club,
     collects: profile.collects,
@@ -291,11 +291,13 @@ function MyVault({ profile }: { profile: Profile }) {
 }
 
 /** The collector's level, the way to the next one and every level with its perk (if any). */
-function Levels({ userId }: { userId: string }) {
+function Levels({ userId, override }: { userId: string; override: string | null }) {
   const { levels } = useSiteSettings();
   const { data: purchases = [] } = useQuery(myPurchasesQueryOptions(userId));
   const count = purchases.length;
-  const { index, current, next, toNext, progress } = levelFor(levels, count);
+  const { index, next, toNext, progress } = levelFor(levels, count);
+  const { level: current, byHand } = collectorLevel(levels, count, override);
+  const ladder = levels.filter((l) => !l.manual);
   return (
     <section className="sec">
       <div className="eyeb">
@@ -305,23 +307,29 @@ function Levels({ userId }: { userId: string }) {
       <h2 className="display-font">{current.name}</h2>
       <p className="note">
         {count} card{count === 1 ? "" : "s"} bought from us.
-        {next ? ` ${toNext} more to ${next.name}.` : " Top of the ladder."}
+        {byHand
+          ? " This level was given to you by Scammy Collectors, by hand."
+          : next
+            ? ` ${toNext} more to ${next.name}.`
+            : " Top of the ladder."}
       </p>
-      <div
-        className="level-bar"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(progress * 100)}
-        aria-label={next ? `Progress to ${next.name}` : "Top level reached"}
-      >
-        <i style={{ width: `${progress * 100}%` }} />
-      </div>
+      {!byHand && (
+        <div
+          className="level-bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+          aria-label={next ? `Progress to ${next.name}` : "Top level reached"}
+        >
+          <i style={{ width: `${progress * 100}%` }} />
+        </div>
+      )}
       <ol className="levels">
-        {levels.map((l: Level, i) => (
+        {ladder.map((l: Level, i) => (
           <li
             key={`${l.name}-${i}`}
-            className={`lvl${i <= index ? " on" : ""}${i === index ? " cur" : ""}`}
+            className={`lvl${i <= index ? " on" : ""}${!byHand && i === index ? " cur" : ""}`}
           >
             <span className="name display-font">{l.name}</span>
             <span className="need font-mono">

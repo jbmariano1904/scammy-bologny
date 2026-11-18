@@ -8,7 +8,7 @@ import { VaultExperience } from "@/components/vault/VaultExperience";
 import { ownedVaultCards } from "@/components/vault/vaultCards";
 import { cardsQueryOptions } from "@/lib/cards";
 import { publicVaultQueryOptions } from "@/lib/vaults";
-import { levelFor } from "@/lib/levels";
+import { collectorLevel } from "@/lib/levels";
 import { useSiteSettings } from "@/lib/siteSettings";
 
 export const Route = createFileRoute("/v/$handle")({
@@ -75,7 +75,11 @@ function PublicVaultPage() {
         />
         <div className="card-fiche public-vault-card">
           <CollectorCard
-            face={{ ...vault.profile, level: levelFor(levels, vault.cardIds.length).current.name }}
+            face={{
+              ...vault.profile,
+              level: collectorLevel(levels, vault.cardIds.length, vault.profile.level_override)
+                .level.name,
+            }}
           />
         </div>
       </ProtoWrap>

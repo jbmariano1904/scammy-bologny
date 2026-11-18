@@ -28,6 +28,7 @@ import {
   Gem,
   Trophy,
   Ticket,
+  IdCard,
   Timer,
   Users,
 } from "lucide-react";
@@ -100,6 +101,7 @@ import { RequestsPanel } from "@/components/admin/RequestsPanel";
 import { AppraisalsPanel } from "@/components/admin/AppraisalsPanel";
 import { PullPanel } from "@/components/admin/PullPanel";
 import { BreaksPanel } from "@/components/admin/BreaksPanel";
+import { CollectorsPanel } from "@/components/admin/CollectorsPanel";
 import { unreadRequestsCountQueryOptions } from "@/lib/requests";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
@@ -259,6 +261,7 @@ function AdminDashboard({ email }: { email: string }) {
     | "appraisals"
     | "pull"
     | "breaks"
+    | "collectors"
     | "content"
   >("cards");
   // Not suspense: the dashboard shouldn't wait on the badge, and a failed count just hides it.
@@ -609,6 +612,13 @@ function AdminDashboard({ email }: { email: string }) {
             <TabBtn active={tab === "breaks"} onClick={() => setTab("breaks")} icon={Ticket}>
               Breaks
             </TabBtn>
+            <TabBtn
+              active={tab === "collectors"}
+              onClick={() => setTab("collectors")}
+              icon={IdCard}
+            >
+              Collectors
+            </TabBtn>
             <TabBtn active={tab === "content"} onClick={() => setTab("content")} icon={FileText}>
               Site content
             </TabBtn>
@@ -720,6 +730,18 @@ function AdminDashboard({ email }: { email: string }) {
               }
             >
               <BreaksPanel />
+            </Suspense>
+          )}
+
+          {tab === "collectors" && (
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
+              <CollectorsPanel />
             </Suspense>
           )}
 

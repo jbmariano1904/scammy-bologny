@@ -768,7 +768,8 @@ export function SiteContentPanel() {
         <p className={sectionCls}>Collector levels</p>
         <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">
           By number of cards bought. The perk is a promise to your customers: leave it empty and the
-          level shows only its name. The site never applies a perk by itself.
+          level shows only its name. The site never applies a perk by itself. Levels &quot;by
+          hand&quot; are never reached by buying: you give them to a collector in Collectors.
         </p>
         {draft.levels.map((level, i) => (
           <div
@@ -789,25 +790,31 @@ export function SiteContentPanel() {
               }
               className={inputCls}
             />
-            <input
-              aria-label={`Level ${i + 1} cards`}
-              type="number"
-              min={0}
-              value={level.cards}
-              disabled={i === 0}
-              title={i === 0 ? "The first level starts at 0 cards" : "Cards bought to reach it"}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  levels: draft.levels.map((l, j) =>
-                    j === i
-                      ? { ...l, cards: Math.max(0, Math.round(Number(e.target.value) || 0)) }
-                      : l,
-                  ),
-                })
-              }
-              className={`${inputCls} font-mono`}
-            />
+            {level.manual ? (
+              <span className="self-center font-mono text-[11px] text-muted-foreground">
+                by hand
+              </span>
+            ) : (
+              <input
+                aria-label={`Level ${i + 1} cards`}
+                type="number"
+                min={0}
+                value={level.cards}
+                disabled={i === 0}
+                title={i === 0 ? "The first level starts at 0 cards" : "Cards bought to reach it"}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    levels: draft.levels.map((l, j) =>
+                      j === i
+                        ? { ...l, cards: Math.max(0, Math.round(Number(e.target.value) || 0)) }
+                        : l,
+                    ),
+                  })
+                }
+                className={`${inputCls} font-mono`}
+              />
+            )}
             <input
               aria-label={`Level ${i + 1} perk`}
               value={level.perk}
@@ -826,7 +833,7 @@ export function SiteContentPanel() {
             <button
               type="button"
               aria-label={`Remove level ${i + 1}`}
-              disabled={draft.levels.length <= 1}
+              disabled={!level.manual && draft.levels.filter((l) => !l.manual).length <= 1}
               onClick={() => setDraft({ ...draft, levels: draft.levels.filter((_, j) => j !== i) })}
               className="row-start-1 col-start-3 rounded-md border border-border px-2.5 text-muted-foreground hover:border-destructive hover:text-destructive sm:col-start-4 disabled:opacity-40"
             >
@@ -834,21 +841,38 @@ export function SiteContentPanel() {
             </button>
           </div>
         ))}
-        <button
-          type="button"
-          onClick={() =>
-            setDraft({
-              ...draft,
-              levels: [
-                ...draft.levels,
-                { name: "", cards: (draft.levels.at(-1)?.cards ?? 0) + 5, perk: "" },
-              ],
-            })
-          }
-          className="mb-5 inline-flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-[var(--neon)] hover:text-neon"
-        >
-          <Plus className="h-3.5 w-3.5" /> Add level
-        </button>
+        <div className="mb-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const auto = draft.levels.filter((l) => !l.manual);
+              const byHand = draft.levels.filter((l) => l.manual);
+              setDraft({
+                ...draft,
+                levels: [
+                  ...auto,
+                  { name: "", cards: (auto.at(-1)?.cards ?? 0) + 5, perk: "" },
+                  ...byHand,
+                ],
+              });
+            }}
+            className="inline-flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-[var(--neon)] hover:text-neon"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add level
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setDraft({
+                ...draft,
+                levels: [...draft.levels, { name: "", cards: 0, perk: "", manual: true }],
+              })
+            }
+            className="inline-flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-[var(--neon)] hover:text-neon"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add level by hand
+          </button>
+        </div>
 
         <p className={sectionCls}>Trust claims</p>
         <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">
