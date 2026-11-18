@@ -1,0 +1,44 @@
+/**
+ * Collector handles: 3–22 letters, numbers or `_`. No handles that pass for the shop, and a
+ * short list of words we won't print on a card. The same rules are a CHECK on
+ * public.profiles (migration 20261118200000) — change both together.
+ */
+export const HANDLE_RE = /^[A-Za-z0-9_]{3,22}$/;
+
+/** Anything that could pass for the shop itself. */
+const RESERVED = ["scammy", "admin", "official"];
+
+/**
+ * Short on purpose: the obvious ones, in English and Portuguese. Only words that don't hide
+ * inside ordinary ones ("cona" is in Barcelona, "puta" in reputation, "rape" in grape).
+ */
+const BLOCKED = [
+  "fuck",
+  "shit",
+  "cunt",
+  "nigg",
+  "fagg",
+  "nazi",
+  "hitler",
+  "porn",
+  "whore",
+  "slut",
+  "caralho",
+  "merda",
+  "foda",
+];
+
+/** "@Ripper" → "Ripper". */
+export const cleanHandle = (raw: string) => raw.trim().replace(/^@+/, "");
+
+/** Why a handle can't be used, or null. */
+export function handleProblem(raw: string): string | null {
+  const h = cleanHandle(raw);
+  if (h.length < 3) return "At least 3 characters.";
+  if (h.length > 22) return "22 characters at most.";
+  if (!HANDLE_RE.test(h)) return "Letters, numbers and _ only.";
+  const lower = h.toLowerCase();
+  if (RESERVED.some((w) => lower.includes(w))) return "That one sounds like us. Pick your own.";
+  if (BLOCKED.some((w) => lower.includes(w))) return "Not that one. Keep it clean.";
+  return null;
+}

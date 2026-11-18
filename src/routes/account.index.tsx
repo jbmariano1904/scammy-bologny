@@ -5,7 +5,10 @@ import { Loader2, LogOut } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { supabase } from "@/integrations/supabase/client";
-import { deleteMyAccount, useAccount } from "@/lib/account";
+import { deleteMyAccount, useAccount, type Profile } from "@/lib/account";
+import { CollectorCard } from "@/components/account/CollectorCard";
+import { MakeCollectorCard } from "@/components/account/MakeCollectorCard";
+import { downloadCollectorCard } from "@/lib/collectorCard";
 
 export const Route = createFileRoute("/account/")({
   head: () => ({
@@ -36,15 +39,34 @@ function AccountPage() {
     );
   }
 
+  // First visit after signing up: the collector card comes before anything else.
+  if (!profile) {
+    return (
+      <PageShell>
+        <ProtoWrap className="pb-24">
+          <CategoryHead
+            eyebrow="Welcome in"
+            title="Make your collector card"
+            description="Pick a handle, your club and what you chase. You get a collector number, and a card made for your stories."
+          />
+          <div className="card-fiche account-page">
+            <MakeCollectorCard userId={user.id} existing={null} onDone={() => {}} />
+          </div>
+        </ProtoWrap>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell>
       <ProtoWrap className="pb-24">
         <CategoryHead
           eyebrow="Your account"
-          title={profile ? `@${profile.handle}` : "You're in"}
+          title={`@${profile.handle}`}
           description={user.email ?? ""}
         />
         <div className="card-fiche account-page">
+          <CardSection profile={profile} userId={user.id} />
           <section className="sec">
             <div className="eyeb">
               <i />
@@ -70,6 +92,68 @@ function AccountPage() {
         </div>
       </ProtoWrap>
     </PageShell>
+  );
+}
+
+/** The collector card at the top of the account, with "Save image" and editing in place. */
+function CardSection({ profile, userId }: { profile: Profile; userId: string }) {
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const face = {
+    handle: profile.handle,
+    club: profile.club,
+    collects: profile.collects,
+    looking_for: profile.looking_for,
+    collector_number: profile.collector_number,
+  };
+
+  if (editing) {
+    return (
+      <section className="sec">
+        <MakeCollectorCard userId={userId} existing={profile} onDone={() => setEditing(false)} />
+      </section>
+    );
+  }
+  return (
+    <section className="sec account-card">
+      <CollectorCard face={face} />
+      <div className="account-card-side">
+        <div className="eyeb">
+          <i />
+          <span>Collector card</span>
+        </div>
+        <p className="note">
+          Collector No.{" "}
+          <span className="font-mono text-foreground">
+            {String(profile.collector_number).padStart(4, "0")}
+          </span>
+          . Save it as an image for your stories — it&apos;s made on your device, nothing is
+          uploaded.
+        </p>
+        <div className="acts">
+          <button
+            type="button"
+            className="buy"
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              try {
+                await downloadCollectorCard(face);
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "Couldn't make the image.");
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            {saving ? "Making…" : "Save image"}
+          </button>
+          <button type="button" className="act" onClick={() => setEditing(true)}>
+            Edit card
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 

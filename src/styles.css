@@ -2301,6 +2301,135 @@
     margin-top: 0;
   }
 
+  /* ═══ Cartão de colecionador (protótipo 6, #idc) ═══ */
+  .idcard {
+    position: relative;
+    aspect-ratio: 5 / 7;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid var(--neon-bright);
+    box-shadow: var(--glow-neon);
+    background:
+      radial-gradient(70% 45% at 50% 40%, oklch(0.58 0.24 25 / 0.18), transparent 70%),
+      linear-gradient(180deg, oklch(0.13 0.02 20), oklch(0.06 0.005 20));
+  }
+  .idcard .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .idcard .top img {
+    width: 96px;
+    height: auto;
+  }
+  .idcard .badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid oklch(0.58 0.24 25 / 0.55);
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--neon-bright);
+  }
+  .idcard .mark {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+  }
+  .idcard .mark img {
+    width: 58%;
+    filter: drop-shadow(0 0 16px oklch(0.58 0.24 25 / 0.8));
+  }
+  .idcard .name {
+    font-size: clamp(20px, 6vw, 28px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .idcard dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0;
+  }
+  .idcard dt {
+    align-self: center;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .idcard dd {
+    margin: 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .make-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  @media (min-width: 820px) {
+    .card-fiche .make-card {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+      gap: 56px;
+    }
+    .card-fiche .make-card-preview {
+      order: 2;
+      position: sticky;
+      top: 110px;
+    }
+  }
+  .card-fiche .make-card-form {
+    max-width: 520px;
+  }
+  .card-fiche .field select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: oklch(0.05 0.005 20 / 0.6);
+    color: var(--foreground);
+    font-size: 14px;
+  }
+  .card-fiche .field select option {
+    background: var(--card);
+  }
+  .card-fiche .field .note {
+    margin: 0;
+    font-size: 12px;
+  }
+  .card-fiche .field .note.bad {
+    color: var(--neon-bright);
+  }
+  .card-fiche .account-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    align-items: center;
+  }
+  @media (min-width: 820px) {
+    .card-fiche .account-card {
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: 56px;
+    }
+  }
+
   /* ═══ /account — entrar, criar conta, a página do colecionador ═══ */
   .card-fiche.account-frame .account-title {
     font-size: clamp(24px, 3vw, 34px);
