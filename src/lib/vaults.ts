@@ -12,6 +12,7 @@ export type PublicVault = {
     looking_for: string | null;
     collector_number: number;
     level_override: string | null;
+    display_name: string | null;
   };
   cardIds: string[];
 };

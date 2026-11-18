@@ -2,6 +2,8 @@ import type { Collects } from "@/lib/account";
 
 export type CardFace = {
   handle: string;
+  /** Optional: shown big, with the @handle smaller under it. */
+  display_name?: string | null;
   club: string | null;
   collects: Collects;
   looking_for: string | null;
@@ -124,13 +126,27 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
   // handle
   ctx.fillStyle = "#f6f1f1";
   ctx.textBaseline = "alphabetic";
-  // One line, always: measured at the largest size, then scaled down to the exact width.
-  const handle = `@${face.handle}`.toUpperCase();
+  // One line each, always: measured at the largest size, then scaled down to the exact width.
   const room = W - 192;
-  ctx.font = '900 112px "Archivo"';
-  const size = Math.min(112, Math.floor((112 * room) / ctx.measureText(handle).width));
-  ctx.font = `900 ${size}px "Archivo"`;
-  ctx.fillText(handle, 96, 930);
+  const fitted = (text: string, weight: number, max: number) => {
+    ctx.font = `${weight} ${max}px "Archivo"`;
+    const size = Math.min(max, Math.floor((max * room) / ctx.measureText(text).width));
+    ctx.font = `${weight} ${size}px "Archivo"`;
+    return size;
+  };
+  const handle = `@${face.handle}`.toUpperCase();
+  const name = face.display_name?.trim();
+  if (name) {
+    const nameSize = fitted(name.toUpperCase(), 900, 104);
+    ctx.fillText(name.toUpperCase(), 96, 900);
+    ctx.fillStyle = "#b8aeaf";
+    // The @handle stays smaller than the name: at most 60% of it.
+    fitted(handle, 800, Math.min(46, Math.floor(nameSize * 0.6)));
+    ctx.fillText(handle, 96, 962);
+  } else {
+    fitted(handle, 900, 112);
+    ctx.fillText(handle, 96, 930);
+  }
 
   // details
   let y = 1020;

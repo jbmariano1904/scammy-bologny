@@ -29,6 +29,21 @@ const BLOCKED = [
   "foda",
 ];
 
+export const NAME_MAX = 30;
+
+/** Why a display name can't be used, or null. Empty is fine: the name is optional. */
+export function nameProblem(raw: string, isAdmin = false): string | null {
+  const n = raw.trim();
+  if (!n) return null;
+  if (n.length > NAME_MAX) return `${NAME_MAX} characters at most.`;
+  if (/\p{Cc}/u.test(n)) return "Just the name, on one line.";
+  const lower = n.toLowerCase();
+  if (!isAdmin && RESERVED.some((w) => lower.includes(w)))
+    return "That one sounds like us. Pick your own.";
+  if (BLOCKED.some((w) => lower.includes(w))) return "Not that one. Keep it clean.";
+  return null;
+}
+
 /** "@Ripper" → "Ripper". */
 export const cleanHandle = (raw: string) => raw.trim().replace(/^@+/, "");
 

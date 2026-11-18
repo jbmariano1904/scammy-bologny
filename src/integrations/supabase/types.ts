@@ -584,6 +584,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          display_name: string | null
           level_override: string | null
           club: string | null
           collector_number: number
@@ -596,6 +597,7 @@ export type Database = {
           vault_public: boolean
         }
         Insert: {
+          display_name?: string | null
           level_override?: string | null
           club?: string | null
           collector_number?: number
@@ -608,6 +610,7 @@ export type Database = {
           vault_public?: boolean
         }
         Update: {
+          display_name?: string | null
           level_override?: string | null
           club?: string | null
           collector_number?: number
@@ -907,6 +910,7 @@ export type Database = {
       public_profile: {
         Args: { p_handle: string }
         Returns: {
+          display_name: string | null
           level_override: string | null
           club: string
           collector_number: number

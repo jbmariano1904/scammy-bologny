@@ -2734,6 +2734,18 @@
     white-space: nowrap;
     overflow: hidden;
   }
+  /* With a name: the @handle under it, smaller — also one line, always. */
+  .idcard .handle-line {
+    margin-top: -6px;
+    font-size: min(13px, calc(100cqw / (var(--len, 10) * 0.78)));
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+  }
   .idcard dl {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

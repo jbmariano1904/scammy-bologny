@@ -182,6 +182,7 @@ export type CollectorPassInput = {
   issuerId: string;
   siteUrl: string;
   handle: string;
+  name: string | null;
   collectorNumber: number;
   level: string | null;
   club: string | null;
@@ -203,8 +204,9 @@ export function collectorPass(i: CollectorPassInput) {
         contentDescription: ls("Scammy Collectors"),
       },
       cardTitle: ls("Scammy Collectors"),
-      subheader: ls("Collector card"),
-      header: ls(`@${i.handle}`),
+      // With a name: the name as the title and the @handle under it; without, as before.
+      subheader: ls(i.name ? `@${i.handle}` : "Collector card"),
+      header: ls(i.name ?? `@${i.handle}`),
       textModulesData: [
         ...text("number", "Collector No.", `#${String(i.collectorNumber).padStart(4, "0")}`),
         ...text("level", "Level", i.level),

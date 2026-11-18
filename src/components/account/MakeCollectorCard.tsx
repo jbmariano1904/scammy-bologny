@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cardsQueryOptions, cardTeams, normalise } from "@/lib/cards";
 import type { Collects, Profile } from "@/lib/account";
-import { cleanHandle, handleProblem } from "@/lib/handle";
+import { NAME_MAX, cleanHandle, handleProblem, nameProblem } from "@/lib/handle";
 import { useAuth } from "@/hooks/useAuth";
 import { CollectorCard } from "./CollectorCard";
 
@@ -42,6 +42,7 @@ export function MakeCollectorCard({
   const qc = useQueryClient();
   const { data: cards = [] } = useQuery(cardsQueryOptions());
   const [handle, setHandle] = useState(existing?.handle ?? "");
+  const [name, setName] = useState(existing?.display_name ?? "");
   const [club, setClub] = useState(existing?.club ?? NO_CLUB);
   const [collects, setCollects] = useState<Collects>(existing?.collects ?? "both");
   const [chasing, setChasing] = useState(existing?.looking_for ?? "");
@@ -55,16 +56,18 @@ export function MakeCollectorCard({
   }, [cards, existing?.club]);
   const { isAdmin } = useAuth();
   const problem = handleProblem(handle, isAdmin);
+  const badName = nameProblem(name, isAdmin);
   const h = cleanHandle(handle);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (problem) return;
+    if (problem || badName) return;
     setSaving(true);
     setError(null);
     const fields = {
       handle: h,
+      display_name: name.trim() || null,
       club: club || null,
       collects,
       looking_for: chasing.trim() || null,
@@ -93,6 +96,7 @@ export function MakeCollectorCard({
         <CollectorCard
           face={{
             handle: h,
+            display_name: name.trim() || null,
             club: club || null,
             collects,
             looking_for: chasing.trim() || null,
@@ -117,6 +121,21 @@ export function MakeCollectorCard({
             {touched && problem
               ? problem
               : "3–22 letters, numbers or _. It's how the shop sees you."}
+          </span>
+        </label>
+        <label className="field">
+          <span className="micro font-mono">Name (optional)</span>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={NAME_MAX}
+            placeholder="Shown big on the card"
+            autoComplete="nickname"
+            aria-invalid={!!badName}
+            aria-describedby="name-help"
+          />
+          <span id="name-help" className={`note${badName ? " bad" : ""}`}>
+            {badName ?? `Up to ${NAME_MAX} characters. Leave it empty to show just your @handle.`}
           </span>
         </label>
         <label className="field">

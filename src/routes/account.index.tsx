@@ -117,6 +117,7 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
   const face = {
     level: collectorLevel(levels, purchases.length, profile.level_override).level.name,
     handle: profile.handle,
+    display_name: profile.display_name,
     club: profile.club,
     collects: profile.collects,
     looking_for: profile.looking_for,

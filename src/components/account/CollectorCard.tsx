@@ -12,7 +12,18 @@ export function CollectorCard({ face, id }: { face: CardFace; id?: string }) {
       <div className="mark" aria-hidden="true">
         <img src="/brand/scammy-mark-outline.png" alt="" />
       </div>
-      <HandleLine text={`@${face.handle || "yourname"}`} />
+      {face.display_name?.trim() ? (
+        <>
+          <FitLine className="name display-font" text={face.display_name.trim()} />
+          <FitLine
+            className="handle-line display-font"
+            text={`@${face.handle || "yourname"}`}
+            under={face.display_name.trim()}
+          />
+        </>
+      ) : (
+        <FitLine className="name display-font" text={`@${face.handle || "yourname"}`} />
+      )}
       <dl>
         {cardRows(face).map(([k, v]) => (
           <div key={k} className="contents">
@@ -26,11 +37,20 @@ export function CollectorCard({ face, id }: { face: CardFace; id?: string }) {
 }
 
 /**
- * The @handle on one line, always: CSS sets a first size from the length (so the server render is
- * close), then the browser measures and shrinks it until it fits — wide letters (W, M) and narrow
- * ones (I) take very different room. Never cut, never "…".
+ * One line, always (the name, the @handle): CSS sets a first size from the length (so the server
+ * render is close), then the browser measures and shrinks it until it fits — wide letters (W, M)
+ * and narrow ones (I) take very different room. Never cut, never "…".
  */
-function HandleLine({ text }: { text: string }) {
+function FitLine({
+  text,
+  className,
+  under,
+}: {
+  text: string;
+  className: string;
+  /** The line above (the name): this one never gets bigger than 60% of it. */
+  under?: string;
+}) {
   const ref = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -38,16 +58,19 @@ function HandleLine({ text }: { text: string }) {
     const fit = () => {
       el.style.fontSize = "";
       const base = parseFloat(getComputedStyle(el).fontSize);
-      if (el.scrollWidth > el.clientWidth + 0.5)
-        el.style.fontSize = `${Math.floor(base * (el.clientWidth / el.scrollWidth) * 10) / 10}px`;
+      let size = base;
+      if (el.scrollWidth > el.clientWidth + 0.5) size = base * (el.clientWidth / el.scrollWidth);
+      const above = under !== undefined ? el.previousElementSibling : null;
+      if (above) size = Math.min(size, parseFloat(getComputedStyle(above).fontSize) * 0.6);
+      if (size < base) el.style.fontSize = `${Math.floor(size * 10) / 10}px`;
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [text]);
+  }, [text, under]);
   return (
-    <p ref={ref} className="name display-font" style={{ "--len": text.length } as CSSProperties}>
+    <p ref={ref} className={className} style={{ "--len": text.length } as CSSProperties}>
       {text}
     </p>
   );
