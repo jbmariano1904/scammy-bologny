@@ -909,10 +909,6 @@ export type Database = {
           sort: number
         }[]
       }
-      mark_collection_photos_deleted: {
-        Args: { p_id: string }
-        Returns: undefined
-      }
       review_collection_card: {
         Args: { p_id: string; p_status: string; p_note: string; p_public_front: string; p_public_back: string }
         Returns: {

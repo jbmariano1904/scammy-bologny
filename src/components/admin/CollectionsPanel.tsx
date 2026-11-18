@@ -10,14 +10,12 @@ import {
   approveCollectionCard,
   deleteOrphanPhotos,
   orphanPhotosQueryOptions,
-  deleteRejectedPhotos,
-  dueRejectedPhotos,
   rejectCollectionCard,
   type AdminCollectionCard,
   type CollectionStatus,
 } from "@/lib/collection";
 
-const FILTERS: CollectionStatus[] = ["pending", "approved", "rejected"];
+const FILTERS: CollectionStatus[] = ["pending", "approved"];
 
 /**
  * "Collections": cards from customers' own collections waiting to go on their public vault.
@@ -29,8 +27,6 @@ export function CollectionsPanel() {
   const { data: all } = useSuspenseQuery(adminCollectionQueryOptions());
   const [filter, setFilter] = useState<CollectionStatus>("pending");
   const shown = all.filter((c) => c.status === filter);
-  const due = dueRejectedPhotos(all);
-  const photoCount = due.reduce((n, c) => n + 1 + (c.back_path ? 1 : 0), 0);
   const { data: orphans = [] } = useQuery(orphanPhotosQueryOptions());
 
   return (
@@ -46,16 +42,6 @@ export function CollectionsPanel() {
           } finally {
             await qc.invalidateQueries({ queryKey: ["collection"] });
           }
-        }}
-      />
-      <RetentionNotice
-        count={photoCount}
-        label={`${plural(photoCount, "photo")} of rejected cards past 3 months`}
-        rule="the cards stay, without their photos"
-        confirm={`Delete ${plural(photoCount, "photo")} for good?`}
-        onDelete={async () => {
-          await deleteRejectedPhotos(due);
-          await qc.invalidateQueries({ queryKey: ["collection"] });
         }}
       />
       <div className="mb-6 mt-3 flex flex-wrap gap-2" role="group" aria-label="Card status">
@@ -138,9 +124,6 @@ function CollectionReviewRow({ c }: { c: AdminCollectionCard }) {
         <p className="mt-1 text-xs text-muted-foreground break-all">
           by {c.handle ? `@${c.handle}` : "a collector without a card"}
         </p>
-        {c.status === "rejected" && c.review_note && (
-          <p className="mt-1 text-xs text-neon">Note: {c.review_note}</p>
-        )}
       </div>
       {rejecting ? (
         <div className="flex flex-col gap-2">

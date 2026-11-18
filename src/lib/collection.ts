@@ -427,29 +427,6 @@ export async function adminDeleteCollectionCard(c: CollectionCard): Promise<void
   await removeFrom(PRIVATE_BUCKET, [c.front_path, c.back_path]).catch(() => {});
 }
 
-/** Rejected cards whose photos are past 3 months (counted from the rejection). */
-export function dueRejectedPhotos(list: CollectionCard[], now = new Date()) {
-  const cut = new Date(now);
-  cut.setMonth(cut.getMonth() - 3);
-  return list.filter(
-    (c) =>
-      c.status === "rejected" &&
-      !c.photos_deleted_at &&
-      new Date(c.reviewed_at ?? c.created_at) < cut,
-  );
-}
-
-export async function deleteRejectedPhotos(list: CollectionCard[]): Promise<void> {
-  await removeFrom(
-    PRIVATE_BUCKET,
-    list.flatMap((c) => [c.front_path, c.back_path]),
-  );
-  for (const c of list) {
-    const { error } = await supabase.rpc("mark_collection_photos_deleted", { p_id: c.id });
-    if (error) throw new Error(error.message);
-  }
-}
-
 /** Admin: how many cards wait for review (the badge on the tab). */
 export const pendingCollectionCountQueryOptions = () =>
   queryOptions({
