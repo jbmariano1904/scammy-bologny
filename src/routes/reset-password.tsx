@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -6,6 +8,10 @@ import { PageShell } from "@/components/PageShell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
+  // `for=account`: a collector's reset link (from /account/forgot-password), not the admin's.
+  validateSearch: zodValidator(
+    z.object({ for: fallback(z.enum(["admin", "account"]), "admin").default("admin") }),
+  ),
   head: () => ({
     meta: [{ title: "Reset Password | Scammy Collectors" }, { name: "robots", content: "noindex" }],
   }),
@@ -29,6 +35,8 @@ type State = "checking" | "ready" | "invalid";
  */
 function ResetPasswordPage() {
   const navigate = useNavigate();
+  const forAccount = Route.useSearch().for === "account";
+  const signInPath = forAccount ? "/account/sign-in" : "/auth";
   const [state, setState] = useState<State>("checking");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -80,7 +88,7 @@ function ResetPasswordPage() {
       // and the new password is proven by signing in with it.
       await supabase.auth.signOut();
       toast.success("Password updated. Sign in with the new one.");
-      navigate({ to: "/auth" });
+      navigate({ to: signInPath });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -95,7 +103,7 @@ function ResetPasswordPage() {
           <div className="mb-[14px] flex items-center gap-[11px]">
             <i className="h-px w-6 bg-[#ff2d1a] shadow-[0_0_9px_rgba(255,45,26,0.7)]" />
             <span className="text-[9px] uppercase tracking-[0.38em] text-[#968c8d]">
-              Restricted
+              {forAccount ? "Collectors" : "Restricted"}
             </span>
           </div>
           <h1 className="display-font mb-2 text-[clamp(22px,2.8vw,34px)] font-extrabold uppercase leading-[1.05] tracking-[-0.035em] text-foreground">

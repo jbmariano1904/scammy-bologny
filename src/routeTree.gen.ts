@@ -29,8 +29,12 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as CardSlugRouteImport } from './routes/card.$slug'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
+import { Route as AccountSignUpRouteImport } from './routes/account.sign-up'
+import { Route as AccountSignInRouteImport } from './routes/account.sign-in'
+import { Route as AccountForgotPasswordRouteImport } from './routes/account.forgot-password'
 import { Route as OgCardSlugRouteImport } from './routes/og.card.$slug'
 
 const VintedRoute = VintedRouteImport.update({
@@ -133,6 +137,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CardSlugRoute = CardSlugRouteImport.update({
   id: '/card/$slug',
   path: '/card/$slug',
@@ -141,6 +150,21 @@ const CardSlugRoute = CardSlugRouteImport.update({
 const AlertsUnsubscribeRoute = AlertsUnsubscribeRouteImport.update({
   id: '/alerts/unsubscribe',
   path: '/alerts/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSignUpRoute = AccountSignUpRouteImport.update({
+  id: '/account/sign-up',
+  path: '/account/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSignInRoute = AccountSignInRouteImport.update({
+  id: '/account/sign-in',
+  path: '/account/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountForgotPasswordRoute = AccountForgotPasswordRouteImport.update({
+  id: '/account/forgot-password',
+  path: '/account/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OgCardSlugRoute = OgCardSlugRouteImport.update({
@@ -170,8 +194,12 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
+  '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/account/sign-in': typeof AccountSignInRoute
+  '/account/sign-up': typeof AccountSignUpRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
+  '/account/': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRoutesByTo {
@@ -195,8 +223,12 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
+  '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/account/sign-in': typeof AccountSignInRoute
+  '/account/sign-up': typeof AccountSignUpRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
+  '/account': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRoutesById {
@@ -221,8 +253,12 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
+  '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/account/sign-in': typeof AccountSignInRoute
+  '/account/sign-up': typeof AccountSignUpRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
+  '/account/': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
 export interface FileRouteTypes {
@@ -248,8 +284,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/vault'
     | '/vinted'
+    | '/account/forgot-password'
+    | '/account/sign-in'
+    | '/account/sign-up'
     | '/alerts/unsubscribe'
     | '/card/$slug'
+    | '/account/'
     | '/og/card/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -273,8 +313,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/vault'
     | '/vinted'
+    | '/account/forgot-password'
+    | '/account/sign-in'
+    | '/account/sign-up'
     | '/alerts/unsubscribe'
     | '/card/$slug'
+    | '/account'
     | '/og/card/$slug'
   id:
     | '__root__'
@@ -298,8 +342,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/vault'
     | '/vinted'
+    | '/account/forgot-password'
+    | '/account/sign-in'
+    | '/account/sign-up'
     | '/alerts/unsubscribe'
     | '/card/$slug'
+    | '/account/'
     | '/og/card/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -324,8 +372,12 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VaultRoute: typeof VaultRoute
   VintedRoute: typeof VintedRoute
+  AccountForgotPasswordRoute: typeof AccountForgotPasswordRoute
+  AccountSignInRoute: typeof AccountSignInRoute
+  AccountSignUpRoute: typeof AccountSignUpRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CardSlugRoute: typeof CardSlugRoute
+  AccountIndexRoute: typeof AccountIndexRoute
   OgCardSlugRoute: typeof OgCardSlugRoute
 }
 
@@ -471,6 +523,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account/': {
+      id: '/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/card/$slug': {
       id: '/card/$slug'
       path: '/card/$slug'
@@ -483,6 +542,27 @@ declare module '@tanstack/react-router' {
       path: '/alerts/unsubscribe'
       fullPath: '/alerts/unsubscribe'
       preLoaderRoute: typeof AlertsUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/sign-up': {
+      id: '/account/sign-up'
+      path: '/account/sign-up'
+      fullPath: '/account/sign-up'
+      preLoaderRoute: typeof AccountSignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/sign-in': {
+      id: '/account/sign-in'
+      path: '/account/sign-in'
+      fullPath: '/account/sign-in'
+      preLoaderRoute: typeof AccountSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/forgot-password': {
+      id: '/account/forgot-password'
+      path: '/account/forgot-password'
+      fullPath: '/account/forgot-password'
+      preLoaderRoute: typeof AccountForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/og/card/$slug': {
@@ -516,8 +596,12 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VaultRoute: VaultRoute,
   VintedRoute: VintedRoute,
+  AccountForgotPasswordRoute: AccountForgotPasswordRoute,
+  AccountSignInRoute: AccountSignInRoute,
+  AccountSignUpRoute: AccountSignUpRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CardSlugRoute: CardSlugRoute,
+  AccountIndexRoute: AccountIndexRoute,
   OgCardSlugRoute: OgCardSlugRoute,
 }
 export const routeTree = rootRouteImport

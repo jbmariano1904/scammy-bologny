@@ -1,0 +1,81 @@
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { SITE_URL } from "@/lib/site";
+
+/**
+ * Collector accounts (Pedido 16). The admin's /auth stays separate: anyone signed in through
+ * /account is a customer there, admin or not.
+ */
+export type Collects = "football" | "tcg" | "both";
+export type Profile = {
+  user_id: string;
+  handle: string;
+  club: string | null;
+  collects: Collects;
+  looking_for: string | null;
+  collector_number: number;
+  vault_public: boolean;
+  created_at: string;
+};
+
+export const PASSWORD_MIN = 8;
+
+/**
+ * Where links in auth emails come back to. The live domain, or the preview the visitor is on;
+ * local development falls back to the live domain (localhost isn't an allowed redirect).
+ */
+export function accountUrl(path: string): string {
+  if (typeof window === "undefined") return `${SITE_URL}${path}`;
+  const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  return `${local ? SITE_URL : window.location.origin}${path}`;
+}
+
+export const profileQueryOptions = (userId: string | undefined) =>
+  queryOptions({
+    queryKey: ["profile", userId ?? "none"],
+    enabled: !!userId,
+    queryFn: async (): Promise<Profile | null> => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", userId!)
+        .maybeSingle();
+      // No table yet, or no profile: both mean "no collector card".
+      if (error) return null;
+      return (data as Profile | null) ?? null;
+    },
+  });
+
+/** The signed-in user and their profile (null until they make their collector card). */
+export function useAccount() {
+  const auth = useAuth();
+  const { data: profile, isLoading } = useQuery(profileQueryOptions(auth.user?.id));
+  return { ...auth, profile: profile ?? null, profileLoading: !!auth.user && isLoading };
+}
+
+/** Auth's own wording for the common failures, turned into the shop's. */
+export function friendlyAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("signups not allowed") || m.includes("signup is disabled")) {
+    return "Accounts aren't open yet. Check back soon.";
+  }
+  if (m.includes("invalid login credentials")) return "That email and password don't match.";
+  if (m.includes("email not confirmed")) {
+    return "Confirm your email first — the link is in your inbox.";
+  }
+  if (m.includes("already registered") || m.includes("already been registered")) {
+    return "There's already an account with that email. Sign in instead.";
+  }
+  if (m.includes("rate limit") || m.includes("too many")) {
+    return "Too many tries. Give it a few minutes.";
+  }
+  return message;
+}
+
+/** Deletes the login and the profile; purchases stay with the shop, unlinked. */
+export async function deleteMyAccount(): Promise<void> {
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) throw new Error(error.message);
+  await supabase.auth.signOut();
+}

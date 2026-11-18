@@ -3,7 +3,8 @@ import { Menu, Search, X, ExternalLink, Shield } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { LogoMark } from "./Logo";
 import { useSiteSettings } from "@/lib/siteSettings";
-import { useAuth } from "@/hooks/useAuth";
+import { useAccount } from "@/lib/account";
+import { UserRound } from "lucide-react";
 import { SHOW_MYSTERY_PACKS } from "@/lib/site";
 import { SearchDialog } from "./SearchDialog";
 import {
@@ -64,7 +65,8 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { isAdmin } = useAuth();
+  const { isAdmin, user, profile } = useAccount();
+  const accountLabel = profile ? `@${profile.handle}` : "Account";
   const location = useLocation();
 
   const rowRef = useRef<HTMLDivElement>(null);
@@ -255,6 +257,12 @@ export function Navbar() {
               <Shield className="h-3.5 w-3.5" /> Admin
             </Link>
           )}
+          <Link
+            to={user ? "/account" : "/account/sign-in"}
+            className="hidden lg:inline-flex max-w-[160px] items-center gap-1.5 truncate text-xs text-[#a9a0a1] transition-colors hover:text-foreground"
+          >
+            <UserRound className="h-3.5 w-3.5 shrink-0" /> {accountLabel}
+          </Link>
           <a
             href={vinted.url}
             target="_blank"
@@ -325,6 +333,16 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+
+            <Link
+              to={user ? "/account" : "/account/sign-in"}
+              onClick={() => setOpen(false)}
+              className={
+                location.pathname.startsWith("/account") ? mobileLinkActiveClass : mobileLinkClass
+              }
+            >
+              {accountLabel}
+            </Link>
 
             <a
               href={vinted.url}

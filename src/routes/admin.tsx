@@ -137,7 +137,11 @@ function AdminPage() {
             Not authorized
           </h1>
           <p className="mt-3 text-muted-foreground">
-            Your account doesn't have admin access. Contact the site owner.
+            Your account doesn't have admin access. Looking for your cards?{" "}
+            <Link to="/account" className="text-neon">
+              Go to your account
+            </Link>
+            .
           </p>
           <button
             onClick={async () => {
