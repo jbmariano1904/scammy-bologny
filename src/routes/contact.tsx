@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { PageShell } from "@/components/PageShell";
@@ -115,6 +115,24 @@ function ContactPage() {
             <p className="sub">
               Chasing a specific card? Want more photos before you buy? Write to us — we answer
               everything, even when the answer is that we don't have it.
+            </p>
+            <p className="sub">
+              Hunting a specific card, or selling yours?{" "}
+              <Link
+                to="/find-sell"
+                search={{ tab: "find" }}
+                className="text-neon hover:text-neon-bright"
+              >
+                Find me a card
+              </Link>{" "}
+              ·{" "}
+              <Link
+                to="/find-sell"
+                search={{ tab: "sell" }}
+                className="text-neon hover:text-neon-bright"
+              >
+                Sell to us
+              </Link>
             </p>
 
             <div className="chans">

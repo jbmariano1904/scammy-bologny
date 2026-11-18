@@ -21,6 +21,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as MysteryPacksRouteImport } from './routes/mystery-packs'
 import { Route as LandingRouteImport } from './routes/landing'
 import { Route as FootballRouteImport } from './routes/football'
+import { Route as FindSellRouteImport } from './routes/find-sell'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BoxesCasesRouteImport } from './routes/boxes-cases'
 import { Route as BenficaRouteImport } from './routes/benfica'
@@ -91,6 +92,11 @@ const FootballRoute = FootballRouteImport.update({
   path: '/football',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FindSellRoute = FindSellRouteImport.update({
+  id: '/find-sell',
+  path: '/find-sell',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
+  '/find-sell': typeof FindSellRoute
   '/football': typeof FootballRoute
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
+  '/find-sell': typeof FindSellRoute
   '/football': typeof FootballRoute
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
   '/contact': typeof ContactRoute
+  '/find-sell': typeof FindSellRoute
   '/football': typeof FootballRoute
   '/landing': typeof LandingRoute
   '/mystery-packs': typeof MysteryPacksRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/benfica'
     | '/boxes-cases'
     | '/contact'
+    | '/find-sell'
     | '/football'
     | '/landing'
     | '/mystery-packs'
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/benfica'
     | '/boxes-cases'
     | '/contact'
+    | '/find-sell'
     | '/football'
     | '/landing'
     | '/mystery-packs'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/benfica'
     | '/boxes-cases'
     | '/contact'
+    | '/find-sell'
     | '/football'
     | '/landing'
     | '/mystery-packs'
@@ -287,6 +299,7 @@ export interface RootRouteChildren {
   BenficaRoute: typeof BenficaRoute
   BoxesCasesRoute: typeof BoxesCasesRoute
   ContactRoute: typeof ContactRoute
+  FindSellRoute: typeof FindSellRoute
   FootballRoute: typeof FootballRoute
   LandingRoute: typeof LandingRoute
   MysteryPacksRoute: typeof MysteryPacksRoute
@@ -389,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FootballRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/find-sell': {
+      id: '/find-sell'
+      path: '/find-sell'
+      fullPath: '/find-sell'
+      preLoaderRoute: typeof FindSellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -463,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   BenficaRoute: BenficaRoute,
   BoxesCasesRoute: BoxesCasesRoute,
   ContactRoute: ContactRoute,
+  FindSellRoute: FindSellRoute,
   FootballRoute: FootballRoute,
   LandingRoute: LandingRoute,
   MysteryPacksRoute: MysteryPacksRoute,

@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Copy, Mail, MailOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { displayTitle, type Card } from "@/lib/cards";
+import { signedSellPhotoUrls } from "@/lib/sellPhotos";
 import {
   REQUEST_KINDS,
   requestsQueryOptions,
@@ -259,11 +260,56 @@ function RequestDetail({ request: r, byId }: { request: VisitorRequest; byId: Ma
       />
     );
   }
+  const photos = Array.isArray(d.photos)
+    ? d.photos.filter((p): p is string => typeof p === "string")
+    : [];
   return (
-    <Facts
-      items={[
-        ["Cards", text(d.cards) && <span className="whitespace-pre-wrap">{text(d.cards)}</span>],
-      ]}
-    />
+    <>
+      <Facts
+        items={[
+          ["Cards", text(d.cards) && <span className="whitespace-pre-wrap">{text(d.cards)}</span>],
+        ]}
+      />
+      {photos.length > 0 && <SellPhotos paths={photos} />}
+    </>
+  );
+}
+
+/** The private "Sell to us" photos, opened through signed links that expire after ten minutes. */
+function SellPhotos({ paths }: { paths: string[] }) {
+  const [urls, setUrls] = useState<string[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const key = paths.join("|");
+  useEffect(() => {
+    let live = true;
+    signedSellPhotoUrls(key.split("|"))
+      .then((u) => live && setUrls(u))
+      .catch((e: Error) => live && setError(e.message));
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  if (error) return <p className="mt-3 text-xs text-neon">Couldn't open the photos: {error}</p>;
+  return (
+    <div className="mt-4">
+      <p className="font-mono mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+        {paths.length} photo{paths.length === 1 ? "" : "s"} · links expire in 10 min
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {(urls ?? paths.map(() => "")).map((u, i) =>
+          u ? (
+            <a key={i} href={u} target="_blank" rel="noopener noreferrer">
+              <img
+                src={u}
+                alt={`Photo ${i + 1}`}
+                className="h-24 w-24 rounded border border-border object-cover"
+              />
+            </a>
+          ) : (
+            <span key={i} className="h-24 w-24 rounded border border-border bg-[#0a0809]" />
+          ),
+        )}
+      </div>
+    </div>
   );
 }

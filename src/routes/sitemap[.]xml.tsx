@@ -10,6 +10,7 @@ const STATIC_ROUTES = [
   "/mystery-packs",
   "/vault",
   "/sold",
+  "/find-sell",
   "/vinted",
   "/about",
   "/contact",
