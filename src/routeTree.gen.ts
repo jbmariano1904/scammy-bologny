@@ -30,6 +30,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
+import { Route as CertCodeRouteImport } from './routes/cert.$code'
 import { Route as CardSlugRouteImport } from './routes/card.$slug'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
 import { Route as AccountSignUpRouteImport } from './routes/account.sign-up'
@@ -142,6 +143,11 @@ const AccountIndexRoute = AccountIndexRouteImport.update({
   path: '/account/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CertCodeRoute = CertCodeRouteImport.update({
+  id: '/cert/$code',
+  path: '/cert/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CardSlugRoute = CardSlugRouteImport.update({
   id: '/card/$slug',
   path: '/card/$slug',
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/account/sign-up': typeof AccountSignUpRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
+  '/cert/$code': typeof CertCodeRoute
   '/account/': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/account/sign-up': typeof AccountSignUpRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
+  '/cert/$code': typeof CertCodeRoute
   '/account': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/account/sign-up': typeof AccountSignUpRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
+  '/cert/$code': typeof CertCodeRoute
   '/account/': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/account/sign-up'
     | '/alerts/unsubscribe'
     | '/card/$slug'
+    | '/cert/$code'
     | '/account/'
     | '/og/card/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/account/sign-up'
     | '/alerts/unsubscribe'
     | '/card/$slug'
+    | '/cert/$code'
     | '/account'
     | '/og/card/$slug'
   id:
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/account/sign-up'
     | '/alerts/unsubscribe'
     | '/card/$slug'
+    | '/cert/$code'
     | '/account/'
     | '/og/card/$slug'
   fileRoutesById: FileRoutesById
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   AccountSignUpRoute: typeof AccountSignUpRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CardSlugRoute: typeof CardSlugRoute
+  CertCodeRoute: typeof CertCodeRoute
   AccountIndexRoute: typeof AccountIndexRoute
   OgCardSlugRoute: typeof OgCardSlugRoute
 }
@@ -530,6 +543,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cert/$code': {
+      id: '/cert/$code'
+      path: '/cert/$code'
+      fullPath: '/cert/$code'
+      preLoaderRoute: typeof CertCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/card/$slug': {
       id: '/card/$slug'
       path: '/card/$slug'
@@ -601,6 +621,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountSignUpRoute: AccountSignUpRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CardSlugRoute: CardSlugRoute,
+  CertCodeRoute: CertCodeRoute,
   AccountIndexRoute: AccountIndexRoute,
   OgCardSlugRoute: OgCardSlugRoute,
 }

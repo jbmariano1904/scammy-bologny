@@ -9,6 +9,10 @@ import { deleteMyAccount, useAccount, type Profile } from "@/lib/account";
 import { CollectorCard } from "@/components/account/CollectorCard";
 import { MakeCollectorCard } from "@/components/account/MakeCollectorCard";
 import { downloadCollectorCard } from "@/lib/collectorCard";
+import { useQuery } from "@tanstack/react-query";
+import { PurchasePass } from "@/components/account/PurchasePass";
+import { cardsQueryOptions } from "@/lib/cards";
+import { myPurchasesQueryOptions } from "@/lib/purchases";
 
 export const Route = createFileRoute("/account/")({
   head: () => ({
@@ -67,6 +71,7 @@ function AccountPage() {
         />
         <div className="card-fiche account-page">
           <CardSection profile={profile} userId={user.id} />
+          <MyCards userId={user.id} />
           <section className="sec">
             <div className="eyeb">
               <i />
@@ -153,6 +158,44 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
           </button>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** "My cards": each purchase as a pass. Nothing bought yet: a way to the shop. */
+function MyCards({ userId }: { userId: string }) {
+  const { data: purchases = [], isLoading } = useQuery(myPurchasesQueryOptions(userId));
+  const { data: cards = [] } = useQuery(cardsQueryOptions());
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  return (
+    <section className="sec">
+      <div className="eyeb">
+        <i />
+        <span>My cards</span>
+      </div>
+      {isLoading ? (
+        <Loader2 className="h-5 w-5 animate-spin text-neon" />
+      ) : purchases.length === 0 ? (
+        <>
+          <h2 className="display-font">Nothing here yet</h2>
+          <p className="note">
+            Cards you buy from us land here as passes, each with its own certificate. Your first one
+            is out there somewhere.
+          </p>
+          <Link to="/" className="act">
+            Browse the shop
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="note">Tap a pass to flip it and show the certificate&apos;s QR code.</p>
+          <div className="pass-grid">
+            {purchases.map((p) => (
+              <PurchasePass key={p.id} purchase={p} card={byId.get(p.card_id)} />
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }

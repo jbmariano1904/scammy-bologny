@@ -569,6 +569,14 @@ export type Database = {
           views: number
         }[]
       }
+      public_certificate: {
+        Args: { p_code: string }
+        Returns: {
+          cert_code: string
+          card_id: string
+          sold_on: string
+        }[]
+      }
       public_profile: {
         Args: { p_handle: string }
         Returns: {
