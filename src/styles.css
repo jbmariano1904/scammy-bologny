@@ -2270,6 +2270,37 @@
     margin-bottom: 14px;
   }
 
+  /* "Get alerts for": pílulas, email e consentimento, na secção "The piece" */
+  .card-fiche .alerts {
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 620px;
+  }
+  .card-fiche .alerts .loupe-row {
+    justify-content: flex-start;
+  }
+  .card-fiche .alerts-form {
+    max-width: 460px;
+  }
+  .card-fiche .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .consent input {
+    margin-top: 4px;
+    accent-color: var(--neon-bright);
+  }
+  .card-fiche .alerts-form .act {
+    align-self: flex-start;
+    margin-top: 0;
+  }
+
   /* ═══ /find-sell — os dois formulários ═══ */
   .card-fiche.find-sell .find-form {
     max-width: 620px;

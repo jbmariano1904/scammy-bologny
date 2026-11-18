@@ -69,6 +69,33 @@ export type Database = {
           },
         ]
       }
+      card_alerts: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          value: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          id?: string
+          kind: string
+          value: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          value?: string
+        }
+        Relationships: []
+      }
       cards: {
         Row: {
           accent_color: string | null
@@ -461,6 +488,14 @@ export type Database = {
           card_id: string
           views: number
         }[]
+      }
+      subscribe_card_alerts: {
+        Args: { p_email: string; p_items: Json; p_code: string }
+        Returns: number
+      }
+      unsubscribe_card_alerts: {
+        Args: { p_code: string }
+        Returns: number
       }
       upcoming_drop: {
         Args: Record<PropertyKey, never>

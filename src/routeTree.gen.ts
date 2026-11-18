@@ -30,6 +30,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CardSlugRouteImport } from './routes/card.$slug'
+import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
 import { Route as OgCardSlugRouteImport } from './routes/og.card.$slug'
 
 const VintedRoute = VintedRouteImport.update({
@@ -137,6 +138,11 @@ const CardSlugRoute = CardSlugRouteImport.update({
   path: '/card/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlertsUnsubscribeRoute = AlertsUnsubscribeRouteImport.update({
+  id: '/alerts/unsubscribe',
+  path: '/alerts/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OgCardSlugRoute = OgCardSlugRouteImport.update({
   id: '/og/card/$slug',
   path: '/og/card/$slug',
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
+  '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
+  '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/vault': typeof VaultRoute
   '/vinted': typeof VintedRoute
+  '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/vault'
     | '/vinted'
+    | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/og/card/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/vault'
     | '/vinted'
+    | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/og/card/$slug'
   id:
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/vault'
     | '/vinted'
+    | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/og/card/$slug'
   fileRoutesById: FileRoutesById
@@ -312,6 +324,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VaultRoute: typeof VaultRoute
   VintedRoute: typeof VintedRoute
+  AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CardSlugRoute: typeof CardSlugRoute
   OgCardSlugRoute: typeof OgCardSlugRoute
 }
@@ -465,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alerts/unsubscribe': {
+      id: '/alerts/unsubscribe'
+      path: '/alerts/unsubscribe'
+      fullPath: '/alerts/unsubscribe'
+      preLoaderRoute: typeof AlertsUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/og/card/$slug': {
       id: '/og/card/$slug'
       path: '/og/card/$slug'
@@ -496,6 +516,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VaultRoute: VaultRoute,
   VintedRoute: VintedRoute,
+  AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CardSlugRoute: CardSlugRoute,
   OgCardSlugRoute: OgCardSlugRoute,
 }

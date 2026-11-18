@@ -52,6 +52,8 @@ import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { PriceCompsEditor } from "@/components/admin/PriceCompsEditor";
 import { PlayersPanel } from "@/components/admin/PlayersPanel";
 import { fromLocalInput, isLocked, toLocalInput } from "@/lib/drops";
+import { alertKeyLabel, alertMatches, fetchCardAlerts, type CardAlertRow } from "@/lib/alerts";
+import { AdminModal } from "@/components/admin/AdminModal";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { supabase } from "@/integrations/supabase/client";
@@ -257,6 +259,9 @@ function AdminDashboard({ email }: { email: string }) {
     [cards],
   );
 
+  // Pedido 15: after a new card is saved, the people who asked to hear about cards like it.
+  const [alertHits, setAlertHits] = useState<{ title: string; rows: CardAlertRow[] } | null>(null);
+
   const upsertMutation = useMutation({
     mutationFn: async (form: CardForm) => {
       // The ambient accent color for TCG cards is extracted here, on save, so the public card
@@ -351,10 +356,19 @@ function AdminDashboard({ email }: { email: string }) {
         if (error) throw error;
       }
     },
-    onSuccess: () => {
+    onSuccess: (_data, form) => {
       qc.invalidateQueries({ queryKey: ["cards"] });
       toast.success(editing?.id ? "Card updated" : "Card created");
       setEditing(null);
+      // Only for new cards for sale. Nothing is sent: the emails are shown to copy by hand.
+      if (!form.id && form.status === "available" && !form.is_nfs) {
+        fetchCardAlerts()
+          .then((all) => {
+            const rows = all.filter((a) => alertMatches(a, form as Card));
+            if (rows.length) setAlertHits({ title: displayTitle(form.title), rows });
+          })
+          .catch(() => {});
+      }
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -498,6 +512,8 @@ function AdminDashboard({ email }: { email: string }) {
               </button>
             </div>
           </div>
+
+          {alertHits && <AlertHits hits={alertHits} onClose={() => setAlertHits(null)} />}
 
           {/* Tabs */}
           <div className="admin-tabs mb-8">
@@ -1703,6 +1719,59 @@ function ExtraImagesEditor({
         </button>
       )}
     </div>
+  );
+}
+
+/** Who asked to be told about cards like the one just created — emails to copy, nothing sent. */
+function AlertHits({
+  hits,
+  onClose,
+}: {
+  hits: { title: string; rows: CardAlertRow[] };
+  onClose: () => void;
+}) {
+  const emails = Array.from(new Set(hits.rows.map((r) => r.email))).sort();
+  const why = (email: string) =>
+    hits.rows
+      .filter((r) => r.email === email)
+      .map((r) => alertKeyLabel(r))
+      .join(", ");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(emails.join(", "));
+      toast.success("Emails copied");
+    } catch {
+      toast.error("Couldn't copy — select them by hand");
+    }
+  };
+  return (
+    <AdminModal label="People waiting for this card" onClose={onClose}>
+      <div className="admin-panel p-6">
+        <h2 className="display-font text-xl font-extrabold uppercase tracking-[-0.03em]">
+          {emails.length} {emails.length === 1 ? "person" : "people"} asked to be told about cards
+          like this
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {hits.title}. Nothing has been sent — copy the emails and write to them yourself.
+        </p>
+        <ul className="mt-4 max-h-[50vh] space-y-1 overflow-y-auto">
+          {emails.map((e) => (
+            <li key={e} className="text-sm">
+              <span className="break-all text-foreground">{e}</span>
+              <span className="font-mono text-[11px] text-muted-foreground"> · {why(e)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 flex gap-3">
+          <button type="button" className="admin-btn" onClick={copy}>
+            Copy emails
+          </button>
+          <button type="button" className="admin-btn-ghost" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </AdminModal>
   );
 }
 
