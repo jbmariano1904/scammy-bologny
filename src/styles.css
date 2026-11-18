@@ -2794,6 +2794,86 @@
       animation: none;
     }
   }
+  /* "Make an offer": o painel (reaproveita o <dialog> do "Inspect") */
+  .card-fiche .acts:empty {
+    display: none;
+  }
+  .card-fiche .offer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-fiche .offer-amt {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .card-fiche .offer-amt .n {
+    font-size: 40px;
+    color: var(--neon-bright);
+    text-shadow: 0 0 24px oklch(0.58 0.24 25 / 0.5);
+  }
+  .card-fiche .offer-amt .d {
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .offer-form input[type="range"] {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--neon-bright);
+  }
+  .card-fiche .offer-form .loupe-row {
+    justify-content: flex-start;
+  }
+  .card-fiche .offer-form .note {
+    margin: 0;
+  }
+  .card-fiche .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .card-fiche .field input,
+  .card-fiche .field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: oklch(0.05 0.005 20 / 0.6);
+    color: var(--foreground);
+    font-size: 14px;
+    transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .field input:focus,
+  .card-fiche .field textarea:focus {
+    outline: none;
+    border-color: var(--neon);
+  }
+  .card-fiche .offer-form .buy {
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+  .card-fiche .offer-form .buy:disabled {
+    opacity: 0.6;
+  }
+  .card-fiche .offer-error {
+    font-size: 13px;
+    color: var(--neon-bright);
+  }
+  .card-fiche .offer-done p.display-font {
+    font-size: 26px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+  }
+  .card-fiche .offer-done p + p {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted-foreground);
+    max-width: 52ch;
+  }
   .card-fiche .inspect,
   .card-fiche .act {
     margin-top: 18px;

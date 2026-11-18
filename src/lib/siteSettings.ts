@@ -181,10 +181,13 @@ export const DEFAULT_ABOUT: AboutSettings = {
   },
 };
 
-/** Shop-wide switches. `show_sold_prices`: whether /sold shows what each card sold for. */
-export type ShopSettings = { show_sold_prices: boolean };
+/**
+ * Shop-wide switches. `show_sold_prices`: whether /sold shows what each card sold for.
+ * `offer_min_pct`: the lowest offer taken, as a share of the price.
+ */
+export type ShopSettings = { show_sold_prices: boolean; offer_min_pct: number };
 
-export const DEFAULT_SHOP: ShopSettings = { show_sold_prices: false };
+export const DEFAULT_SHOP: ShopSettings = { show_sold_prices: false, offer_min_pct: 70 };
 
 export const DEFAULT_TRUST: TrustSettings = {
   claims: ["Verified by hand", "Front & back photographed", "Tracked shipping", "Buyer protection"],

@@ -115,6 +115,8 @@ export type Card = {
   accent_mode: "auto" | "manual" | "brand";
   accent_color: string | null;
   accent_intensity: number;
+  /** "Make an offer" is offered on this card (on by default). */
+  offers_enabled: boolean;
   /** Drop: until this moment the card is locked and the database keeps it from visitors. */
   drop_at: string | null;
   drop_name: string | null;
@@ -286,6 +288,15 @@ export function cardLink(card: Pick<Card, "vinted_url">, storeUrl: string): stri
 export const isBuyable = (card: Pick<Card, "is_nfs" | "status">) =>
   !card.is_nfs && card.status !== "sold";
 
+/** Offers are taken on cards that can be bought, have a price, aren't locked and allow them. */
+export const canOffer = (
+  card: Pick<Card, "is_nfs" | "status" | "price" | "offers_enabled" | "drop_at">,
+) =>
+  card.offers_enabled !== false &&
+  isBuyable(card) &&
+  card.price > 0 &&
+  !(card.drop_at && Date.parse(card.drop_at) > Date.now());
+
 export function cardQuantity(card: Pick<Card, "available_quantity">): number {
   const q = card.available_quantity;
   return q && q > 0 ? q : 1;
@@ -319,6 +330,7 @@ async function fetchAllCards(): Promise<Card[]> {
       orientation: partial.orientation ?? "portrait",
       card_format: partial.card_format ?? "raw",
       price_comps: cleanPriceComps(partial.price_comps),
+      offers_enabled: partial.offers_enabled ?? true,
       drop_at: partial.drop_at ?? null,
       drop_name: partial.drop_name ?? null,
     };

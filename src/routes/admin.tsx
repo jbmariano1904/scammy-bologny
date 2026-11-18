@@ -221,6 +221,7 @@ const emptyForm: CardForm = {
   orientation: "portrait",
   card_format: "raw",
   price_comps: [],
+  offers_enabled: true,
   drop_at: null,
   drop_name: null,
 };
@@ -305,6 +306,7 @@ function AdminDashboard({ email }: { email: string }) {
             : null,
         vault_emblem_url: form.vault_emblem_url?.trim() || null,
         is_nfs: !!form.is_nfs,
+        offers_enabled: form.offers_enabled !== false,
         available_quantity:
           form.available_quantity != null && Number(form.available_quantity) > 0
             ? Number(form.available_quantity)
@@ -1300,6 +1302,14 @@ function CardEditor({
                 onChange={(e) => set("is_nfs", e.target.checked)}
               />
               Não está à venda (NFS)
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.offers_enabled !== false}
+                onChange={(e) => set("offers_enabled", e.target.checked)}
+              />
+              Aceita propostas
             </label>
             <label className="inline-flex items-center gap-2 text-sm">
               <input

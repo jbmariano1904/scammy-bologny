@@ -108,6 +108,7 @@ export type Database = {
           is_rookie: boolean
           odds_auto: number | null
           odds_hits: number | null
+          offers_enabled: boolean
           odds_numbered: number | null
           orientation: string
           patch_type: string | null
@@ -171,6 +172,7 @@ export type Database = {
           is_rookie?: boolean
           odds_auto?: number | null
           odds_hits?: number | null
+          offers_enabled?: boolean
           odds_numbered?: number | null
           orientation?: string
           patch_type?: string | null
@@ -234,6 +236,7 @@ export type Database = {
           is_rookie?: boolean
           odds_auto?: number | null
           odds_hits?: number | null
+          offers_enabled?: boolean
           odds_numbered?: number | null
           orientation?: string
           patch_type?: string | null

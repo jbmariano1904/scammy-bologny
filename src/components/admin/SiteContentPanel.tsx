@@ -623,13 +623,42 @@ export function SiteContentPanel() {
           <input
             type="checkbox"
             checked={draft.shop.show_sold_prices}
-            onChange={(e) => setDraft({ ...draft, shop: { show_sold_prices: e.target.checked } })}
+            onChange={(e) =>
+              setDraft({ ...draft, shop: { ...draft.shop, show_sold_prices: e.target.checked } })
+            }
           />
           Show the sale price on /sold
         </label>
         <p className="mb-4 text-[11px] leading-[1.7] text-muted-foreground">
           Off by default: the archive shows the card, the SOLD stamp and when it went, not what it
           went for.
+        </p>
+
+        <p className={sectionCls}>Offers</p>
+        <Field label="Lowest offer taken (% of the price)">
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={draft.shop.offer_min_pct}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                shop: {
+                  ...draft.shop,
+                  offer_min_pct: Math.min(
+                    100,
+                    Math.max(1, Math.round(Number(e.target.value) || 70)),
+                  ),
+                },
+              })
+            }
+            className={inputCls}
+          />
+        </Field>
+        <p className="mb-4 -mt-2 text-[11px] leading-[1.7] text-muted-foreground">
+          The offer slider on a card page can't go below this. Switch offers off for a single card
+          in its own editor.
         </p>
 
         <p className={sectionCls}>Trust claims</p>
