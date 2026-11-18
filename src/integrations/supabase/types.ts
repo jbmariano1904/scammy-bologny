@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      card_alerts: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          value: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          id?: string
+          kind: string
+          value: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          value?: string
+        }
+        Relationships: []
+      }
       card_clicks: {
         Row: {
           card_id: string
@@ -69,33 +96,6 @@ export type Database = {
           },
         ]
       }
-      card_alerts: {
-        Row: {
-          code: string
-          created_at: string
-          email: string
-          id: string
-          kind: string
-          value: string
-        }
-        Insert: {
-          code: string
-          created_at?: string
-          email: string
-          id?: string
-          kind: string
-          value: string
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          email?: string
-          id?: string
-          kind?: string
-          value?: string
-        }
-        Relationships: []
-      }
       cards: {
         Row: {
           accent_color: string | null
@@ -113,9 +113,9 @@ export type Database = {
           condition: string | null
           created_at: string
           description: string
+          dive_enabled: boolean
           drop_at: string | null
           drop_name: string | null
-          dive_enabled: boolean
           extra_images: string[]
           featured: boolean
           focal_points: Json
@@ -135,8 +135,8 @@ export type Database = {
           is_rookie: boolean
           odds_auto: number | null
           odds_hits: number | null
-          offers_enabled: boolean
           odds_numbered: number | null
+          offers_enabled: boolean
           orientation: string
           patch_type: string | null
           player: string
@@ -177,9 +177,9 @@ export type Database = {
           condition?: string | null
           created_at?: string
           description?: string
+          dive_enabled?: boolean
           drop_at?: string | null
           drop_name?: string | null
-          dive_enabled?: boolean
           extra_images?: string[]
           featured?: boolean
           focal_points?: Json
@@ -199,8 +199,8 @@ export type Database = {
           is_rookie?: boolean
           odds_auto?: number | null
           odds_hits?: number | null
-          offers_enabled?: boolean
           odds_numbered?: number | null
+          offers_enabled?: boolean
           orientation?: string
           patch_type?: string | null
           player: string
@@ -241,9 +241,9 @@ export type Database = {
           condition?: string | null
           created_at?: string
           description?: string
+          dive_enabled?: boolean
           drop_at?: string | null
           drop_name?: string | null
-          dive_enabled?: boolean
           extra_images?: string[]
           featured?: boolean
           focal_points?: Json
@@ -263,8 +263,8 @@ export type Database = {
           is_rookie?: boolean
           odds_auto?: number | null
           odds_hits?: number | null
-          offers_enabled?: boolean
           odds_numbered?: number | null
+          offers_enabled?: boolean
           orientation?: string
           patch_type?: string | null
           player?: string
@@ -482,6 +482,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       hot_cards: {
         Args: { period: string }
         Returns: {
@@ -490,28 +497,18 @@ export type Database = {
         }[]
       }
       subscribe_card_alerts: {
-        Args: { p_email: string; p_items: Json; p_code: string }
+        Args: { p_code: string; p_email: string; p_items: Json }
         Returns: number
       }
-      unsubscribe_card_alerts: {
-        Args: { p_code: string }
-        Returns: number
-      }
+      unsubscribe_card_alerts: { Args: { p_code: string }; Returns: number }
       upcoming_drop: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
-          drop_at: string
-          drop_name: string | null
           card_count: number
+          drop_at: string
+          drop_name: string
           server_now: string
         }[]
-      }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
       }
     }
     Enums: {
