@@ -35,6 +35,8 @@ export const Route = createFileRoute("/privacy")({
  *   - community-photos (bucket) → fotos aprovadas, públicas (avaliações e pull of the week)
  *   - requests kind 'break' → reservas de breaks, só com shop.breaks_enabled
  *   - localStorage           → identificador de votação e voto da semana (src/lib/pull.ts)
+ *   - Google Wallet          → só ao carregar no botão (src/lib/googleWallet.functions.ts);
+ *                              wallet_pass_requests: registo do limite, apagado ao fim de um dia
  *   Limpezas: à mão no admin (src/lib/communityRetention.ts).
  *   - localStorage          → "Your club", lote, hora do último envio de formulário
  *   - card_views/card_clicks → src/lib/tracking.ts (sem IP nem identificador de pessoa)
@@ -220,10 +222,12 @@ function PrivacyPage() {
         We use your email only to sign you in and to link the cards you buy from us to your account.
       </p>
       <p>
-        When you make your collector card, we also keep the handle you choose, your club, what you
-        collect, what you&apos;re looking for (if you fill it in), the collector number we give you,
-        and whether your vault is public. &quot;Save image&quot; draws the card on your own device.
-        Nothing is sent to us to make it.
+        When you make your collector card, we also keep the handle you choose, the name you&apos;d
+        like on it (optional), your club, what you collect, what you&apos;re looking for (if you
+        fill it in), the collector number we give you, and whether your vault is public. We may also
+        give your card a level by hand, or put a logo on it; those are chosen by us, not taken from
+        anything you send. &quot;Save image&quot; draws the card on your own device. Nothing is sent
+        to us to make it.
       </p>
       <p>The legal basis is providing the account you asked for.</p>
 
@@ -257,9 +261,10 @@ function PrivacyPage() {
       <h3>Your public vault</h3>
       <p>
         Your vault is private unless you switch it on. If you do, anyone with the link can see your
-        handle, club, what you collect and what you&apos;re looking for, your collector number and
-        level, and the cards you bought from us. Never your email or what you paid. Switch it off
-        and the page disappears straight away.
+        handle, your name (if you added one), club, what you collect and what you&apos;re looking
+        for, your collector number and level, the logo on your card if it has one, and the cards you
+        bought from us. Never your email or what you paid. Switch it off and the page disappears
+        straight away.
       </p>
 
       <h3>Deleting your account</h3>
@@ -272,6 +277,38 @@ function PrivacyPage() {
         email and confirm it, those cards come back to your account. To have the sale records
         deleted too, email us.
       </p>
+
+      <h3>If you add a pass to Google Wallet</h3>
+      <p>
+        Your account page has an &quot;Add to Google Wallet&quot; button for your collector card and
+        for each card you bought from us. Only when you tap it do we send Google what that pass
+        shows:
+      </p>
+      <ul>
+        <li>
+          for the collector card: your handle, your name (if you added one), collector number, level
+          and club, the logo on your card if it has one, plus the link to your public vault if
+          it&apos;s public;
+        </li>
+        <li>
+          for a card: its name, numbering, photo, certificate code and the date you got it, with the
+          link to its certificate.
+        </li>
+      </ul>
+      <p>
+        Never your email or what you paid. If you never tap the button, nothing is sent to Google.
+      </p>
+      <p>
+        From then on the pass lives in your Google account and follows Google&apos;s own terms and
+        privacy policy. Tapping the button again updates the same pass. To remove it, delete it from
+        your Google Wallet. Deleting your account here doesn&apos;t remove passes you&apos;ve
+        already saved there.
+      </p>
+      <p>
+        To stop the button being abused, we keep a short log of when you asked for a pass and which
+        kind. Entries older than a day are deleted automatically as new requests come in.
+      </p>
+      <p>The legal basis is taking the steps you ask for.</p>
 
       <h3>When you open a card page</h3>
       <p>
@@ -352,6 +389,14 @@ function PrivacyPage() {
           the cookie above.
         </li>
         <li>
+          <strong>Google</strong> — only if you add a pass to Google Wallet. Google receives that
+          pass&apos;s details and keeps the pass in your Google account, under its own{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            privacy policy
+          </a>
+          .
+        </li>
+        <li>
           <strong>Vinted</strong> — purchases happen there, not here. The same goes for every link
           that takes you off this site: Vinted, our Instagram, and the shops and channels we
           recommend on the About page. Once you follow one, that site's own privacy policy applies.
@@ -365,8 +410,8 @@ function PrivacyPage() {
         You can ask to see the data we hold about you, correct it, have it deleted, restrict or
         object to how it's used, or get a copy of it. In practice that means the contact messages,
         requests and alert sign-ups you sent, and your account, collector card, purchase records,
-        packing videos, appraisals and Pull of the week entries — email{" "}
-        <a href={`mailto:${email}`}>{email}</a> from the same address and we'll sort it.
+        packing videos, appraisals and Pull of the week entries, and the log of passes you asked for
+        — email <a href={`mailto:${email}`}>{email}</a> from the same address and we'll sort it.
       </p>
       <p>
         If you think we've got it wrong, you can also complain to the Portuguese data protection
