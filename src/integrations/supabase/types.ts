@@ -357,6 +357,42 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          club: string | null
+          collector_number: number
+          collects: string
+          created_at: string
+          handle: string
+          looking_for: string | null
+          updated_at: string
+          user_id: string
+          vault_public: boolean
+        }
+        Insert: {
+          club?: string | null
+          collector_number?: number
+          collects?: string
+          created_at?: string
+          handle: string
+          looking_for?: string | null
+          updated_at?: string
+          user_id: string
+          vault_public?: boolean
+        }
+        Update: {
+          club?: string | null
+          collector_number?: number
+          collects?: string
+          created_at?: string
+          handle?: string
+          looking_for?: string | null
+          updated_at?: string
+          user_id?: string
+          vault_public?: boolean
+        }
+        Relationships: []
+      }
       requests: {
         Row: {
           card_ids: string[]
@@ -482,6 +518,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_my_account: { Args: never; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -494,6 +531,16 @@ export type Database = {
         Returns: {
           card_id: string
           views: number
+        }[]
+      }
+      public_profile: {
+        Args: { p_handle: string }
+        Returns: {
+          club: string
+          collector_number: number
+          collects: string
+          handle: string
+          looking_for: string
         }[]
       }
       subscribe_card_alerts: {
