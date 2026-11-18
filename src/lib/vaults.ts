@@ -17,6 +17,8 @@ export type PublicVault = {
     center_logo: string | null;
   };
   cardIds: string[];
+  /** card id → its certificate code (the /cert page is public). */
+  certs: Map<string, string>;
 };
 
 export const vaultUrl = (handle: string) => `${SITE_URL}/v/${handle}`;
@@ -36,6 +38,7 @@ export const publicVaultQueryOptions = (handle: string) =>
       return {
         profile: { ...profile, collects: profile.collects as Collects },
         cardIds: (ids ?? []).map((r) => r.card_id),
+        certs: new Map((ids ?? []).map((r) => [r.card_id, r.cert_code])),
       };
     },
   });

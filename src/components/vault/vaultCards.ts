@@ -28,6 +28,16 @@ export type VaultCard = {
   ownedLabel?: string;
   /** Só no cofre do próprio dono: o vídeo da embalagem ("Packed on camera"). */
   packingVideoPath?: string | null;
+  /**
+   * Cofre de um colecionador (Pedido 19): de onde vem a peça. "shop" = comprada na loja, com
+   * certificado e o selo "Scammy certified"; "collection" = da coleção dele, nunca verificada.
+   */
+  origin?: "shop" | "collection";
+  /** Só nas compradas: o código do certificado (para a ligação ao /cert). */
+  certCode?: string | null;
+  /** Só no cofre do próprio dono, nas da coleção: "Pending review", "Rejected"… e a nota. */
+  reviewLabel?: string | null;
+  reviewNote?: string | null;
   /** Carta deitada — a cena usa a malha larga. */
   landscape?: boolean;
   /** Formato da peça (raw/slab): espessura e cantos da malha. */
@@ -99,13 +109,73 @@ export function ownedVaultCards(
   cards: Card[],
   label: string,
   videos?: Map<string, string | null>,
+  certs?: Map<string, string>,
 ): VaultCard[] {
   return cards.map((card) => ({
     ...toVaultCard(card),
     isNfs: true,
     ownedLabel: label,
     packingVideoPath: videos?.get(card.id) ?? null,
+    origin: "shop" as const,
+    certCode: certs?.get(card.id) ?? null,
   }));
+}
+
+/** A card from the collector's own collection, as the vault scene wants it. */
+export type CollectionPiece = {
+  id: string;
+  name: string;
+  cardNumber: string | null;
+  collection: string | null;
+  frontUrl: string | null;
+  backUrl: string | null;
+  reviewLabel?: string | null;
+  reviewNote?: string | null;
+};
+
+/** Photo deleted (or not loaded): a plain dark face with the word, never someone else's card. */
+const NO_PHOTO_DATA_URI =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="532" height="745" viewBox="0 0 532 745">` +
+      `<rect width="532" height="745" fill="#0b0607"/>` +
+      `<rect x="18" y="18" width="496" height="709" fill="none" stroke="rgba(255,90,50,0.35)" stroke-width="2"/>` +
+      `<text x="266" y="380" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="18" letter-spacing="5" fill="rgba(255,255,255,0.5)">NO PHOTO</text>` +
+      `</svg>`,
+  );
+
+/**
+ * Cards from the collector's own collection (Pedido 19): in the same scene, never for sale and
+ * never certified — the details panel says "From my collection" and "Not verified".
+ */
+export function collectionVaultCards(pieces: CollectionPiece[], label: string): VaultCard[] {
+  return pieces.map((p) => {
+    const collection = p.collection ?? "";
+    return {
+      id: undefined,
+      title: p.name,
+      player: "",
+      team: "",
+      category: "",
+      collection,
+      parallel: "",
+      brand: "",
+      price: 0,
+      cardNumber: p.cardNumber ?? "",
+      condition: "",
+      description: "",
+      vintedUrl: "",
+      frontImage: p.frontUrl || NO_PHOTO_DATA_URI,
+      backImage: p.backUrl || GENERIC_BACK_DATA_URI,
+      emblemUrl: resolveVaultEmblem({ vaultEmblemUrl: null, team: "", collection }),
+      isNfs: true,
+      ownedLabel: label,
+      origin: "collection" as const,
+      reviewLabel: p.reviewLabel ?? null,
+      reviewNote: p.reviewNote ?? null,
+      format: "raw" as CardFormat,
+    };
+  });
 }
 
 function compareVaultOrder(a: Card, b: Card): number {

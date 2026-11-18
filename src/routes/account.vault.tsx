@@ -5,11 +5,11 @@ import { Loader2 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { VaultExperience } from "@/components/vault/VaultExperience";
-import { ownedVaultCards } from "@/components/vault/vaultCards";
+import { collectionVaultCards, ownedVaultCards } from "@/components/vault/vaultCards";
 import { useAccount } from "@/lib/account";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
-import { myCollectionQueryOptions } from "@/lib/collection";
+import { STATUS_LABEL, myCollectionQueryOptions } from "@/lib/collection";
 import { CollectionManager } from "@/components/account/CollectionManager";
 
 export const Route = createFileRoute("/account/vault")({
@@ -36,12 +36,26 @@ function MyVaultPage() {
     const ids = new Set(purchases.map((p) => p.card_id));
     const owned = cards.filter((c) => ids.has(c.id));
     const videos = new Map(purchases.map((p) => [p.card_id, p.packing_video_path]));
-    return ownedVaultCards(
-      owned,
-      profile ? `In @${profile.handle}'s vault` : "In your vault",
-      videos,
-    );
-  }, [purchases, cards, profile]);
+    const certs = new Map(purchases.map((p) => [p.card_id, p.cert_code]));
+    const label = profile ? `In @${profile.handle}'s vault` : "In your vault";
+    return [
+      ...ownedVaultCards(owned, label, videos, certs),
+      ...collectionVaultCards(
+        collection.map((c) => ({
+          id: c.id,
+          name: c.name,
+          cardNumber: c.card_number,
+          collection: c.collection,
+          frontUrl: c.frontUrl,
+          backUrl: c.backUrl,
+          // Only the owner sees how the review stands.
+          reviewLabel: c.status === "private" ? null : STATUS_LABEL[c.status],
+          reviewNote: c.status === "rejected" ? c.review_note : null,
+        })),
+        label,
+      ),
+    ];
+  }, [purchases, cards, profile, collection]);
 
   if (loading || !user || isLoading || !vaultCards) {
     return (
@@ -60,7 +74,7 @@ function MyVaultPage() {
           <CategoryHead
             eyebrow="My vault"
             title="Empty shelf, for now"
-            description="Cards you buy from us take their place here, in 3D. Your first one is out there."
+            description="Cards you buy from us take their place here, in 3D — and so can the ones from your own collection."
           />
           <div className="card-fiche">
             <div className="acts">

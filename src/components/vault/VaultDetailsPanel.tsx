@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { ExternalLink, X } from "lucide-react";
 import { trackVintedClick } from "@/lib/tracking";
 import { PackingVideo } from "@/components/PackingVideo";
+import { OriginBadge } from "./OriginBadge";
+import { Link } from "@tanstack/react-router";
 import type { VaultCard } from "./vaultCards";
 
 const CELL_BACKGROUND = "rgba(14,3,5,.97)";
@@ -195,6 +197,37 @@ export function VaultDetailsPanel({
                 <SpecCell label="Status" value={card.ownedLabel ?? "Personal collection"} />
               )}
             </div>
+
+            {card.origin === "shop" && (
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <OriginBadge kind="certified" />
+                {card.certCode && (
+                  <Link
+                    to="/cert/$code"
+                    params={{ code: card.certCode }}
+                    className="font-mono text-xs text-neon underline-offset-4 hover:underline"
+                  >
+                    Certificate {card.certCode}
+                  </Link>
+                )}
+              </div>
+            )}
+            {card.origin === "collection" && (
+              <div className="mt-6 flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <OriginBadge kind="collection" />
+                  <span className="font-vault-body text-xs text-muted-foreground">
+                    Not verified by Scammy Collectors
+                  </span>
+                </div>
+                {card.reviewLabel && (
+                  <p className="font-mono text-[11px] text-neon">
+                    {card.reviewLabel}
+                    {card.reviewNote ? ` — “${card.reviewNote}”` : ""}
+                  </p>
+                )}
+              </div>
+            )}
 
             {card.packingVideoPath && (
               <div className="mt-6">

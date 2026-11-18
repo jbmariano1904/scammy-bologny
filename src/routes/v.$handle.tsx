@@ -5,7 +5,9 @@ import { PageShell } from "@/components/PageShell";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { CollectorCard } from "@/components/account/CollectorCard";
 import { VaultExperience } from "@/components/vault/VaultExperience";
-import { ownedVaultCards } from "@/components/vault/vaultCards";
+import { collectionVaultCards, ownedVaultCards } from "@/components/vault/vaultCards";
+import { publicCollectionQueryOptions, publicPhotoUrl } from "@/lib/collection";
+import { useQuery } from "@tanstack/react-query";
 import { cardsQueryOptions } from "@/lib/cards";
 import { publicVaultQueryOptions } from "@/lib/vaults";
 import { collectorLevel } from "@/lib/levels";
@@ -52,14 +54,35 @@ function PublicVaultPage() {
   const { data: vault } = useSuspenseQuery(publicVaultQueryOptions(handle));
   const { data: cards } = useSuspenseQuery(cardsQueryOptions());
   const { levels } = useSiteSettings();
-  const vaultCards = useMemo(() => {
+  // Only the approved cards from their own collection — the database returns nothing else.
+  const { data: collection = [] } = useQuery(publicCollectionQueryOptions(handle));
+  const shopCards = useMemo(() => {
     if (!vault) return [];
     const ids = new Set(vault.cardIds);
     return ownedVaultCards(
       cards.filter((c) => ids.has(c.id)),
       `In @${vault.profile.handle}'s vault`,
+      undefined,
+      vault.certs,
     );
   }, [vault, cards]);
+  const vaultCards = useMemo(
+    () => [
+      ...shopCards,
+      ...collectionVaultCards(
+        collection.map((c) => ({
+          id: c.id,
+          name: c.name,
+          cardNumber: c.card_number,
+          collection: c.collection,
+          frontUrl: publicPhotoUrl(c.public_front),
+          backUrl: c.public_back ? publicPhotoUrl(c.public_back) : null,
+        })),
+        vault ? `In @${vault.profile.handle}'s vault` : "In the vault",
+      ),
+    ],
+    [shopCards, collection, vault],
+  );
   if (!vault) throw notFound();
 
   return (
@@ -70,7 +93,13 @@ function PublicVaultPage() {
           title={`@${vault.profile.handle}'s vault`}
           description={
             vaultCards.length
-              ? `${vaultCards.length} card${vaultCards.length === 1 ? "" : "s"} from Scammy Collectors. Scroll in.`
+              ? [
+                  shopCards.length &&
+                    `${shopCards.length} card${shopCards.length === 1 ? "" : "s"} from Scammy Collectors`,
+                  collection.length && `${collection.length} from their own collection`,
+                ]
+                  .filter(Boolean)
+                  .join(", ") + ". Scroll in."
               : "No cards on the shelf yet."
           }
         />
