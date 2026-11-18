@@ -17,7 +17,7 @@ export const PUBLIC_BUCKET = "collection-public";
 export const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export type CollectionStatus = "private" | "pending" | "approved" | "rejected";
+export type CollectionStatus = "private" | "pending" | "approved";
 
 export type CollectionCard = {
   id: string;
@@ -47,7 +47,6 @@ export const STATUS_LABEL: Record<CollectionStatus, string> = {
   private: "Private",
   pending: "Pending review",
   approved: "On your public vault",
-  rejected: "Rejected",
 };
 
 export function photoProblem(file: File): string | null {
@@ -300,7 +299,7 @@ export const adminCollectionQueryOptions = () =>
         supabase
           .from("collection_cards")
           .select("*")
-          .in("status", ["pending", "approved", "rejected"])
+          .in("status", ["pending", "approved"])
           .order("created_at"),
         supabase.from("profiles").select("user_id, handle"),
       ]);
