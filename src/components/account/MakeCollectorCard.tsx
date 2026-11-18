@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cardsQueryOptions, cardTeams, normalise } from "@/lib/cards";
 import type { Collects, Profile } from "@/lib/account";
 import { cleanHandle, handleProblem } from "@/lib/handle";
+import { useAuth } from "@/hooks/useAuth";
 import { CollectorCard } from "./CollectorCard";
 
 const NO_CLUB = "";
@@ -52,7 +53,8 @@ export function MakeCollectorCard({
     const list = clubsFromCards(cards);
     return existing?.club && !list.includes(existing.club) ? [existing.club, ...list] : list;
   }, [cards, existing?.club]);
-  const problem = handleProblem(handle);
+  const { isAdmin } = useAuth();
+  const problem = handleProblem(handle, isAdmin);
   const h = cleanHandle(handle);
 
   const onSubmit = async (e: FormEvent) => {
