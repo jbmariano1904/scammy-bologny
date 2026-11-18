@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { purgeMyCollection } from "@/lib/collection";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { SITE_URL } from "@/lib/site";
@@ -81,6 +82,9 @@ export function friendlyAuthError(message: string): string {
 
 /** Deletes the login and the profile; purchases stay with the shop, unlinked. */
 export async function deleteMyAccount(): Promise<void> {
+  // The photos of the cards from their own collection go first: the database can't delete files.
+  const { data } = await supabase.auth.getUser();
+  if (data.user) await purgeMyCollection(data.user.id);
   const { error } = await supabase.rpc("delete_my_account");
   if (error) throw new Error(error.message);
   await supabase.auth.signOut();

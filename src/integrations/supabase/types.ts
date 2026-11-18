@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      collection_cards: {
+        Row: {
+          back_path: string | null
+          card_number: string | null
+          collection: string | null
+          created_at: string
+          front_path: string
+          id: string
+          name: string
+          photos_deleted_at: string | null
+          public_back: string | null
+          public_front: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          sort: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          back_path?: string | null
+          card_number?: string | null
+          collection?: string | null
+          created_at?: string
+          front_path: string
+          id?: string
+          name: string
+          photos_deleted_at?: string | null
+          public_back?: string | null
+          public_front?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          sort?: number
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          back_path?: string | null
+          card_number?: string | null
+          collection?: string | null
+          created_at?: string
+          front_path?: string
+          id?: string
+          name?: string
+          photos_deleted_at?: string | null
+          public_back?: string | null
+          public_front?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          sort?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallet_pass_requests: {
         Row: {
           created_at: string
@@ -788,6 +845,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      public_collection: {
+        Args: { p_handle: string }
+        Returns: {
+          id: string
+          name: string
+          card_number: string | null
+          collection: string | null
+          public_front: string
+          public_back: string | null
+          sort: number
+        }[]
+      }
+      mark_collection_photos_deleted: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      review_collection_card: {
+        Args: { p_id: string; p_status: string; p_note: string; p_public_front: string; p_public_back: string }
+        Returns: undefined
+      }
       set_profile_logo: {
         Args: { p_user: string; p_path: string }
         Returns: undefined
@@ -911,6 +988,7 @@ export type Database = {
       public_vault: {
         Args: { p_handle: string }
         Returns: {
+          cert_code: string
           card_id: string
         }[]
       }

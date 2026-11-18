@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { dropMyPublicCopies } from "@/lib/collection";
 import { supabase } from "@/integrations/supabase/client";
 import { SITE_URL } from "@/lib/site";
 import type { Collects } from "@/lib/account";
@@ -40,6 +41,8 @@ export const publicVaultQueryOptions = (handle: string) =>
   });
 
 export async function setVaultPublic(userId: string, value: boolean): Promise<void> {
+  // Going private: the public copies of their collection cards come down first.
+  if (!value) await dropMyPublicCopies(userId);
   const { error } = await supabase
     .from("profiles")
     .update({ vault_public: value })
