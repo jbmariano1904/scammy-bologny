@@ -34,6 +34,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 
         let cardEntries: { slug: string; updated_at: string }[] = [];
+        // /breaks only exists while the admin has switched it on.
+        let breaksOn = false;
         if (supabaseUrl && supabaseKey) {
           try {
             const sb = createClient(supabaseUrl, supabaseKey);
@@ -41,6 +43,13 @@ export const Route = createFileRoute("/sitemap.xml")({
             // Peças NFS são da coleção pessoal, não produtos à venda — não
             // entram no sitemap como se fossem compráveis. Categorias escondidas também não.
             cardEntries = (data ?? []).filter((c) => !c.is_nfs && isPublicCategory(c.category));
+            const { data: shop } = await sb
+              .from("site_settings")
+              .select("value")
+              .eq("key", "shop")
+              .maybeSingle();
+            breaksOn =
+              (shop?.value as { breaks_enabled?: unknown } | null)?.breaks_enabled === true;
           } catch {
             cardEntries = [];
           }
@@ -48,7 +57,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         const today = new Date().toISOString().slice(0, 10);
         const urls = [
-          ...STATIC_ROUTES.map(
+          ...[...STATIC_ROUTES, ...(breaksOn ? ["/breaks"] : [])].map(
             (p) =>
               `<url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`,
           ),

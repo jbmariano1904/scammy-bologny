@@ -253,6 +253,21 @@ function RequestDetail({ request: r, byId }: { request: VisitorRequest; byId: Ma
       />
     );
   }
+  if (r.kind === "break") {
+    const spots = Array.isArray(d.spots)
+      ? d.spots.filter((x): x is string => typeof x === "string")
+      : [];
+    return (
+      <Facts
+        items={[
+          ["Break", text(d.break)],
+          ["Spots", spots.length > 0 && spots.join(", ")],
+          ["Total", <span className="font-mono">{euros(d.total)}</span>],
+          ["Note", "Spots are on hold — confirm or free them in Breaks."],
+        ]}
+      />
+    );
+  }
   if (r.kind === "find") {
     return (
       <Facts

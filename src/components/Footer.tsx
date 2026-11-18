@@ -25,7 +25,11 @@ const navLinks = allNavLinks.filter((l) => SHOW_MYSTERY_PACKS || l.to !== "/myst
  * row, and the base row. No newsletter, no headed columns, no repeated trust strip.
  */
 export function Footer() {
-  const { vinted, contact } = useSiteSettings();
+  const { vinted, contact, shop } = useSiteSettings();
+  // The break room only exists while it's switched on.
+  const links = shop.breaks_enabled
+    ? [...navLinks, { to: "/breaks" as const, label: "Breaks" }]
+    : navLinks;
   return (
     <footer className="site-footer">
       <div className="footer-wrap">
@@ -41,7 +45,7 @@ export function Footer() {
         </div>
 
         <nav className="footer-nav">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link key={link.to} to={link.to}>
               {link.label}
             </Link>

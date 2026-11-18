@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      break_spots: {
+        Row: {
+          break_id: string
+          created_at: string
+          id: string
+          name: string
+          price: number
+          request_id: string | null
+          sort: number
+          status: string
+        }
+        Insert: {
+          break_id: string
+          created_at?: string
+          id?: string
+          name: string
+          price: number
+          request_id?: string | null
+          sort?: number
+          status?: string
+        }
+        Update: {
+          break_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          request_id?: string | null
+          sort?: number
+          status?: string
+        }
+        Relationships: []
+      }
+      breaks: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          live_url: string | null
+          product: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          live_url?: string | null
+          product?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          live_url?: string | null
+          product?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       pull_winners: {
         Row: {
           decided_at: string
@@ -686,6 +749,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      reserve_break_spots: {
+        Args: { p_break: string; p_spots: string[]; p_name: string; p_email: string }
+        Returns: undefined
+      }
+      public_break_spots: {
+        Args: { p_break: string }
+        Returns: {
+          id: string
+          name: string
+          price: number
+          status: string
+        }[]
+      }
+      public_break: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          title: string
+          product: string | null
+          description: string | null
+          status: string
+          live_url: string | null
+        }[]
+      }
+      breaks_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       pull_of_the_week: {
         Args: Record<PropertyKey, never>
         Returns: {

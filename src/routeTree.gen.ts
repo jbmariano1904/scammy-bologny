@@ -24,6 +24,7 @@ import { Route as LandingRouteImport } from './routes/landing'
 import { Route as FootballRouteImport } from './routes/football'
 import { Route as FindSellRouteImport } from './routes/find-sell'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as BreaksRouteImport } from './routes/breaks'
 import { Route as BoxesCasesRouteImport } from './routes/boxes-cases'
 import { Route as BenficaRouteImport } from './routes/benfica'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -115,6 +116,11 @@ const FindSellRoute = FindSellRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BreaksRoute = BreaksRouteImport.update({
+  id: '/breaks',
+  path: '/breaks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BoxesCasesRoute = BoxesCasesRouteImport.update({
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
+  '/breaks': typeof BreaksRoute
   '/contact': typeof ContactRoute
   '/find-sell': typeof FindSellRoute
   '/football': typeof FootballRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
+  '/breaks': typeof BreaksRoute
   '/contact': typeof ContactRoute
   '/find-sell': typeof FindSellRoute
   '/football': typeof FootballRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
+  '/breaks': typeof BreaksRoute
   '/contact': typeof ContactRoute
   '/find-sell': typeof FindSellRoute
   '/football': typeof FootballRoute
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/benfica'
     | '/boxes-cases'
+    | '/breaks'
     | '/contact'
     | '/find-sell'
     | '/football'
@@ -350,6 +360,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/benfica'
     | '/boxes-cases'
+    | '/breaks'
     | '/contact'
     | '/find-sell'
     | '/football'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/benfica'
     | '/boxes-cases'
+    | '/breaks'
     | '/contact'
     | '/find-sell'
     | '/football'
@@ -419,6 +431,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BenficaRoute: typeof BenficaRoute
   BoxesCasesRoute: typeof BoxesCasesRoute
+  BreaksRoute: typeof BreaksRoute
   ContactRoute: typeof ContactRoute
   FindSellRoute: typeof FindSellRoute
   FootballRoute: typeof FootballRoute
@@ -553,6 +566,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/breaks': {
+      id: '/breaks'
+      path: '/breaks'
+      fullPath: '/breaks'
+      preLoaderRoute: typeof BreaksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/boxes-cases': {
       id: '/boxes-cases'
       path: '/boxes-cases'
@@ -683,6 +703,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BenficaRoute: BenficaRoute,
   BoxesCasesRoute: BoxesCasesRoute,
+  BreaksRoute: BreaksRoute,
   ContactRoute: ContactRoute,
   FindSellRoute: FindSellRoute,
   FootballRoute: FootballRoute,

@@ -636,6 +636,23 @@ export function SiteContentPanel() {
           went for.
         </p>
 
+        <p className={sectionCls}>Breaks</p>
+        <label className="mb-1 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.shop.breaks_enabled}
+            onChange={(e) =>
+              setDraft({ ...draft, shop: { ...draft.shop, breaks_enabled: e.target.checked } })
+            }
+          />
+          Open the break room (/breaks)
+        </label>
+        <p className="mb-4 text-[11px] leading-[1.7] text-muted-foreground">
+          Off by default. While it&apos;s off, /breaks doesn&apos;t exist, there&apos;s no link and
+          no sitemap entry. Selling spots in breaks may have its own rules in Portugal — check them
+          before switching this on.
+        </p>
+
         <p className={sectionCls}>Offers</p>
         <Field label="Lowest offer taken (% of the price)">
           <input

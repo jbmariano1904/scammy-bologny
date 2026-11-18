@@ -4,7 +4,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { CONTACT_LIMITS } from "@/lib/contactMessages";
 import { markSent, tooSoonMessage } from "@/lib/formGuard";
 
-export type RequestKind = "offer" | "bundle" | "find" | "sell";
+export type RequestKind = "offer" | "bundle" | "find" | "sell" | "break";
 export type RequestStatus = "new" | "answered" | "closed";
 
 export const REQUEST_KINDS: { key: RequestKind; label: string }[] = [
@@ -12,6 +12,7 @@ export const REQUEST_KINDS: { key: RequestKind; label: string }[] = [
   { key: "bundle", label: "Bundles" },
   { key: "find", label: "Find me a card" },
   { key: "sell", label: "Sell to us" },
+  { key: "break", label: "Break spots" },
 ];
 
 export type VisitorRequest = {
