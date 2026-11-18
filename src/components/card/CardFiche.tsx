@@ -21,6 +21,7 @@ import { CardInspect, CardLoupe } from "@/components/card/CardLoupe";
 import { CardPriceComps } from "@/components/card/CardPriceComps";
 import { SoldState } from "@/components/card/SoldState";
 import { MakeOffer } from "@/components/card/MakeOffer";
+import { BundleToggle } from "@/components/BundleToggle";
 import { CardPlayerForm } from "@/components/card/CardPlayerForm";
 import { HOT_MIN_VIEWS, hotCardsQueryOptions } from "@/lib/hotCards";
 
@@ -103,6 +104,7 @@ export function CardFiche({
         )}
         <div className="acts">
           <MakeOffer card={card} />
+          <BundleToggle card={card} />
         </div>
         {!diving && card.is_nfs && (
           <p className="lead" style={{ marginTop: 18 }}>

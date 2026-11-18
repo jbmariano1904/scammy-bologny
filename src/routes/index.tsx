@@ -5,6 +5,7 @@ import { availableCards, cardsQueryOptions } from "@/lib/cards";
 import { useLenisScroll } from "@/components/landing/useLenisScroll";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { BundleDock } from "@/components/BundleDock";
 import { Hero } from "@/components/landing/Hero";
 import { CollectionsMarquee } from "@/components/landing/CollectionsMarquee";
 import { LatestDrops } from "@/components/landing/LatestDrops";
@@ -64,6 +65,7 @@ function HomePage() {
       <div className="relative z-[16]">
         <Footer />
       </div>
+      <BundleDock />
     </div>
   );
 }

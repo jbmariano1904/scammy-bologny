@@ -184,10 +184,24 @@ export const DEFAULT_ABOUT: AboutSettings = {
 /**
  * Shop-wide switches. `show_sold_prices`: whether /sold shows what each card sold for.
  * `offer_min_pct`: the lowest offer taken, as a share of the price.
+ * `bundle_*`: the bundle discount — off by default; when on, a bundle of at least
+ * `bundle_min_cards` shows its price `bundle_discount_pct`% under the lot total.
  */
-export type ShopSettings = { show_sold_prices: boolean; offer_min_pct: number };
+export type ShopSettings = {
+  show_sold_prices: boolean;
+  offer_min_pct: number;
+  bundle_discount_enabled: boolean;
+  bundle_min_cards: number;
+  bundle_discount_pct: number;
+};
 
-export const DEFAULT_SHOP: ShopSettings = { show_sold_prices: false, offer_min_pct: 70 };
+export const DEFAULT_SHOP: ShopSettings = {
+  show_sold_prices: false,
+  offer_min_pct: 70,
+  bundle_discount_enabled: false,
+  bundle_min_cards: 3,
+  bundle_discount_pct: 10,
+};
 
 export const DEFAULT_TRUST: TrustSettings = {
   claims: ["Verified by hand", "Front & back photographed", "Tracked shipping", "Buyer protection"],

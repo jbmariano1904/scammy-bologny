@@ -661,6 +661,70 @@ export function SiteContentPanel() {
           in its own editor.
         </p>
 
+        <p className={sectionCls}>Bundles</p>
+        <label className="mb-3 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.shop.bundle_discount_enabled}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                shop: { ...draft.shop, bundle_discount_enabled: e.target.checked },
+              })
+            }
+          />
+          Show a bundle discount
+        </label>
+        <div className="grid gap-x-3.5 sm:grid-cols-2">
+          <Field label="From how many cards">
+            <input
+              type="number"
+              min={2}
+              max={30}
+              value={draft.shop.bundle_min_cards}
+              disabled={!draft.shop.bundle_discount_enabled}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  shop: {
+                    ...draft.shop,
+                    bundle_min_cards: Math.min(
+                      30,
+                      Math.max(2, Math.round(Number(e.target.value) || 3)),
+                    ),
+                  },
+                })
+              }
+              className={inputCls}
+            />
+          </Field>
+          <Field label="Discount (%)">
+            <input
+              type="number"
+              min={1}
+              max={50}
+              value={draft.shop.bundle_discount_pct}
+              disabled={!draft.shop.bundle_discount_enabled}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  shop: {
+                    ...draft.shop,
+                    bundle_discount_pct: Math.min(
+                      50,
+                      Math.max(1, Math.round(Number(e.target.value) || 10)),
+                    ),
+                  },
+                })
+              }
+              className={inputCls}
+            />
+          </Field>
+        </div>
+        <p className="mb-4 -mt-2 text-[11px] leading-[1.7] text-muted-foreground">
+          Off by default: the bundle panel shows the lot total and you answer each ask by hand.
+        </p>
+
         <p className={sectionCls}>Trust claims</p>
         <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">
           Used across the site. Keep them true and without fixed deadlines.

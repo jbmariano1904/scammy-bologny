@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { StickyMobileCta } from "./StickyMobileCta";
+import { BundleDock } from "./BundleDock";
 
 export function PageShell({
   children,
@@ -23,6 +24,7 @@ export function PageShell({
       <main className={`relative flex-1 ${fullBleed ? "" : "pt-20"}`}>{children}</main>
       <Footer />
       {!hideStickyCta && <StickyMobileCta />}
+      <BundleDock />
     </div>
   );
 }
