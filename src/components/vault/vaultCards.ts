@@ -26,6 +26,8 @@ export type VaultCard = {
   isNfs: boolean;
   /** Cofre de um colecionador (Pedido 16): o estado mostrado no lugar de "Personal collection". */
   ownedLabel?: string;
+  /** Só no cofre do próprio dono: o vídeo da embalagem ("Packed on camera"). */
+  packingVideoPath?: string | null;
   /** Carta deitada — a cena usa a malha larga. */
   landscape?: boolean;
   /** Formato da peça (raw/slab): espessura e cantos da malha. */
@@ -93,8 +95,17 @@ function toVaultCard(card: Card): VaultCard {
  * O cofre de um colecionador: as cartas que comprou, na mesma cena do /vault. Nunca à venda
  * ali — sem preço nem botão de compra, pelo mesmo caminho das peças NFS.
  */
-export function ownedVaultCards(cards: Card[], label: string): VaultCard[] {
-  return cards.map((card) => ({ ...toVaultCard(card), isNfs: true, ownedLabel: label }));
+export function ownedVaultCards(
+  cards: Card[],
+  label: string,
+  videos?: Map<string, string | null>,
+): VaultCard[] {
+  return cards.map((card) => ({
+    ...toVaultCard(card),
+    isNfs: true,
+    ownedLabel: label,
+    packingVideoPath: videos?.get(card.id) ?? null,
+  }));
 }
 
 function compareVaultOrder(a: Card, b: Card): number {

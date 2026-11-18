@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ExternalLink, X } from "lucide-react";
 import { trackVintedClick } from "@/lib/tracking";
+import { PackingVideo } from "@/components/PackingVideo";
 import type { VaultCard } from "./vaultCards";
 
 const CELL_BACKGROUND = "rgba(14,3,5,.97)";
@@ -194,6 +195,12 @@ export function VaultDetailsPanel({
                 <SpecCell label="Status" value={card.ownedLabel ?? "Personal collection"} />
               )}
             </div>
+
+            {card.packingVideoPath && (
+              <div className="mt-6">
+                <PackingVideo path={card.packingVideoPath} />
+              </div>
+            )}
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               {card.isNfs ? (

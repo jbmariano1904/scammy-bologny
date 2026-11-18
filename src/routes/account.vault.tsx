@@ -32,7 +32,12 @@ function MyVaultPage() {
     if (!purchases || !cards) return null;
     const ids = new Set(purchases.map((p) => p.card_id));
     const owned = cards.filter((c) => ids.has(c.id));
-    return ownedVaultCards(owned, profile ? `In @${profile.handle}'s vault` : "In your vault");
+    const videos = new Map(purchases.map((p) => [p.card_id, p.packing_video_path]));
+    return ownedVaultCards(
+      owned,
+      profile ? `In @${profile.handle}'s vault` : "In your vault",
+      videos,
+    );
   }, [purchases, cards, profile]);
 
   if (loading || !user || isLoading || !vaultCards) {

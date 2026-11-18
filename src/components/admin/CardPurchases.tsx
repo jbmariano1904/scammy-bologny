@@ -2,7 +2,19 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { addPurchase, buyerProblem, cardPurchasesQueryOptions } from "@/lib/purchases";
+import {
+  addPurchase,
+  buyerProblem,
+  cardPurchasesQueryOptions,
+  type Purchase,
+} from "@/lib/purchases";
+import {
+  formatBytes,
+  packingUsageQueryOptions,
+  removePackingVideo,
+  uploadPackingVideo,
+  videoProblem,
+} from "@/lib/packingVideos";
 
 /**
  * In the card editor: the buyers tied to this card (one per certificate) and a way to tie one
@@ -11,6 +23,9 @@ import { addPurchase, buyerProblem, cardPurchasesQueryOptions } from "@/lib/purc
 export function CardPurchases({ cardId, soldAt }: { cardId: string; soldAt: string | null }) {
   const qc = useQueryClient();
   const { data: purchases = [], isLoading } = useQuery(cardPurchasesQueryOptions(cardId));
+  const { data: usage = [] } = useQuery(packingUsageQueryOptions());
+  const sizeOf = new Map(usage.map((u) => [u.path, u.bytes]));
+  const total = usage.reduce((n, u) => n + u.bytes, 0);
   const [email, setEmail] = useState("");
   const [price, setPrice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -45,6 +60,9 @@ export function CardPurchases({ cardId, soldAt }: { cardId: string; soldAt: stri
           Only you and the buyer see these. The buyer gets the card in their account once they sign
           up with this email and confirm it.
         </span>
+        <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
+          Packing videos stored: {usage.length} · {formatBytes(total)} in total
+        </span>
       </div>
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin text-neon" />
@@ -60,6 +78,10 @@ export function CardPurchases({ cardId, soldAt }: { cardId: string; soldAt: stri
                   {new Date(p.purchased_at).toLocaleDateString("en-GB")} ·{" "}
                   {p.user_id ? "in their account" : "no account yet"}
                 </span>
+                <PackingVideoField
+                  purchase={p}
+                  size={p.packing_video_path ? sizeOf.get(p.packing_video_path) : undefined}
+                />
               </li>
             ))}
           </ul>
@@ -89,5 +111,76 @@ export function CardPurchases({ cardId, soldAt }: { cardId: string; soldAt: stri
         </button>
       </div>
     </div>
+  );
+}
+
+/** One purchase's packing video: upload (MP4/MOV, 30 MB), replace, remove, and its size. */
+function PackingVideoField({ purchase, size }: { purchase: Purchase; size?: number }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ["purchases"] }),
+      qc.invalidateQueries({ queryKey: ["packing-usage"] }),
+    ]);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    const problem = videoProblem(file);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+    setBusy(true);
+    try {
+      await uploadPackingVideo(purchase.id, file, purchase.packing_video_path);
+      await refresh();
+      toast.success("Packing video saved");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't upload the video.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <span className="flex w-full flex-wrap items-center gap-2 pl-0 text-[11px] text-muted-foreground">
+      <span className="font-mono">
+        Packing video:{" "}
+        {purchase.packing_video_path ? (size != null ? formatBytes(size) : "saved") : "none"}
+      </span>
+      <label className="cursor-pointer rounded border border-border px-2 py-0.5 hover:border-[var(--neon)] hover:text-neon">
+        {busy ? "Uploading…" : purchase.packing_video_path ? "Replace" : "Upload MP4/MOV"}
+        <input
+          type="file"
+          accept="video/mp4,video/quicktime,.mp4,.mov"
+          className="sr-only"
+          disabled={busy}
+          onChange={(e) => {
+            pick(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      {purchase.packing_video_path && (
+        <button
+          type="button"
+          disabled={busy}
+          className="rounded border border-border px-2 py-0.5 hover:border-destructive hover:text-destructive"
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await removePackingVideo(purchase.id, purchase.packing_video_path!);
+              await refresh();
+              toast.success("Packing video removed");
+            } catch (e) {
+              toast.error(e instanceof Error ? e.message : "Couldn't remove it.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Remove
+        </button>
+      )}
+    </span>
   );
 }

@@ -11,6 +11,7 @@ import { MakeCollectorCard } from "@/components/account/MakeCollectorCard";
 import { downloadCollectorCard } from "@/lib/collectorCard";
 import { useQuery } from "@tanstack/react-query";
 import { PurchasePass } from "@/components/account/PurchasePass";
+import { PackingVideo } from "@/components/PackingVideo";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
 import { setVaultPublic, vaultUrl } from "@/lib/vaults";
@@ -200,7 +201,12 @@ function MyCards({ userId }: { userId: string }) {
           <p className="note">Tap a pass to flip it and show the certificate&apos;s QR code.</p>
           <div className="pass-grid">
             {purchases.map((p) => (
-              <PurchasePass key={p.id} purchase={p} card={byId.get(p.card_id)} />
+              <PurchasePass
+                key={p.id}
+                purchase={p}
+                card={byId.get(p.card_id)}
+                extra={p.packing_video_path ? <PackingVideo path={p.packing_video_path} /> : null}
+              />
             ))}
           </div>
         </>

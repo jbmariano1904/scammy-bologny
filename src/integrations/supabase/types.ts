@@ -569,6 +569,13 @@ export type Database = {
           views: number
         }[]
       }
+      packing_video_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          path: string
+          bytes: number
+        }[]
+      }
       public_certificate: {
         Args: { p_code: string }
         Returns: {
