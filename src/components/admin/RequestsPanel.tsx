@@ -6,6 +6,7 @@ import { Copy, Mail, MailOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { displayTitle, type Card } from "@/lib/cards";
 import { signedSellPhotoUrls } from "@/lib/sellPhotos";
+import { RequestsRetention } from "./RequestsRetention";
 import {
   REQUEST_KINDS,
   requestsQueryOptions,
@@ -85,6 +86,8 @@ export function RequestsPanel({ cards }: { cards: Card[] }) {
           sends email — answer from your own inbox
         </p>
       </div>
+
+      <RequestsRetention requests={requests} />
 
       {shown.length === 0 && (
         <p className="py-20 text-center text-sm text-muted-foreground">

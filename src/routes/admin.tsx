@@ -54,6 +54,7 @@ import { PlayersPanel } from "@/components/admin/PlayersPanel";
 import { fromLocalInput, isLocked, toLocalInput } from "@/lib/drops";
 import { alertKeyLabel, alertMatches, fetchCardAlerts, type CardAlertRow } from "@/lib/alerts";
 import { AdminModal } from "@/components/admin/AdminModal";
+import { SITE_URL } from "@/lib/site";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { supabase } from "@/integrations/supabase/client";
@@ -1731,19 +1732,25 @@ function AlertHits({
   onClose: () => void;
 }) {
   const emails = Array.from(new Set(hits.rows.map((r) => r.email))).sort();
+  // One link per sign-up (a sign-up's rows share a code), to paste into the email by hand.
+  const links = (email: string) =>
+    Array.from(new Set(hits.rows.filter((r) => r.email === email).map((r) => r.code))).map(
+      (code) => `${SITE_URL}/alerts/unsubscribe?code=${code}`,
+    );
+  const copyText = async (text: string, what: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${what} copied`);
+    } catch {
+      toast.error("Couldn't copy — select it by hand");
+    }
+  };
   const why = (email: string) =>
     hits.rows
       .filter((r) => r.email === email)
       .map((r) => alertKeyLabel(r))
       .join(", ");
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(emails.join(", "));
-      toast.success("Emails copied");
-    } catch {
-      toast.error("Couldn't copy — select them by hand");
-    }
-  };
+  const copy = () => copyText(emails.join(", "), "Emails");
   return (
     <AdminModal label="People waiting for this card" onClose={onClose}>
       <div className="admin-panel p-6">
@@ -1752,13 +1759,28 @@ function AlertHits({
           like this
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          {hits.title}. Nothing has been sent — copy the emails and write to them yourself.
+          {hits.title}. Nothing has been sent — copy the emails and write to them yourself, with
+          each person&apos;s unsubscribe link in their email.
         </p>
         <ul className="mt-4 max-h-[50vh] space-y-1 overflow-y-auto">
           {emails.map((e) => (
-            <li key={e} className="text-sm">
+            <li key={e} className="border-b border-border py-2 text-sm last:border-0">
               <span className="break-all text-foreground">{e}</span>
               <span className="font-mono text-[11px] text-muted-foreground"> · {why(e)}</span>
+              {links(e).map((url) => (
+                <span key={url} className="mt-1 flex items-center gap-2">
+                  <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground">
+                    {url}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyText(url, "Unsubscribe link")}
+                    className="shrink-0 rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:border-[var(--neon)] hover:text-neon"
+                  >
+                    Copy unsubscribe link
+                  </button>
+                </span>
+              ))}
             </li>
           ))}
         </ul>
