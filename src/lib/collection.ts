@@ -78,7 +78,12 @@ export const publicPhotoUrl = (path: string) =>
 async function signed(paths: string[]): Promise<Map<string, string>> {
   const list = paths.filter(Boolean);
   if (list.length === 0) return new Map();
-  const { data } = await supabase.storage.from(PRIVATE_BUCKET).createSignedUrls(list, 600);
+  // If the links can't be made, the cards still show — just without their photos.
+  const data = await supabase.storage
+    .from(PRIVATE_BUCKET)
+    .createSignedUrls(list, 600)
+    .then((r) => r.data)
+    .catch(() => null);
   return new Map(
     (Array.isArray(data) ? data : []).flatMap((d) =>
       d.signedUrl && d.path ? [[d.path, d.signedUrl] as const] : [],
@@ -457,3 +462,38 @@ export const pendingCollectionCountQueryOptions = () =>
       return error ? 0 : (count ?? 0);
     },
   });
+
+// ── Rejection notices (Pedido 20) ────────────────────────────────────────────────────────────
+
+/** What's left of a rejected card for its owner: the name and our note. No photos. */
+export type RejectionNotice = {
+  id: string;
+  card_name: string;
+  note: string | null;
+  created_at: string;
+};
+
+export const myRejectionsQueryOptions = (userId: string | undefined) =>
+  queryOptions({
+    queryKey: ["collection", "rejections", userId],
+    enabled: Boolean(userId),
+    queryFn: async (): Promise<RejectionNotice[]> => {
+      const { data, error } = await supabase
+        .from("collection_rejections")
+        .select("id, card_name, note, created_at")
+        .eq("user_id", userId!)
+        .is("dismissed_at", null)
+        .order("created_at", { ascending: false });
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+
+/** Closes a notice for good. */
+export async function dismissRejection(id: string): Promise<void> {
+  const { error } = await supabase
+    .from("collection_rejections")
+    .update({ dismissed_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}

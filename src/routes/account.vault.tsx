@@ -50,7 +50,6 @@ function MyVaultPage() {
           backUrl: c.backUrl,
           // Only the owner sees how the review stands.
           reviewLabel: c.status === "private" ? null : STATUS_LABEL[c.status],
-          reviewNote: c.status === "rejected" ? c.review_note : null,
         })),
         label,
       ),

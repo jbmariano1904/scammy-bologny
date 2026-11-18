@@ -3399,6 +3399,48 @@
     font-size: 13px;
     color: var(--muted-foreground);
   }
+  /* A rejected card is gone; this light notice says so, until it's closed. */
+  .card-fiche .rejection-notices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 14px;
+  }
+  .card-fiche .rejection-notice {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .rejection-notice p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .rejection-notice strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .card-fiche .rejection-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .rejection-close:hover {
+    color: var(--neon-bright);
+  }
   .card-fiche .collection-list {
     display: flex;
     flex-direction: column;

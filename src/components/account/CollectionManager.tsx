@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { badgeToneClasses } from "@/lib/cards";
 import { CardCropper } from "@/components/account/CardCropper";
 import { OriginBadge } from "@/components/vault/OriginBadge";
 import {
@@ -8,12 +9,15 @@ import {
   STATUS_LABEL,
   addCollectionCard,
   deleteCollectionCard,
+  dismissRejection,
+  myRejectionsQueryOptions,
   fieldsProblem,
   moveCollectionCard,
   photoProblem,
   updateCollectionCard,
   type CardFields,
   type CollectionCardView,
+  type RejectionNotice,
 } from "@/lib/collection";
 
 /**
@@ -71,6 +75,8 @@ export function CollectionManager({
             </button>
           )}
         </div>
+        <RejectionNotices userId={userId} />
+
         {full && editing === null && (
           <p className="note">
             That&apos;s 50 — the most a vault holds. Delete one to add another.
@@ -146,12 +152,6 @@ function CollectionRow({
           <OriginBadge kind="collection" />
           <span>{STATUS_LABEL[card.status]}</span>
         </p>
-        {card.status === "rejected" && card.review_note && (
-          <p className="note collection-note">&ldquo;{card.review_note}&rdquo;</p>
-        )}
-        {card.photos_deleted_at && (
-          <p className="note collection-note">Its photos were deleted after 3 months.</p>
-        )}
       </div>
       <div className="collection-acts">
         {confirming ? (
@@ -389,5 +389,46 @@ function PhotoSlot({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * A light notice for each card we didn't accept (it's already gone, photos and all): the card's
+ * name and our note, until the collector closes it. No photos.
+ */
+function RejectionNotices({ userId }: { userId: string }) {
+  const qc = useQueryClient();
+  const { data: notices = [] } = useQuery(myRejectionsQueryOptions(userId));
+  const [closing, setClosing] = useState<string | null>(null);
+  if (notices.length === 0) return null;
+  const close = async (n: RejectionNotice) => {
+    setClosing(n.id);
+    try {
+      await dismissRejection(n.id);
+      await qc.invalidateQueries({ queryKey: ["collection", "rejections"] });
+    } finally {
+      setClosing(null);
+    }
+  };
+  return (
+    <ul className="rejection-notices" aria-label="Cards we didn't accept">
+      {notices.map((n) => (
+        <li key={n.id} className={`surface-glass rejection-notice ${badgeToneClasses.common}`}>
+          <p>
+            <strong>{n.card_name}</strong> wasn&apos;t accepted on your public vault and was
+            removed.{n.note ? ` ${n.note}` : ""}
+          </p>
+          <button
+            type="button"
+            className="rejection-close"
+            aria-label={`Close the notice about ${n.card_name}`}
+            disabled={closing === n.id}
+            onClick={() => close(n)}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
