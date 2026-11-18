@@ -30,6 +30,12 @@ export const Route = createFileRoute("/privacy")({
  *   - purchases             → compras, passes e /cert (src/lib/purchases.ts)
  *   - packing-videos (bucket) → "Packed on camera" (src/lib/packingVideos.ts) — 12 meses
  *   - public_vault()        → /v/<handle>, só se o dono o tornar público
+ *   - appraisals            → "Appraise my card" (src/lib/appraisals.ts) — fotos 3 meses, resto 12
+ *   - pull_entries / pull_votes → "Pull of the week" (src/lib/pull.ts) — fotos 3 meses, resto 12
+ *   - community-photos (bucket) → fotos aprovadas, públicas (avaliações e pull of the week)
+ *   - requests kind 'break' → reservas de breaks, só com shop.breaks_enabled
+ *   - localStorage           → identificador de votação e voto da semana (src/lib/pull.ts)
+ *   Limpezas: à mão no admin (src/lib/communityRetention.ts).
  *   - localStorage          → "Your club", lote, hora do último envio de formulário
  *   - card_views/card_clicks → src/lib/tracking.ts (sem IP nem identificador de pessoa)
  *   - sessionStorage         → intro do vault (VaultExperience.tsx)
@@ -143,6 +149,68 @@ function PrivacyPage() {
         will be named on this page first.
       </p>
       <p>The legal basis is your consent, which you can withdraw at any time.</p>
+
+      <h3>When you ask us to appraise a card</h3>
+      <p>
+        The card you describe, up to four photos, the name or handle you&apos;d like shown
+        (optional) and your email. Your email is only for us, in case we have a question about the
+        card. It&apos;s never shown. The photos go to private storage that only we can open.
+      </p>
+      <p>
+        Your appraisal only goes public if you tick the box agreeing to it and we then choose to
+        publish it. If we do, the page shows the main photo, the card as you described it, the name
+        you gave (if you gave one) and our appraisal: the value range, the verdict and our note.
+        Never your email or your other photos. It stays up until we take it down, and you can ask us
+        to remove it at any time. When it comes down, its public photo is deleted straight away.
+      </p>
+      <p>
+        We delete the photos 3 months after you send them. If your appraisal is published, the main
+        photo stays for as long as it&apos;s up, and the others go at 3 months. We delete the rest
+        of the request within 12 months of receiving it. If your appraisal is published, it stays
+        up, but we still delete your email at 12 months. That clean-up is done by hand, not
+        automatically.
+      </p>
+      <p>The legal basis is your consent, which you can withdraw at any time.</p>
+
+      <h3>When you enter the Pull of the week</h3>
+      <p>
+        The photo of your pull, the card&apos;s name and the name or handle you&apos;d like shown.
+        No email.
+      </p>
+      <p>
+        Your entry only goes public if you tick the box agreeing to it and we then approve it.
+        Approved entries appear on the vote page for that week, with the photo, the card, your name
+        and the number of votes. If yours wins, it&apos;s shown on the homepage the following week.
+        You can ask us to remove it at any time.
+      </p>
+      <p>
+        We delete the photo 3 months after you send it if it&apos;s not approved. If it is approved,
+        winners included, we delete it 3 months after the end of the week it was voted on. The rest
+        of the entry (your name and the card) is deleted 12 months after the end of that week. That
+        clean-up is done by hand, not automatically.
+      </p>
+      <p>The legal basis is your consent, which you can withdraw at any time.</p>
+
+      <h3>When you vote</h3>
+      <p>
+        Your browser gets a random code (kept in its local storage) so it can vote once a week. We
+        store that code with your vote: the week and the entry you picked. No name, no account, no
+        IP address, nothing that identifies you. Only the totals are ever shown.
+      </p>
+      <p>The legal basis is our legitimate interest in running a fair vote.</p>
+
+      {settings.shop.breaks_enabled && (
+        <>
+          <h3>When you reserve spots in a break</h3>
+          <p>
+            Your name, your email and the spots you picked, with their total. We use them only to
+            confirm your spots by email. Reserving isn&apos;t a payment. Nothing about you is shown
+            on the site: other visitors only see that a spot is on hold or taken, never by whom.
+            Reservations are kept like the other requests and deleted within 12 months.
+          </p>
+          <p>The legal basis is taking the steps you ask for.</p>
+        </>
+      )}
 
       <h3>If you create an account</h3>
       <p>
@@ -260,6 +328,10 @@ function PrivacyPage() {
           When you send any of our forms, your browser notes the time (local storage) so the same
           form can&apos;t be fired twice in a row. It never leaves your device.
         </li>
+        <li>
+          If you vote in the Pull of the week, your browser keeps a random code and the entry you
+          voted for this week (local storage), so it can&apos;t vote twice and can show your vote.
+        </li>
       </ul>
 
       <h2>Who else is involved</h2>
@@ -267,8 +339,10 @@ function PrivacyPage() {
         <li>
           <strong>Supabase</strong> — our database and file storage. Contact messages, offers,
           bundle and find/sell requests, alert sign-ups, accounts and sign-in, collector cards,
-          purchase records and packing videos, the photos you send with &quot;Sell to us&quot;, the
-          view and click records, and the card photos live there.
+          purchase records and packing videos, appraisal and Pull of the week entries and their
+          photos (private until approved; approved photos in public storage), votes and break
+          reservations, the photos you send with &quot;Sell to us&quot;, the view and click records,
+          and the card photos live there.
         </li>
         <li>
           <strong>Lovable Cloud</strong> — hosts and serves the website.
@@ -290,9 +364,9 @@ function PrivacyPage() {
       <p>
         You can ask to see the data we hold about you, correct it, have it deleted, restrict or
         object to how it's used, or get a copy of it. In practice that means the contact messages,
-        requests and alert sign-ups you sent, and your account, collector card, purchase records and
-        packing videos — email <a href={`mailto:${email}`}>{email}</a> from the same address and
-        we'll sort it.
+        requests and alert sign-ups you sent, and your account, collector card, purchase records,
+        packing videos, appraisals and Pull of the week entries — email{" "}
+        <a href={`mailto:${email}`}>{email}</a> from the same address and we'll sort it.
       </p>
       <p>
         If you think we've got it wrong, you can also complain to the Portuguese data protection
