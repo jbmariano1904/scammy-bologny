@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      appraisals: {
+        Row: {
+          card: string
+          consent: boolean
+          created_at: string
+          display_name: string | null
+          email: string
+          id: string
+          note: string | null
+          photos: string[]
+          public_photo: string | null
+          published_at: string | null
+          status: string
+          value_max: number | null
+          value_min: number | null
+          verdict: string | null
+        }
+        Insert: {
+          card: string
+          consent: boolean
+          created_at?: string
+          display_name?: string | null
+          email: string
+          id?: string
+          note?: string | null
+          photos?: string[]
+          public_photo?: string | null
+          published_at?: string | null
+          status?: string
+          value_max?: number | null
+          value_min?: number | null
+          verdict?: string | null
+        }
+        Update: {
+          card?: string
+          consent?: boolean
+          created_at?: string
+          display_name?: string | null
+          email?: string
+          id?: string
+          note?: string | null
+          photos?: string[]
+          public_photo?: string | null
+          published_at?: string | null
+          status?: string
+          value_max?: number | null
+          value_min?: number | null
+          verdict?: string | null
+        }
+        Relationships: []
+      }
       card_alerts: {
         Row: {
           code: string
@@ -554,6 +605,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      published_appraisals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          card: string
+          display_name: string | null
+          value_min: number
+          value_max: number
+          verdict: string
+          note: string | null
+          public_photo: string
+          published_at: string
+        }[]
+      }
       delete_my_account: { Args: never; Returns: undefined }
       has_role: {
         Args: {

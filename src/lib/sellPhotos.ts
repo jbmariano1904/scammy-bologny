@@ -17,9 +17,9 @@ export function sellPhotoProblem(file: File): string | null {
 
 /**
  * Shrinks one photo in the browser (same encoder as the admin uploader) and uploads it under a
- * random name. Returns the stored path — the bucket is private, so there is no public URL.
+ * random name (inside `folder`, e.g. "appraise/"). Returns the stored path — the bucket is private, so there is no public URL.
  */
-export async function uploadSellPhoto(file: File): Promise<string> {
+export async function uploadSellPhoto(file: File, folder = ""): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const img = await loadImage(objectUrl);
@@ -29,7 +29,7 @@ export async function uploadSellPhoto(file: File): Promise<string> {
       throw new Error(`${file.name} is over 5 MB even after shrinking.`);
     const ext = blob.type === "image/webp" ? "webp" : "jpg";
     const d = new Date();
-    const path = `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${ext}`;
+    const path = `${folder}${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage
       .from(SELL_BUCKET)
       .upload(path, blob, { contentType: blob.type, upsert: false });

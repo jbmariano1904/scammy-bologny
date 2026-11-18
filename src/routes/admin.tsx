@@ -25,6 +25,7 @@ import {
   Inbox,
   ScanLine,
   Send,
+  Gem,
   Timer,
   Users,
 } from "lucide-react";
@@ -94,6 +95,7 @@ import { ThumbnailsTool } from "@/components/admin/ThumbnailsTool";
 import { MessagesPanel } from "@/components/admin/MessagesPanel";
 import { unreadContactCountQueryOptions } from "@/lib/contactMessages";
 import { RequestsPanel } from "@/components/admin/RequestsPanel";
+import { AppraisalsPanel } from "@/components/admin/AppraisalsPanel";
 import { unreadRequestsCountQueryOptions } from "@/lib/requests";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
@@ -244,7 +246,14 @@ function AdminDashboard({ email }: { email: string }) {
   const [filter, setFilter] = useState<"all" | CardCategory>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | CardStatus>("available");
   const [tab, setTab] = useState<
-    "cards" | "analytics" | "players" | "testimonials" | "messages" | "requests" | "content"
+    | "cards"
+    | "analytics"
+    | "players"
+    | "testimonials"
+    | "messages"
+    | "requests"
+    | "appraisals"
+    | "content"
   >("cards");
   // Not suspense: the dashboard shouldn't wait on the badge, and a failed count just hides it.
   const { data: unreadMessages = 0 } = useQuery(unreadContactCountQueryOptions());
@@ -585,6 +594,9 @@ function AdminDashboard({ email }: { email: string }) {
                 </span>
               )}
             </TabBtn>
+            <TabBtn active={tab === "appraisals"} onClick={() => setTab("appraisals")} icon={Gem}>
+              Appraisals
+            </TabBtn>
             <TabBtn active={tab === "content"} onClick={() => setTab("content")} icon={FileText}>
               Site content
             </TabBtn>
@@ -660,6 +672,18 @@ function AdminDashboard({ email }: { email: string }) {
               }
             >
               <RequestsPanel cards={cards} />
+            </Suspense>
+          )}
+
+          {tab === "appraisals" && (
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
+              <AppraisalsPanel />
             </Suspense>
           )}
 

@@ -11,7 +11,10 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/archivo-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Archivo";
@@ -19,7 +22,9 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/archivo-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Archivo";
@@ -27,7 +32,10 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/archivo-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Archivo";
@@ -35,7 +43,9 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/archivo-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Archivo";
@@ -43,7 +53,10 @@
   font-weight: 700;
   font-display: swap;
   src: url("/fonts/archivo-latin-ext-700-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Archivo";
@@ -51,7 +64,9 @@
   font-weight: 700;
   font-display: swap;
   src: url("/fonts/archivo-latin-700-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Archivo";
@@ -59,7 +74,10 @@
   font-weight: 800;
   font-display: swap;
   src: url("/fonts/archivo-latin-ext-800-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Archivo";
@@ -67,7 +85,9 @@
   font-weight: 800;
   font-display: swap;
   src: url("/fonts/archivo-latin-800-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Archivo";
@@ -75,7 +95,10 @@
   font-weight: 900;
   font-display: swap;
   src: url("/fonts/archivo-latin-ext-900-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Archivo";
@@ -83,7 +106,9 @@
   font-weight: 900;
   font-display: swap;
   src: url("/fonts/archivo-latin-900-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -91,7 +116,10 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -99,7 +127,9 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -107,7 +137,10 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -115,7 +148,9 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -123,7 +158,10 @@
   font-weight: 600;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -131,7 +169,9 @@
   font-weight: 600;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -139,7 +179,10 @@
   font-weight: 700;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-ext-700-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Space Grotesk";
@@ -147,7 +190,9 @@
   font-weight: 700;
   font-display: swap;
   src: url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "JetBrains Mono";
@@ -155,7 +200,10 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "JetBrains Mono";
@@ -163,7 +211,9 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "JetBrains Mono";
@@ -171,7 +221,10 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "JetBrains Mono";
@@ -179,7 +232,9 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "JetBrains Mono";
@@ -187,7 +242,10 @@
   font-weight: 600;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "JetBrains Mono";
@@ -195,7 +253,9 @@
   font-weight: 600;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -270,9 +330,15 @@
   --ring: oklch(0.58 0.24 25);
 
   /* Gradients */
-  --gradient-hero: radial-gradient(ellipse at top, oklch(0.2 0.15 25 / 0.4), transparent 60%),
+  --gradient-hero:
+    radial-gradient(ellipse at top, oklch(0.2 0.15 25 / 0.4), transparent 60%),
     linear-gradient(180deg, oklch(0.08 0.005 20), oklch(0.05 0.005 20));
-  --gradient-chrome: linear-gradient(135deg, oklch(0.92 0.003 240), oklch(0.55 0.005 240) 50%, oklch(0.85 0.003 240));
+  --gradient-chrome: linear-gradient(
+    135deg,
+    oklch(0.92 0.003 240),
+    oklch(0.55 0.005 240) 50%,
+    oklch(0.85 0.003 240)
+  );
   --gradient-neon: linear-gradient(135deg, oklch(0.68 0.27 25), oklch(0.5 0.22 15));
   --gradient-card: linear-gradient(180deg, oklch(0.14 0.01 20), oklch(0.08 0.005 20));
 
@@ -281,7 +347,8 @@
   --glow-neon-strong: 0 0 30px oklch(0.58 0.24 25 / 0.8), 0 0 80px oklch(0.58 0.24 25 / 0.5);
   --glow-chrome: 0 0 20px oklch(0.85 0.003 240 / 0.2);
   --shadow-card: 0 10px 40px -10px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(0.22 0.01 20);
-  --shadow-card-hover: 0 20px 60px -10px oklch(0.58 0.24 25 / 0.4), 0 0 0 1px oklch(0.58 0.24 25 / 0.5);
+  --shadow-card-hover:
+    0 20px 60px -10px oklch(0.58 0.24 25 / 0.4), 0 0 0 1px oklch(0.58 0.24 25 / 0.5);
 
   --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-glow: box-shadow 0.5s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -344,7 +411,9 @@
 
   .text-neon {
     color: var(--neon-bright);
-    text-shadow: 0 0 20px oklch(0.58 0.24 25 / 0.7), 0 0 40px oklch(0.58 0.24 25 / 0.4);
+    text-shadow:
+      0 0 20px oklch(0.58 0.24 25 / 0.7),
+      0 0 40px oklch(0.58 0.24 25 / 0.4);
   }
 
   /* Large solid numerals (e.g. the price on a card's detail page): the double
@@ -461,8 +530,12 @@
   }
 
   @keyframes scan {
-    0% { transform: translate(-50%, -50%); }
-    100% { transform: translate(50%, 50%); }
+    0% {
+      transform: translate(-50%, -50%);
+    }
+    100% {
+      transform: translate(50%, 50%);
+    }
   }
 
   .float-slow {
@@ -470,8 +543,13 @@
   }
 
   @keyframes floatY {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
   }
 
   .pulse-neon {
@@ -479,11 +557,16 @@
   }
 
   @keyframes pulseNeon {
-    0%, 100% {
-      box-shadow: 0 0 20px oklch(0.58 0.24 25 / 0.5), 0 0 40px oklch(0.58 0.24 25 / 0.2);
+    0%,
+    100% {
+      box-shadow:
+        0 0 20px oklch(0.58 0.24 25 / 0.5),
+        0 0 40px oklch(0.58 0.24 25 / 0.2);
     }
     50% {
-      box-shadow: 0 0 30px oklch(0.58 0.24 25 / 0.8), 0 0 80px oklch(0.58 0.24 25 / 0.4);
+      box-shadow:
+        0 0 30px oklch(0.58 0.24 25 / 0.8),
+        0 0 80px oklch(0.58 0.24 25 / 0.4);
     }
   }
 
@@ -500,10 +583,20 @@
   }
 
   @keyframes particleFloat {
-    0% { opacity: 0; transform: translateY(100vh) scale(0); }
-    10% { opacity: 0.8; }
-    90% { opacity: 0.8; }
-    100% { opacity: 0; transform: translateY(-100px) scale(1); }
+    0% {
+      opacity: 0;
+      transform: translateY(100vh) scale(0);
+    }
+    10% {
+      opacity: 0.8;
+    }
+    90% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-100px) scale(1);
+    }
   }
 
   .grid-bg {
@@ -2211,7 +2304,9 @@
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
-    box-shadow: 0 8px 30px oklch(0.02 0.005 20 / 0.8), 0 0 18px oklch(0.58 0.24 25 / 0.3);
+    box-shadow:
+      0 8px 30px oklch(0.02 0.005 20 / 0.8),
+      0 0 18px oklch(0.58 0.24 25 / 0.3);
     backdrop-filter: blur(10px);
     transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -2800,6 +2895,132 @@
   }
   .card-fiche .sell-files button:hover {
     color: var(--neon-bright);
+  }
+
+  /* ═══ /appraise — "Appraise my card" (protótipo 4, #appraise) ═══ */
+  .card-fiche .appraisals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 28px;
+  }
+  @media (min-width: 820px) {
+    .card-fiche .appraisals {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .card-fiche .appraisal {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--gradient-card, var(--card));
+  }
+  .card-fiche .appraisal-top {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .card-fiche .appraisal-top img {
+    width: 70px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .card-fiche .appraisal h3 {
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .appraisal .by {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .card-fiche .appraisal-reveal {
+    padding: 10px 14px;
+    border: 1px solid var(--neon);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--neon-bright);
+    transition: box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .appraisal-reveal:hover {
+    box-shadow: var(--glow-neon);
+  }
+  .card-fiche .appraisal-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-fiche .appraisal-verdict[hidden] {
+    display: none;
+  }
+  .card-fiche .appraisal-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .card-fiche .appraisal-range {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+  }
+  .card-fiche .appraisal-range i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 4px;
+    background: linear-gradient(90deg, oklch(0.42 0.2 25), var(--neon-bright));
+    box-shadow: 0 0 12px oklch(0.58 0.24 25 / 0.7);
+    transform-origin: left;
+    animation: appraisal-grow 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes appraisal-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .card-fiche .appraisal-badge {
+    align-self: flex-start;
+  }
+  .card-fiche .appraisal-note {
+    font-size: 14px;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .appraisal-disclaimer {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .appraisal-sell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--neon-bright);
+  }
+  .card-fiche .appraisal-sell svg {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .appraisal-sell:hover svg {
+    transform: translateX(3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-fiche .appraisal-range i {
+      animation: none;
+    }
   }
 
   /* ═══ "Your club" — o seletor discreto (páginas de futebol e rodapé) ═══ */
