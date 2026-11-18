@@ -779,6 +779,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      wallet_note_request: {
+        Args: { p_kind: string }
+        Returns: boolean
+      }
       reserve_break_spots: {
         Args: { p_break: string; p_spots: string[]; p_name: string; p_email: string }
         Returns: undefined

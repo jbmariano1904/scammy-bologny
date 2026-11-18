@@ -1,13 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { DEFAULT_LEVELS, cleanLevels, levelFor } from "@/lib/levels";
 import { displayTitle } from "@/lib/cards";
 import { SITE_URL } from "@/lib/site";
 import {
   WalletError,
   cardPass,
+  checkGoogleAuth,
   cleanIssuerId,
   collectorPass,
   readServiceAccount,
@@ -17,38 +19,82 @@ import {
 /**
  * "Add to Google Wallet" (Pedido 18). Server functions only: the service account key lives in
  * the server secrets (GOOGLE_WALLET_SERVICE_ACCOUNT_KEY, GOOGLE_WALLET_ISSUER_ID) and never
- * leaves the server. Every request needs a signed-in customer; the profile and the purchase are
- * read with the customer's own session (RLS), so nobody can get someone else's pass.
- * While site_settings shop.google_wallet_enabled is off, only admins get through.
+ * leaves the server. Everything else is read with the customer's own session (RLS) — the
+ * profile, the purchase, their admin role, the settings — so nobody can get someone else's pass
+ * and the function doesn't need the service role key. While site_settings
+ * shop.google_wallet_enabled is off, only admins get through.
  */
-const PER_HOUR = 20;
+type Db = SupabaseClient<Database>;
 
-async function gate(userId: string) {
-  const issuerId = cleanIssuerId(process.env.GOOGLE_WALLET_ISSUER_ID);
-  const sa = readServiceAccount(process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_KEY);
+const secrets = () => ({
+  issuerRaw: process.env.GOOGLE_WALLET_ISSUER_ID,
+  keyRaw: process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_KEY,
+});
+
+async function isAdmin(db: Db, userId: string) {
+  const { data } = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  return Boolean(data);
+}
+
+async function walletSwitchOn(db: Db) {
+  const { data } = await db.from("site_settings").select("value").eq("key", "shop").maybeSingle();
+  return (
+    (data?.value as { google_wallet_enabled?: unknown } | null)?.google_wallet_enabled === true
+  );
+}
+
+async function gate(db: Db, userId: string) {
+  const { issuerRaw, keyRaw } = secrets();
+  const issuerId = cleanIssuerId(issuerRaw);
+  const sa = readServiceAccount(keyRaw);
   if (!issuerId || !sa) return { allowed: false as const };
-  const [shop, role] = await Promise.all([
-    supabaseAdmin.from("site_settings").select("value").eq("key", "shop").maybeSingle(),
-    supabaseAdmin
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle(),
-  ]);
-  const enabled =
-    (shop.data?.value as { google_wallet_enabled?: unknown } | null)?.google_wallet_enabled ===
-    true;
-  const allowed = enabled || Boolean(role.data);
-  return allowed ? { allowed: true as const, issuerId, sa } : { allowed: false as const };
+  const [enabled, admin] = await Promise.all([walletSwitchOn(db), isAdmin(db, userId)]);
+  return enabled || admin ? { allowed: true as const, issuerId, sa } : { allowed: false as const };
 }
 
 /** Whether to show the button to this customer. Says nothing else. */
 export const walletStatus = createServerFn({ method: "GET" })
   .middleware([attachSupabaseAuth, requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const g = await gate(context.userId);
-    return { available: g.allowed };
+    try {
+      const g = await gate(context.supabase, context.userId);
+      return { available: g.allowed };
+    } catch (e) {
+      console.error("google-wallet status", e);
+      return { available: false };
+    }
+  });
+
+/**
+ * Admins only: what the server can see, as yes/no answers — never a value. Shown in
+ * Site content → Google Wallet → "Check setup".
+ */
+export const walletDiagnostics = createServerFn({ method: "GET" })
+  .middleware([attachSupabaseAuth, requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    if (!(await isAdmin(supabase, userId))) throw new Error("Admins only.");
+    const { issuerRaw, keyRaw } = secrets();
+    const sa = readServiceAccount(keyRaw);
+    let google: "ok" | "skipped" | string = "skipped";
+    if (sa) {
+      const status = await checkGoogleAuth(sa);
+      google = status === 200 ? "ok" : `refused (${status})`;
+    }
+    return {
+      issuerIdPresent: Boolean(issuerRaw?.trim()),
+      issuerIdValid: Boolean(cleanIssuerId(issuerRaw)),
+      keyPresent: Boolean(keyRaw?.trim()),
+      keyReadable: Boolean(sa),
+      google,
+      admin: true,
+      switchOn: await walletSwitchOn(supabase),
+    };
   });
 
 type LinkInput = { kind: "collector" } | { kind: "card"; purchaseId: string };
@@ -66,7 +112,7 @@ export const walletLink = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }): Promise<{ url: string }> => {
     const { supabase, userId } = context;
-    const g = await gate(userId);
+    const g = await gate(supabase, userId);
     if (!g.allowed) throw new Error("Google Wallet isn't available yet.");
 
     // The customer's own profile, through their own session.
@@ -77,21 +123,13 @@ export const walletLink = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!profile) throw new Error("Make your collector card first.");
 
-    // At most PER_HOUR links an hour per customer.
-    const hourAgo = new Date(Date.now() - 3600_000).toISOString();
-    const { count } = await supabaseAdmin
-      .from("wallet_pass_requests")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .gte("created_at", hourAgo);
-    if ((count ?? 0) >= PER_HOUR)
+    // At most 20 links an hour per customer (wallet_note_request, in the database).
+    const { data: withinLimit, error: limitError } = await supabase.rpc("wallet_note_request", {
+      p_kind: data.kind,
+    });
+    if (limitError) throw new Error("Couldn't check the request. Try again.");
+    if (!withinLimit)
       throw new Error("That's a lot of passes for one hour. Give it a while and try again.");
-    // The log is only for this limit: anything older than a day goes, whoever it belongs to.
-    await supabaseAdmin
-      .from("wallet_pass_requests")
-      .delete()
-      .lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
-    await supabaseAdmin.from("wallet_pass_requests").insert({ user_id: userId, kind: data.kind });
 
     let pass;
     if (data.kind === "collector") {
@@ -100,7 +138,7 @@ export const walletLink = createServerFn({ method: "POST" })
           .from("purchases")
           .select("id", { count: "exact", head: true })
           .eq("user_id", userId),
-        supabaseAdmin.from("site_settings").select("value").eq("key", "levels").maybeSingle(),
+        supabase.from("site_settings").select("value").eq("key", "levels").maybeSingle(),
       ]);
       const list = levels.data ? cleanLevels(levels.data.value) : DEFAULT_LEVELS;
       pass = collectorPass({
@@ -121,7 +159,7 @@ export const walletLink = createServerFn({ method: "POST" })
         .eq("user_id", userId)
         .maybeSingle();
       if (!purchase) throw new Error("That card isn't in your collection.");
-      const { data: card } = await supabaseAdmin
+      const { data: card } = await supabase
         .from("cards")
         .select("title, card_number, image_url")
         .eq("id", purchase.card_id)

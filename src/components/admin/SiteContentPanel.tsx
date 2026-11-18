@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { walletDiagnostics } from "@/lib/googleWallet.functions";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
@@ -671,6 +672,7 @@ export function SiteContentPanel() {
           Off by default: only admins see the button, for testing in demo mode. Switch it on once
           Google has approved publishing access.
         </p>
+        <WalletCheck />
 
         <p className={sectionCls}>Offers</p>
         <Field label="Lowest offer taken (% of the price)">
@@ -958,6 +960,60 @@ export function SiteContentPanel() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * "Check setup": what the server sees for Google Wallet, as yes/no — never a secret's value.
+ * Plus whether this browser would hide the button (iPhone, iPad).
+ */
+function WalletCheck() {
+  const [rows, setRows] = useState<[string, boolean | string][] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    const apple =
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    try {
+      const d = await walletDiagnostics();
+      setRows([
+        ["Issuer ID secret found", d.issuerIdPresent],
+        ["Issuer ID looks right (a long number)", d.issuerIdValid],
+        ["Service account key secret found", d.keyPresent],
+        ["Key readable (JSON with client_email and private_key)", d.keyReadable],
+        ["Google accepts the key", d.google === "ok" ? true : d.google],
+        ["Your account is an admin", d.admin],
+        ["Switched on for everyone", d.switchOn ? true : "no — admins only"],
+        ["This browser shows the button (not an iPhone or iPad)", !apple],
+      ]);
+    } catch (e) {
+      setRows([["The server function answered", e instanceof Error ? e.message : "no"]]);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mb-5">
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="rounded-md border border-border px-3 py-2 text-xs hover:border-[var(--neon)] hover:text-neon"
+      >
+        {busy ? "Checking…" : "Check setup"}
+      </button>
+      {rows && (
+        <ul className="mt-2 space-y-1 font-mono text-[11px]">
+          {rows.map(([label, v]) => (
+            <li key={label} className={v === true ? "text-muted-foreground" : "text-neon"}>
+              {v === true ? "✓" : "✗"} {label}
+              {typeof v === "string" ? ` — ${v}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

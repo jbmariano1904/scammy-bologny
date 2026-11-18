@@ -89,6 +89,16 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
   return json.access_token;
 }
 
+/** For the admin check: does Google accept the key? The HTTP status, never the token. */
+export async function checkGoogleAuth(sa: ServiceAccount): Promise<number> {
+  try {
+    await accessToken(sa);
+    return 200;
+  } catch (e) {
+    return e instanceof WalletError ? e.status : 0;
+  }
+}
+
 export class WalletError extends Error {
   constructor(
     readonly step: string,
