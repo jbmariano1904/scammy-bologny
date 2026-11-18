@@ -80,6 +80,10 @@ export type Card = {
   odds_auto: number | null;
   odds_numbered: number | null;
   odds_hits: number | null;
+  /** Boxes only (Pedido 21): images for the opening animation. Null = the dark box as before. */
+  box_lid_image: string | null;
+  box_front_image: string | null;
+  box_pack_image: string | null;
   /** Mystery packs only: the minimum market value of the pieces in a pack. Null = not set, and
    * the guarantee block simply doesn't render — never a placeholder number. */
   guaranteed_value: number | null;
@@ -324,6 +328,9 @@ async function fetchAllCards(): Promise<Card[]> {
       odds_auto: partial.odds_auto ?? null,
       odds_numbered: partial.odds_numbered ?? null,
       odds_hits: partial.odds_hits ?? null,
+      box_lid_image: partial.box_lid_image ?? null,
+      box_front_image: partial.box_front_image ?? null,
+      box_pack_image: partial.box_pack_image ?? null,
       guaranteed_value: partial.guaranteed_value ?? null,
       scan_front_url: partial.scan_front_url ?? null,
       scan_back_url: partial.scan_back_url ?? null,

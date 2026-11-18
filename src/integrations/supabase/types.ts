@@ -428,6 +428,9 @@ export type Database = {
       }
       cards: {
         Row: {
+          box_lid_image: string | null
+          box_front_image: string | null
+          box_pack_image: string | null
           accent_color: string | null
           accent_intensity: number
           accent_mode: string
@@ -492,6 +495,9 @@ export type Database = {
           vinted_url: string | null
         }
         Insert: {
+          box_lid_image?: string | null
+          box_front_image?: string | null
+          box_pack_image?: string | null
           accent_color?: string | null
           accent_intensity?: number
           accent_mode?: string
@@ -556,6 +562,9 @@ export type Database = {
           vinted_url?: string | null
         }
         Update: {
+          box_lid_image?: string | null
+          box_front_image?: string | null
+          box_pack_image?: string | null
           accent_color?: string | null
           accent_intensity?: number
           accent_mode?: string
