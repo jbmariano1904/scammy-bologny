@@ -9,6 +9,8 @@ import {
   type Purchase,
 } from "@/lib/purchases";
 import {
+  deleteExpiredVideos,
+  expiredVideosQueryOptions,
   formatBytes,
   packingUsageQueryOptions,
   removePackingVideo,
@@ -63,6 +65,7 @@ export function CardPurchases({ cardId, soldAt }: { cardId: string; soldAt: stri
         <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
           Packing videos stored: {usage.length} · {formatBytes(total)} in total
         </span>
+        <ExpiredVideos />
       </div>
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin text-neon" />
@@ -180,6 +183,70 @@ function PackingVideoField({ purchase, size }: { purchase: Purchase; size?: numb
         >
           Remove
         </button>
+      )}
+    </span>
+  );
+}
+
+/** Videos are kept 12 months after the sale: how many are past that, and a way to delete them. */
+function ExpiredVideos() {
+  const qc = useQueryClient();
+  const { data: expired = [] } = useQuery(expiredVideosQueryOptions());
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const n = expired.length;
+  const label = `${n} video${n === 1 ? "" : "s"}`;
+
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+      {n === 0 ? (
+        "None older than 12 months"
+      ) : confirming ? (
+        <>
+          <span className="text-foreground">
+            Delete {label} for good? Purchases and certificates stay.
+          </span>
+          <button
+            type="button"
+            disabled={busy}
+            className="rounded border border-destructive px-2 py-0.5 text-destructive"
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await deleteExpiredVideos(expired);
+                await qc.invalidateQueries({ queryKey: ["packing-usage"] });
+                await qc.invalidateQueries({ queryKey: ["purchases"] });
+                toast.success(`${label} deleted`);
+                setConfirming(false);
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "Couldn't delete them.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? "Deleting…" : "Yes, delete"}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="rounded border border-border px-2 py-0.5"
+            onClick={() => setConfirming(false)}
+          >
+            Cancel
+          </button>
+        </>
+      ) : (
+        <>
+          <span className="text-neon">{label} older than 12 months</span>
+          <button
+            type="button"
+            className="rounded border border-border px-2 py-0.5 hover:border-destructive hover:text-destructive"
+            onClick={() => setConfirming(true)}
+          >
+            Delete them
+          </button>
+        </>
       )}
     </span>
   );

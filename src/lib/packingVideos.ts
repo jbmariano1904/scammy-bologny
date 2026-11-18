@@ -73,3 +73,39 @@ export const packingUsageQueryOptions = () =>
       return (data ?? []).map((r) => ({ path: r.path, bytes: Number(r.bytes) }));
     },
   });
+
+/** Packing videos are kept for 12 months after the sale; after that the admin deletes them. */
+export const PACKING_KEEP_MONTHS = 12;
+
+type ExpiredVideo = { id: string; packing_video_path: string };
+
+/** Admin: purchases whose packing video is older than 12 months. */
+export const expiredVideosQueryOptions = () =>
+  queryOptions({
+    queryKey: ["packing-usage", "expired"],
+    queryFn: async (): Promise<ExpiredVideo[]> => {
+      const cutoff = new Date();
+      cutoff.setMonth(cutoff.getMonth() - PACKING_KEEP_MONTHS);
+      const { data, error } = await supabase
+        .from("purchases")
+        .select("id, packing_video_path")
+        .not("packing_video_path", "is", null)
+        .lt("purchased_at", cutoff.toISOString());
+      if (error) return [];
+      return (data ?? []) as ExpiredVideo[];
+    },
+  });
+
+/** Admin: deletes those videos (the purchase and its certificate stay). */
+export async function deleteExpiredVideos(rows: ExpiredVideo[]): Promise<void> {
+  if (rows.length === 0) return;
+  const { error } = await supabase
+    .from("purchases")
+    .update({ packing_video_path: null })
+    .in(
+      "id",
+      rows.map((r) => r.id),
+    );
+  if (error) throw new Error(error.message);
+  await supabase.storage.from(PACKING_BUCKET).remove(rows.map((r) => r.packing_video_path));
+}
