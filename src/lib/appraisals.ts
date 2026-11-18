@@ -31,7 +31,8 @@ export type Appraisal = {
   card: string;
   photos: string[];
   display_name: string | null;
-  email: string;
+  /** Deleted (null) 12 months after sending, when the appraisal stays published. */
+  email: string | null;
   value_min: number | null;
   value_max: number | null;
   verdict: Verdict | null;

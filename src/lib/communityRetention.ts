@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { SELL_BUCKET } from "@/lib/sellPhotos";
-import { COMMUNITY_BUCKET, type Appraisal } from "@/lib/appraisals";
-import type { PullEntryAdmin } from "@/lib/pull";
+import { COMMUNITY_BUCKET, deleteAppraisal, type Appraisal } from "@/lib/appraisals";
+import { deletePull, type PullEntryAdmin } from "@/lib/pull";
 
 /**
  * Photo retention for "Appraise my card" and "Pull of the week": 3 months, like "Sell to us".
@@ -12,8 +12,12 @@ import type { PullEntryAdmin } from "@/lib/pull";
  *  - Pull entries not approved: the photo, 3 months after sending.
  *  - Approved entries (winners included): both copies, 3 months after the end of their vote week
  *    — well after a winner's week on the homepage.
+ * And the rest, at 12 months:
+ *  - Appraisals: deleted 12 months after sending; a published one stays up, its email deleted.
+ *  - Pull entries: deleted (with their votes) 12 months after the end of their vote week.
  */
 export const COMMUNITY_PHOTO_MONTHS = 3;
+export const COMMUNITY_RECORD_MONTHS = 12;
 const DAY = 86_400_000;
 
 const plusMonths = (d: Date, n: number) => {
@@ -49,14 +53,14 @@ export async function deleteAppraisalPhotos(due: DueAppraisal[]): Promise<void> 
   }
 }
 
+// ponytail: the week starts on a Lisbon Monday; a UTC midnight is off by an hour at most,
+// which doesn't matter months out.
+const weekEnd = (e: PullEntryAdmin) =>
+  new Date(new Date(`${e.week}T00:00:00Z`).getTime() + 7 * DAY);
+
 /** When an entry's photos are due: 3 months after sending, or after its vote week if approved. */
 export function pullPhotoDue(e: PullEntryAdmin): Date {
-  if (e.status === "approved") {
-    // ponytail: the week starts on a Lisbon Monday; a UTC midnight is off by an hour at most,
-    // which doesn't matter three months out.
-    const weekEnd = new Date(new Date(`${e.week}T00:00:00Z`).getTime() + 7 * DAY);
-    return plusMonths(weekEnd, COMMUNITY_PHOTO_MONTHS);
-  }
+  if (e.status === "approved") return plusMonths(weekEnd(e), COMMUNITY_PHOTO_MONTHS);
   return plusMonths(new Date(e.created_at), COMMUNITY_PHOTO_MONTHS);
 }
 
@@ -84,4 +88,42 @@ export async function deletePullPhotos(due: PullEntryAdmin[]): Promise<void> {
   }
 }
 
+/** Appraisals past 12 months: delete the unpublished ones, strip the email off published ones. */
+export function dueAppraisalRecords(list: Appraisal[], current = new Date()) {
+  const old = list.filter(
+    (a) => plusMonths(new Date(a.created_at), COMMUNITY_RECORD_MONTHS) <= current,
+  );
+  return {
+    erase: old.filter((a) => a.status !== "published"),
+    stripEmail: old.filter((a) => a.status === "published" && a.email),
+  };
+}
+
+export async function deleteAppraisalRecords(due: ReturnType<typeof dueAppraisalRecords>) {
+  for (const a of due.erase) await deleteAppraisal(a);
+  if (due.stripEmail.length) {
+    const { error } = await supabase
+      .from("appraisals")
+      .update({ email: null })
+      .in(
+        "id",
+        due.stripEmail.map((a) => a.id),
+      );
+    if (error) throw new Error(error.message);
+  }
+}
+
+/** Pull entries 12 months past the end of their vote week. */
+export function duePullRecords(list: PullEntryAdmin[], current = new Date()): PullEntryAdmin[] {
+  return list.filter((e) => plusMonths(weekEnd(e), COMMUNITY_RECORD_MONTHS) <= current);
+}
+
+export async function deletePullRecords(due: PullEntryAdmin[]) {
+  for (const e of due) await deletePull(e);
+}
+
 const now = () => new Date().toISOString();
+
+/** "1 photo", "4 photos", "2 entries". */
+export const plural = (n: number, word: string) =>
+  `${n} ${n === 1 ? word : word.endsWith("y") ? `${word.slice(0, -1)}ies` : `${word}s`}`;

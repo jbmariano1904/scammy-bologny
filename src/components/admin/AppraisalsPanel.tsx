@@ -3,8 +3,14 @@ import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-quer
 import { toast } from "sonner";
 import { Copy, Loader2 } from "lucide-react";
 import { signedSellPhotoUrls } from "@/lib/sellPhotos";
-import { deleteAppraisalPhotos, dueAppraisalPhotos } from "@/lib/communityRetention";
-import { PhotoRetention } from "./PhotoRetention";
+import {
+  deleteAppraisalPhotos,
+  deleteAppraisalRecords,
+  dueAppraisalPhotos,
+  dueAppraisalRecords,
+  plural,
+} from "@/lib/communityRetention";
+import { RetentionNotice } from "./PhotoRetention";
 import {
   VERDICTS,
   appraisalsQueryOptions,
@@ -31,16 +37,33 @@ export function AppraisalsPanel() {
   const qc = useQueryClient();
   const shown = all.filter((a) => a.status === filter);
   const due = dueAppraisalPhotos(all);
+  const photoCount = due.reduce((n, d) => n + d.remove.length, 0);
+  const old = dueAppraisalRecords(all);
+  const oldCount = old.erase.length + old.stripEmail.length;
+  const refresh = () => qc.invalidateQueries({ queryKey: ["appraisals"] });
   return (
     <div>
-      <PhotoRetention
-        photos={due.reduce((n, d) => n + d.remove.length, 0)}
+      <RetentionNotice
+        count={photoCount}
+        label={`${plural(photoCount, "photo")} past 3 months`}
         rule="not published: every photo · published: all but the main one"
+        confirm={`Delete ${plural(photoCount, "photo")} for good? The appraisals stay, without them.`}
         onDelete={async () => {
           await deleteAppraisalPhotos(due);
-          await qc.invalidateQueries({ queryKey: ["appraisals"] });
+          await refresh();
         }}
       />
+      <RetentionNotice
+        count={oldCount}
+        label={`${plural(oldCount, "appraisal")} past 12 months`}
+        rule="not published: deleted · published: only the email goes, it stays up"
+        confirm={`Delete ${plural(old.erase.length, "unpublished appraisal")} and their photos, and the email of ${plural(old.stripEmail.length, "published one")}?`}
+        onDelete={async () => {
+          await deleteAppraisalRecords(old);
+          await refresh();
+        }}
+      />
+      <div className="mb-3" />
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Appraisal status">
         {FILTERS.map((f) => (
           <button
@@ -113,18 +136,23 @@ function AppraisalRow({ a }: { a: Appraisal }) {
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span>Shows as: {a.display_name ?? "anonymous"}</span>
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 break-all hover:text-neon"
-          onClick={() =>
-            navigator.clipboard
-              .writeText(a.email)
-              .then(() => toast.success("Email copied"))
-              .catch(() => toast.error(a.email))
-          }
-        >
-          <Copy className="h-3 w-3" /> {a.email}
-        </button>
+        {a.email ? (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 break-all hover:text-neon"
+            onClick={() => {
+              const email = a.email ?? "";
+              navigator.clipboard
+                .writeText(email)
+                .then(() => toast.success("Email copied"))
+                .catch(() => toast.error(email));
+            }}
+          >
+            <Copy className="h-3 w-3" /> {a.email}
+          </button>
+        ) : (
+          <span>Email deleted (12 months)</span>
+        )}
         <span>Consent to publish: yes</span>
       </p>
 

@@ -2,27 +2,32 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 /**
- * "N photos past 3 months · Delete them", with the confirmation in the page. Renders nothing
- * when there's nothing due.
+ * A retention notice — "N photos past 3 months · Delete them" — with the confirmation in the
+ * page, saying exactly what will go. Renders nothing when there's nothing due.
  */
-export function PhotoRetention({
-  photos,
+export function RetentionNotice({
+  count,
+  label,
   rule,
+  confirm,
   onDelete,
 }: {
-  photos: number;
+  count: number;
+  /** e.g. "4 photos past 3 months" */
+  label: string;
   rule: string;
+  /** e.g. "Delete 4 photos for good? The entries stay, without them." */
+  confirm: string;
   onDelete: () => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (photos === 0) return null;
-  const label = `${photos} photo${photos === 1 ? "" : "s"}`;
+  if (count === 0) return null;
   return (
-    <div className="surface-glass mb-6 flex flex-wrap items-center gap-2 rounded-lg p-3 text-xs">
+    <div className="surface-glass mb-3 flex flex-wrap items-center gap-2 rounded-lg p-3 text-xs">
       {confirming ? (
         <>
-          <span>Delete {label} for good? The entries stay, without them.</span>
+          <span>{confirm}</span>
           <button
             type="button"
             disabled={busy}
@@ -31,7 +36,7 @@ export function PhotoRetention({
               setBusy(true);
               try {
                 await onDelete();
-                toast.success(`${label} deleted`);
+                toast.success("Done");
                 setConfirming(false);
               } catch (e) {
                 toast.error(e instanceof Error ? e.message : "Couldn't delete them.");
@@ -53,7 +58,7 @@ export function PhotoRetention({
         </>
       ) : (
         <>
-          <span className="text-neon">{label} past 3 months</span>
+          <span className="text-neon">{label}</span>
           <span className="text-muted-foreground">· {rule}</span>
           <button
             type="button"

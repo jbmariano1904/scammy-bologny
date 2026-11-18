@@ -169,7 +169,7 @@ export type Database = {
           consent: boolean
           created_at: string
           display_name: string | null
-          email: string
+          email: string | null
           id: string
           note: string | null
           photos: string[]
@@ -187,7 +187,7 @@ export type Database = {
           consent: boolean
           created_at?: string
           display_name?: string | null
-          email: string
+          email?: string | null
           id?: string
           note?: string | null
           photos?: string[]
@@ -205,7 +205,7 @@ export type Database = {
           consent?: boolean
           created_at?: string
           display_name?: string | null
-          email?: string
+          email?: string | null
           id?: string
           note?: string | null
           photos?: string[]

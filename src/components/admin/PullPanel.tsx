@@ -3,8 +3,14 @@ import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-quer
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { signedSellPhotoUrls } from "@/lib/sellPhotos";
-import { deletePullPhotos, duePullPhotos } from "@/lib/communityRetention";
-import { PhotoRetention } from "./PhotoRetention";
+import {
+  deletePullPhotos,
+  deletePullRecords,
+  duePullPhotos,
+  duePullRecords,
+  plural,
+} from "@/lib/communityRetention";
+import { RetentionNotice } from "./PhotoRetention";
 import {
   PULL_MAX_PER_WEEK,
   approvePull,
@@ -33,17 +39,33 @@ export function PullPanel() {
   const full = thisWeek.length >= PULL_MAX_PER_WEEK;
   const qc = useQueryClient();
   const due = duePullPhotos(all);
+  const photoCount = due.reduce((n, e) => n + (e.photo ? 1 : 0) + (e.public_photo ? 1 : 0), 0);
+  const old = duePullRecords(all);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["pull"] });
 
   return (
     <div>
-      <PhotoRetention
-        photos={due.reduce((n, e) => n + (e.photo ? 1 : 0) + (e.public_photo ? 1 : 0), 0)}
+      <RetentionNotice
+        count={photoCount}
+        label={`${plural(photoCount, "photo")} past 3 months`}
         rule="not approved: 3 months after sending · approved: 3 months after their vote week"
+        confirm={`Delete ${plural(photoCount, "photo")} for good? The entries stay, without them.`}
         onDelete={async () => {
           await deletePullPhotos(due);
-          await qc.invalidateQueries({ queryKey: ["pull"] });
+          await refresh();
         }}
       />
+      <RetentionNotice
+        count={old.length}
+        label={`${plural(old.length, "entry")} past 12 months`}
+        rule="12 months after the end of their vote week"
+        confirm={`Delete ${plural(old.length, "entry")} for good — name, card, photos and votes?`}
+        onDelete={async () => {
+          await deletePullRecords(old);
+          await refresh();
+        }}
+      />
+      <div className="mb-3" />
       <p className="mb-4 font-mono text-xs text-muted-foreground">
         This week&apos;s vote: {thisWeek.length}/{PULL_MAX_PER_WEEK} approved · closes Sunday at
         23:59, Lisbon time. The winner goes on the homepage for the week after.
