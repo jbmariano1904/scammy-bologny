@@ -35,6 +35,8 @@ export const Route = createFileRoute("/privacy")({
  *   - community-photos (bucket) → fotos aprovadas, públicas (avaliações e pull of the week)
  *   - requests kind 'break' → reservas de breaks, só com shop.breaks_enabled
  *   - localStorage           → identificador de votação e voto da semana (src/lib/pull.ts)
+ *   - collection_cards + collection-photos (privado) / collection-public → cartas da coleção
+ *                              do cliente (src/lib/collection.ts); fotos rejeitadas: 3 meses
  *   - Google Wallet          → só ao carregar no botão (src/lib/googleWallet.functions.ts);
  *                              wallet_pass_requests: registo do limite, apagado ao fim de um dia
  *   Limpezas: à mão no admin (src/lib/communityRetention.ts).
@@ -267,6 +269,33 @@ function PrivacyPage() {
         straight away.
       </p>
 
+      <h3>Cards from your own collection</h3>
+      <p>
+        You can add cards you own but didn&apos;t buy from us to your vault: photos of the front
+        and, if you like, the back, the card&apos;s name, and optionally its numbering and set. The
+        photos are cropped and resized on your own device before they&apos;re sent, then kept in
+        private storage that only you and we can open.
+      </p>
+      <p>
+        They only go public if your vault is public and we approve the card. Then the vault shows
+        the photos, the name, the numbering and the set — always marked &quot;From my
+        collection&quot; and &quot;Not verified by Scammy Collectors&quot;. We haven&apos;t seen
+        these cards, so they never get a certificate or a wallet pass. Making your vault public
+        doesn&apos;t approve anything by itself. If we turn a card down, we may add a short note
+        that only you see.
+      </p>
+      <p>
+        You can edit or delete any of them whenever you like; deleting a card deletes its photos.
+        When a card comes off your public vault (deleted, changed, turned down, or your vault goes
+        private), its public copy is deleted straight away. If we turn a card down, we delete its
+        photos 3 months later. That clean-up is done by hand, not automatically. Deleting your
+        account deletes all these cards and their photos too.
+      </p>
+      <p>
+        The legal basis is providing the vault you asked for and, for the public vault, your choice
+        to make it public.
+      </p>
+
       <h3>Deleting your account</h3>
       <p>
         You can delete your account yourself, from your account page. That removes your sign-in and
@@ -378,8 +407,8 @@ function PrivacyPage() {
           bundle and find/sell requests, alert sign-ups, accounts and sign-in, collector cards,
           purchase records and packing videos, appraisal and Pull of the week entries and their
           photos (private until approved; approved photos in public storage), votes and break
-          reservations, the photos you send with &quot;Sell to us&quot;, the view and click records,
-          and the card photos live there.
+          reservations, cards from your own collection and their photos, the photos you send with
+          &quot;Sell to us&quot;, the view and click records, and the card photos live there.
         </li>
         <li>
           <strong>Lovable Cloud</strong> — hosts and serves the website.
@@ -410,8 +439,9 @@ function PrivacyPage() {
         You can ask to see the data we hold about you, correct it, have it deleted, restrict or
         object to how it's used, or get a copy of it. In practice that means the contact messages,
         requests and alert sign-ups you sent, and your account, collector card, purchase records,
-        packing videos, appraisals and Pull of the week entries, and the log of passes you asked for
-        — email <a href={`mailto:${email}`}>{email}</a> from the same address and we'll sort it.
+        packing videos, appraisals and Pull of the week entries, the log of passes you asked for,
+        and the cards from your own collection — email <a href={`mailto:${email}`}>{email}</a> from
+        the same address and we'll sort it.
       </p>
       <p>
         If you think we've got it wrong, you can also complain to the Portuguese data protection
