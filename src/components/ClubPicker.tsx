@@ -19,7 +19,10 @@ export function ClubPicker({
   const club = useMyClub();
   const [wanted, setWanted] = useState(!lazy);
   const { data: cards } = useQuery({ ...cardsQueryOptions(), enabled: wanted });
-  const clubs = clubOptions(cards ?? []);
+  // Until the visitor reaches for it, the footer's list stays empty on the server and in the
+  // browser alike: the cards may be in the server's cache but not in the page's, and two
+  // different lists break hydration.
+  const clubs = wanted ? clubOptions(cards ?? []) : [];
   // A club picked earlier that has no cards right now stays listed, so it can still be removed.
   const options = club && !clubs.includes(club) ? [club, ...clubs] : clubs;
 
