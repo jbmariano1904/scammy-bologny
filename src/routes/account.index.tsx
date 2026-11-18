@@ -5,7 +5,7 @@ import { Loader2, LogOut } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { supabase } from "@/integrations/supabase/client";
-import { deleteMyAccount, useAccount, type Profile } from "@/lib/account";
+import { deleteMyAccount, useAccount, type Profile, PhotoCleanupError } from "@/lib/account";
 import { CollectorCard } from "@/components/account/CollectorCard";
 import { MakeCollectorCard } from "@/components/account/MakeCollectorCard";
 import { downloadCollectorCard } from "@/lib/collectorCard";
@@ -348,6 +348,7 @@ function Levels({ userId, override }: { userId: string; override: string | null 
 
 function DeleteAccount() {
   const navigate = useNavigate();
+  const { contact } = useSiteSettings();
   const [confirming, setConfirming] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -360,7 +361,13 @@ function DeleteAccount() {
       toast.success("Account deleted.");
       navigate({ to: "/" });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't delete the account.");
+      setError(
+        e instanceof PhotoCleanupError
+          ? `Your account wasn't deleted. We couldn't remove the photos of the cards from your collection, so we stopped before deleting your account. Try again in a minute, or email us at ${contact.email} and we'll delete it for you.`
+          : e instanceof Error
+            ? e.message
+            : "Couldn't delete the account.",
+      );
       setWorking(false);
     }
   };
@@ -372,8 +379,9 @@ function DeleteAccount() {
         <span>Delete account</span>
       </div>
       <p className="note">
-        Deletes your login and your collector card for good. Cards you bought stay in our sales
-        records, no longer linked to you. This can&apos;t be undone.
+        Deletes your login, your collector card and the cards from your own collection with their
+        photos, for good. Cards you bought stay in our sales records, no longer linked to you. This
+        can&apos;t be undone.
       </p>
       {!confirming ? (
         <button type="button" className="act" onClick={() => setConfirming(true)}>

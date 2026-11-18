@@ -81,10 +81,24 @@ export function friendlyAuthError(message: string): string {
 }
 
 /** Deletes the login and the profile; purchases stay with the shop, unlinked. */
+/** The photos of the collection cards couldn't be removed, so the account was left as it was. */
+export class PhotoCleanupError extends Error {
+  constructor() {
+    super("photo-cleanup");
+  }
+}
+
 export async function deleteMyAccount(): Promise<void> {
   // The photos of the cards from their own collection go first: the database can't delete files.
+  // If that fails, nothing else happens — the account stays.
   const { data } = await supabase.auth.getUser();
-  if (data.user) await purgeMyCollection(data.user.id);
+  if (data.user) {
+    try {
+      await purgeMyCollection(data.user.id);
+    } catch {
+      throw new PhotoCleanupError();
+    }
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) throw new Error(error.message);
   await supabase.auth.signOut();
