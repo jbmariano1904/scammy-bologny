@@ -66,6 +66,9 @@ export function CardPurchases({ cardId, soldAt }: { cardId: string; soldAt: stri
           Packing videos stored: {usage.length} · {formatBytes(total)} in total
         </span>
         <ExpiredVideos />
+        <span className="mt-1 block text-[11px] text-neon">
+          Film without the shipping label in view.
+        </span>
       </div>
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin text-neon" />
