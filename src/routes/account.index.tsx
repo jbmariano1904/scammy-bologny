@@ -13,6 +13,8 @@ import { useQuery } from "@tanstack/react-query";
 import { PurchasePass } from "@/components/account/PurchasePass";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
+import { setVaultPublic, vaultUrl } from "@/lib/vaults";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/account/")({
   head: () => ({
@@ -72,6 +74,7 @@ function AccountPage() {
         <div className="card-fiche account-page">
           <CardSection profile={profile} userId={user.id} />
           <MyCards userId={user.id} />
+          <MyVault profile={profile} />
           <section className="sec">
             <div className="eyeb">
               <i />
@@ -196,6 +199,65 @@ function MyCards({ userId }: { userId: string }) {
           </div>
         </>
       )}
+    </section>
+  );
+}
+
+/** The collector's 3D vault: open it, make it public, share the link. */
+function MyVault({ profile }: { profile: Profile }) {
+  const qc = useQueryClient();
+  const [working, setWorking] = useState(false);
+  const url = vaultUrl(profile.handle);
+  const toggle = async (value: boolean) => {
+    setWorking(true);
+    try {
+      await setVaultPublic(profile.user_id, value);
+      await qc.invalidateQueries({ queryKey: ["profile"] });
+      toast.success(value ? "Your vault is public" : "Your vault is private again");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't change it.");
+    } finally {
+      setWorking(false);
+    }
+  };
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied");
+    } catch {
+      toast.error(`Couldn't copy — it's ${url}`);
+    }
+  };
+  return (
+    <section className="sec">
+      <div className="eyeb">
+        <i />
+        <span>My vault</span>
+      </div>
+      <p className="note">
+        Your cards in 3D, the same vault as ours. Private unless you say otherwise — public, it
+        shows your collector card and your cards at {url.replace("https://", "")}, never what you
+        paid or your email.
+      </p>
+      <div className="acts">
+        <Link to="/account/vault" className="buy">
+          Open my vault
+        </Link>
+        {profile.vault_public && (
+          <button type="button" className="act" onClick={share}>
+            Share my vault
+          </button>
+        )}
+      </div>
+      <label className="consent vault-toggle">
+        <input
+          type="checkbox"
+          checked={profile.vault_public}
+          disabled={working}
+          onChange={(e) => toggle(e.target.checked)}
+        />
+        <span>Make my vault public</span>
+      </label>
     </section>
   );
 }

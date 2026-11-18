@@ -190,13 +190,15 @@ export function VaultDetailsPanel({
               <SpecCell label="Team" value={card.team} />
               <SpecCell label="Numbering" value={card.cardNumber} />
               <SpecCell label="Condition" value={card.condition} />
-              {card.isNfs && <SpecCell label="Status" value="Personal collection" />}
+              {card.isNfs && (
+                <SpecCell label="Status" value={card.ownedLabel ?? "Personal collection"} />
+              )}
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               {card.isNfs ? (
                 <span className="inline-flex items-center justify-center rounded-md border border-border px-6 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                  Not for sale
+                  {card.ownedLabel ? "Owned" : "Not for sale"}
                 </span>
               ) : (
                 <>

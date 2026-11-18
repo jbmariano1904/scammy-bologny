@@ -577,6 +577,12 @@ export type Database = {
           sold_on: string
         }[]
       }
+      public_vault: {
+        Args: { p_handle: string }
+        Returns: {
+          card_id: string
+        }[]
+      }
       public_profile: {
         Args: { p_handle: string }
         Returns: {

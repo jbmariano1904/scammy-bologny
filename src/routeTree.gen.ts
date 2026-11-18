@@ -30,9 +30,11 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
+import { Route as VHandleRouteImport } from './routes/v.$handle'
 import { Route as CertCodeRouteImport } from './routes/cert.$code'
 import { Route as CardSlugRouteImport } from './routes/card.$slug'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
+import { Route as AccountVaultRouteImport } from './routes/account.vault'
 import { Route as AccountSignUpRouteImport } from './routes/account.sign-up'
 import { Route as AccountSignInRouteImport } from './routes/account.sign-in'
 import { Route as AccountForgotPasswordRouteImport } from './routes/account.forgot-password'
@@ -143,6 +145,11 @@ const AccountIndexRoute = AccountIndexRouteImport.update({
   path: '/account/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VHandleRoute = VHandleRouteImport.update({
+  id: '/v/$handle',
+  path: '/v/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CertCodeRoute = CertCodeRouteImport.update({
   id: '/cert/$code',
   path: '/cert/$code',
@@ -156,6 +163,11 @@ const CardSlugRoute = CardSlugRouteImport.update({
 const AlertsUnsubscribeRoute = AlertsUnsubscribeRouteImport.update({
   id: '/alerts/unsubscribe',
   path: '/alerts/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountVaultRoute = AccountVaultRouteImport.update({
+  id: '/account/vault',
+  path: '/account/vault',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountSignUpRoute = AccountSignUpRouteImport.update({
@@ -203,9 +215,11 @@ export interface FileRoutesByFullPath {
   '/account/forgot-password': typeof AccountForgotPasswordRoute
   '/account/sign-in': typeof AccountSignInRoute
   '/account/sign-up': typeof AccountSignUpRoute
+  '/account/vault': typeof AccountVaultRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/cert/$code': typeof CertCodeRoute
+  '/v/$handle': typeof VHandleRoute
   '/account/': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -233,9 +247,11 @@ export interface FileRoutesByTo {
   '/account/forgot-password': typeof AccountForgotPasswordRoute
   '/account/sign-in': typeof AccountSignInRoute
   '/account/sign-up': typeof AccountSignUpRoute
+  '/account/vault': typeof AccountVaultRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/cert/$code': typeof CertCodeRoute
+  '/v/$handle': typeof VHandleRoute
   '/account': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -264,9 +280,11 @@ export interface FileRoutesById {
   '/account/forgot-password': typeof AccountForgotPasswordRoute
   '/account/sign-in': typeof AccountSignInRoute
   '/account/sign-up': typeof AccountSignUpRoute
+  '/account/vault': typeof AccountVaultRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/cert/$code': typeof CertCodeRoute
+  '/v/$handle': typeof VHandleRoute
   '/account/': typeof AccountIndexRoute
   '/og/card/$slug': typeof OgCardSlugRoute
 }
@@ -296,9 +314,11 @@ export interface FileRouteTypes {
     | '/account/forgot-password'
     | '/account/sign-in'
     | '/account/sign-up'
+    | '/account/vault'
     | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/cert/$code'
+    | '/v/$handle'
     | '/account/'
     | '/og/card/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -326,9 +346,11 @@ export interface FileRouteTypes {
     | '/account/forgot-password'
     | '/account/sign-in'
     | '/account/sign-up'
+    | '/account/vault'
     | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/cert/$code'
+    | '/v/$handle'
     | '/account'
     | '/og/card/$slug'
   id:
@@ -356,9 +378,11 @@ export interface FileRouteTypes {
     | '/account/forgot-password'
     | '/account/sign-in'
     | '/account/sign-up'
+    | '/account/vault'
     | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/cert/$code'
+    | '/v/$handle'
     | '/account/'
     | '/og/card/$slug'
   fileRoutesById: FileRoutesById
@@ -387,9 +411,11 @@ export interface RootRouteChildren {
   AccountForgotPasswordRoute: typeof AccountForgotPasswordRoute
   AccountSignInRoute: typeof AccountSignInRoute
   AccountSignUpRoute: typeof AccountSignUpRoute
+  AccountVaultRoute: typeof AccountVaultRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CardSlugRoute: typeof CardSlugRoute
   CertCodeRoute: typeof CertCodeRoute
+  VHandleRoute: typeof VHandleRoute
   AccountIndexRoute: typeof AccountIndexRoute
   OgCardSlugRoute: typeof OgCardSlugRoute
 }
@@ -543,6 +569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v/$handle': {
+      id: '/v/$handle'
+      path: '/v/$handle'
+      fullPath: '/v/$handle'
+      preLoaderRoute: typeof VHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cert/$code': {
       id: '/cert/$code'
       path: '/cert/$code'
@@ -562,6 +595,13 @@ declare module '@tanstack/react-router' {
       path: '/alerts/unsubscribe'
       fullPath: '/alerts/unsubscribe'
       preLoaderRoute: typeof AlertsUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/vault': {
+      id: '/account/vault'
+      path: '/account/vault'
+      fullPath: '/account/vault'
+      preLoaderRoute: typeof AccountVaultRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/sign-up': {
@@ -619,9 +659,11 @@ const rootRouteChildren: RootRouteChildren = {
   AccountForgotPasswordRoute: AccountForgotPasswordRoute,
   AccountSignInRoute: AccountSignInRoute,
   AccountSignUpRoute: AccountSignUpRoute,
+  AccountVaultRoute: AccountVaultRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CardSlugRoute: CardSlugRoute,
   CertCodeRoute: CertCodeRoute,
+  VHandleRoute: VHandleRoute,
   AccountIndexRoute: AccountIndexRoute,
   OgCardSlugRoute: OgCardSlugRoute,
 }

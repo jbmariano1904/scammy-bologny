@@ -2301,6 +2301,17 @@
     margin-top: 0;
   }
 
+  /* ═══ Cofre público /v/<handle> e o interruptor em /account ═══ */
+  .card-fiche.public-vault-card {
+    padding-bottom: 48px;
+  }
+  .card-fiche.public-vault-card .idcard {
+    margin: 0;
+  }
+  .card-fiche .vault-toggle {
+    margin-top: 16px;
+  }
+
   /* ═══ Passes das compras (protótipo 7, #pass) e página /cert ═══ */
   .card-fiche .pass-grid {
     display: grid;

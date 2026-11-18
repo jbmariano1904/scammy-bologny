@@ -19,7 +19,14 @@ const INITIAL_STATE: VaultSceneState = {
   activeCard: null,
 };
 
-export function VaultExperience({ cards }: { cards: VaultCard[] }) {
+export function VaultExperience({
+  cards,
+  intro = true,
+}: {
+  cards: VaultCard[];
+  /** The entrance video. Off for a collector's own vault (Pedido 16). */
+  intro?: boolean;
+}) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<VaultSceneHandle>(null);
   // O vídeo de entrada é um momento, não um pedágio: toca uma vez por sessão. Quem volta ao
@@ -30,8 +37,8 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
   // hidratação. Um frame sem o overlay não se vê, porque a cena por trás já está desenhada.
   const [introState, setIntroState] = useState<"checking" | "show" | "done">("checking");
   useEffect(() => {
-    setIntroState(introAlreadyPlayedThisSession() ? "done" : "show");
-  }, []);
+    setIntroState(!intro || introAlreadyPlayedThisSession() ? "done" : "show");
+  }, [intro]);
   const introDone = introState === "done";
   // Começa no ritmo do PC (é o que o servidor desenha) e passa ao do telemóvel no cliente.
   //
@@ -115,15 +122,18 @@ export function VaultExperience({ cards }: { cards: VaultCard[] }) {
             card={overlayCard}
             revealStep={stageH !== null && sceneState.isOpen ? 0 : sceneState.revealStep}
           />
-          <VaultNav
-            wrapperRef={wrapperRef}
-            activeIndex={sceneState.activeIndex}
-            showArrows={sceneState.showArrows && pieceCount > 1}
-            pieceCount={pieceCount}
-            introVh={introVh}
-            pace={pace}
-            stageH={stageH}
-          />
+          {/* A single card is shown on its own, with nothing to navigate between. */}
+          {pieceCount > 1 && (
+            <VaultNav
+              wrapperRef={wrapperRef}
+              activeIndex={sceneState.activeIndex}
+              showArrows={sceneState.showArrows && pieceCount > 1}
+              pieceCount={pieceCount}
+              introVh={introVh}
+              pace={pace}
+              stageH={stageH}
+            />
+          )}
           {/* Inside the sticky stage, not fixed to the viewport: the stage clips it, so it can
               never end up drawn over the footer or whatever follows the vault. */}
           <VaultDetailsPanel
