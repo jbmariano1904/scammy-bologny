@@ -29,6 +29,7 @@ import {
   Trophy,
   Ticket,
   IdCard,
+  Layers,
   Timer,
   Users,
 } from "lucide-react";
@@ -102,6 +103,8 @@ import { AppraisalsPanel } from "@/components/admin/AppraisalsPanel";
 import { PullPanel } from "@/components/admin/PullPanel";
 import { BreaksPanel } from "@/components/admin/BreaksPanel";
 import { CollectorsPanel } from "@/components/admin/CollectorsPanel";
+import { CollectionsPanel } from "@/components/admin/CollectionsPanel";
+import { pendingCollectionCountQueryOptions } from "@/lib/collection";
 import { unreadRequestsCountQueryOptions } from "@/lib/requests";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
@@ -262,12 +265,14 @@ function AdminDashboard({ email }: { email: string }) {
     | "pull"
     | "breaks"
     | "collectors"
+    | "collections"
     | "content"
   >("cards");
   // Not suspense: the dashboard shouldn't wait on the badge, and a failed count just hides it.
   const { data: unreadMessages = 0 } = useQuery(unreadContactCountQueryOptions());
   // The table may not exist yet (migration not applied): a failed count just hides the badge.
   const { data: unreadRequests = 0 } = useQuery(unreadRequestsCountQueryOptions());
+  const { data: pendingCollection = 0 } = useQuery(pendingCollectionCountQueryOptions());
 
   const filtered = useMemo(() => {
     let list = cards;
@@ -619,6 +624,21 @@ function AdminDashboard({ email }: { email: string }) {
             >
               Collectors
             </TabBtn>
+            <TabBtn
+              active={tab === "collections"}
+              onClick={() => setTab("collections")}
+              icon={Layers}
+            >
+              Collections
+              {pendingCollection > 0 && (
+                <span
+                  className="font-mono ml-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--neon)] px-1.5 py-0.5 text-[9px] tracking-normal text-white shadow-[0_0_10px_rgba(255,45,26,0.6)]"
+                  aria-label={`${pendingCollection} pending`}
+                >
+                  {pendingCollection}
+                </span>
+              )}
+            </TabBtn>
             <TabBtn active={tab === "content"} onClick={() => setTab("content")} icon={FileText}>
               Site content
             </TabBtn>
@@ -742,6 +762,18 @@ function AdminDashboard({ email }: { email: string }) {
               }
             >
               <CollectorsPanel />
+            </Suspense>
+          )}
+
+          {tab === "collections" && (
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
+              <CollectionsPanel />
             </Suspense>
           )}
 

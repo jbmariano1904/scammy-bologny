@@ -380,3 +380,16 @@ export async function deleteRejectedPhotos(list: CollectionCard[]): Promise<void
     if (error) throw new Error(error.message);
   }
 }
+
+/** Admin: how many cards wait for review (the badge on the tab). */
+export const pendingCollectionCountQueryOptions = () =>
+  queryOptions({
+    queryKey: ["collection", "pending-count"],
+    queryFn: async (): Promise<number> => {
+      const { count, error } = await supabase
+        .from("collection_cards")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending");
+      return error ? 0 : (count ?? 0);
+    },
+  });
