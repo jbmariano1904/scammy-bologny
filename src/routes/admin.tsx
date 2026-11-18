@@ -24,6 +24,7 @@ import {
   FileText,
   Inbox,
   ScanLine,
+  Send,
   Timer,
   Users,
 } from "lucide-react";
@@ -86,6 +87,8 @@ import { SiteContentPanel } from "@/components/admin/SiteContentPanel";
 import { ThumbnailsTool } from "@/components/admin/ThumbnailsTool";
 import { MessagesPanel } from "@/components/admin/MessagesPanel";
 import { unreadContactCountQueryOptions } from "@/lib/contactMessages";
+import { RequestsPanel } from "@/components/admin/RequestsPanel";
+import { unreadRequestsCountQueryOptions } from "@/lib/requests";
 import { analyticsQueryOptions } from "@/lib/admin-stats";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
@@ -230,10 +233,12 @@ function AdminDashboard({ email }: { email: string }) {
   const [filter, setFilter] = useState<"all" | CardCategory>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | CardStatus>("available");
   const [tab, setTab] = useState<
-    "cards" | "analytics" | "players" | "testimonials" | "messages" | "content"
+    "cards" | "analytics" | "players" | "testimonials" | "messages" | "requests" | "content"
   >("cards");
   // Not suspense: the dashboard shouldn't wait on the badge, and a failed count just hides it.
   const { data: unreadMessages = 0 } = useQuery(unreadContactCountQueryOptions());
+  // The table may not exist yet (migration not applied): a failed count just hides the badge.
+  const { data: unreadRequests = 0 } = useQuery(unreadRequestsCountQueryOptions());
 
   const filtered = useMemo(() => {
     let list = cards;
@@ -525,6 +530,17 @@ function AdminDashboard({ email }: { email: string }) {
                 </span>
               )}
             </TabBtn>
+            <TabBtn active={tab === "requests"} onClick={() => setTab("requests")} icon={Send}>
+              Requests
+              {unreadRequests > 0 && (
+                <span
+                  className="font-mono ml-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--neon)] px-1.5 py-0.5 text-[9px] tracking-normal text-white shadow-[0_0_10px_rgba(255,45,26,0.6)]"
+                  aria-label={`${unreadRequests} unread`}
+                >
+                  {unreadRequests}
+                </span>
+              )}
+            </TabBtn>
             <TabBtn active={tab === "content"} onClick={() => setTab("content")} icon={FileText}>
               Site content
             </TabBtn>
@@ -588,6 +604,18 @@ function AdminDashboard({ email }: { email: string }) {
               }
             >
               <MessagesPanel />
+            </Suspense>
+          )}
+
+          {tab === "requests" && (
+            <Suspense
+              fallback={
+                <div className="py-20 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-neon mx-auto" />
+                </div>
+              }
+            >
+              <RequestsPanel cards={cards} />
             </Suspense>
           )}
 

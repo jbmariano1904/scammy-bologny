@@ -5,6 +5,7 @@ import { PageShell } from "@/components/PageShell";
 import { ProtoWrap } from "@/components/CategoryHeader";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 import { CONTACT_LIMITS, sendContactMessage } from "@/lib/contactMessages";
+import { markSent, tooSoonMessage } from "@/lib/formGuard";
 
 export const Route = createFileRoute("/contact")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(siteSettingsQueryOptions()),
@@ -72,6 +73,11 @@ function ContactPage() {
       setSent(true);
       return;
     }
+    const soon = tooSoonMessage();
+    if (soon) {
+      setError(soon);
+      return;
+    }
     setSending(true);
     setError(null);
     try {
@@ -81,6 +87,7 @@ function ContactPage() {
         subject: String(f.get("subject") ?? ""),
         message: String(f.get("message") ?? ""),
       });
+      markSent();
       setSent(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");

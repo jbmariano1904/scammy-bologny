@@ -327,6 +327,45 @@ export type Database = {
         }
         Relationships: []
       }
+      requests: {
+        Row: {
+          card_ids: string[]
+          created_at: string
+          data: Json
+          email: string
+          id: string
+          kind: string
+          message: string | null
+          name: string
+          read: boolean
+          status: string
+        }
+        Insert: {
+          card_ids?: string[]
+          created_at?: string
+          data?: Json
+          email: string
+          id?: string
+          kind: string
+          message?: string | null
+          name: string
+          read?: boolean
+          status?: string
+        }
+        Update: {
+          card_ids?: string[]
+          created_at?: string
+          data?: Json
+          email?: string
+          id?: string
+          kind?: string
+          message?: string | null
+          name?: string
+          read?: boolean
+          status?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           key: string
