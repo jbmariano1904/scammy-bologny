@@ -23,6 +23,10 @@ export const Route = createFileRoute("/privacy")({
  * Escrita a partir do que o site faz de facto — se mudar o que se recolhe (tabelas novas,
  * scripts de terceiros, cookies), esta página muda no mesmo commit e a data sobe.
  *   - contact_messages      → formulário de /contact (src/lib/contactMessages.ts)
+ *   - requests              → propostas, lotes, /find-sell (src/lib/requests.ts) — 12 meses
+ *   - sell-photos (bucket)  → fotos do "Sell to us" (src/lib/sellPhotos.ts) — 3 meses
+ *   - card_alerts           → "Get alerts for" (src/lib/alerts.ts) — consentimento
+ *   - localStorage          → "Your club", lote, hora do último envio de formulário
  *   - card_views/card_clicks → src/lib/tracking.ts (sem IP nem identificador de pessoa)
  *   - sessionStorage         → intro do vault (VaultExperience.tsx)
  *   - localStorage           → sessão do admin (supabase-js)
@@ -45,7 +49,7 @@ function PrivacyPage() {
     <LegalPage
       eyebrow="Privacy"
       title="Your data, plainly"
-      updated="30 September 2026"
+      updated="18 November 2026"
       missing={missing}
     >
       <p>
@@ -101,12 +105,49 @@ function PrivacyPage() {
         and our legitimate interest in replying to people who write to us.
       </p>
 
+      <h3>When you make an offer, ask for a bundle, or ask us to find a card</h3>
+      <p>
+        Your name, your email and what you asked for: the amount you offered and for which card, the
+        cards in your bundle and any note, or the card you&apos;re chasing and your budget. Plus the
+        time it was sent. We use them only to answer you, by email, from our own inbox. They&apos;re
+        stored in our database, readable only by us, and never used for marketing or passed on. We
+        delete requests within 12 months of receiving them.
+      </p>
+      <p>The legal basis is taking the steps you ask for.</p>
+
+      <h3>When you offer to sell us cards</h3>
+      <p>
+        Your name, your email, the list of cards and up to six photos. The photos are shrunk in your
+        browser before they&apos;re sent and kept in private storage that only we can open. We use
+        them only to value your cards and answer you. We delete the photos within 3 months of your
+        request, and you can ask us to delete them sooner at any time. The rest of the request
+        follows the 12 months above.
+      </p>
+      <p>The legal basis is taking the steps you ask for.</p>
+
+      <h3>When you ask for alerts</h3>
+      <p>
+        Your email and what you chose to follow (a player, a club, or a type of card such as
+        autographs, numbered or graded). We keep it only to tell you when a card like that arrives,
+        and only because you ticked the box agreeing to it.
+      </p>
+      <p>
+        Each sign-up comes with its own link to stop the alerts: it&apos;s shown on screen right
+        after you sign up, and it&apos;s in every alert email we send you. Using it deletes the
+        sign-up straight away, and you can also simply ask us. For now we tell people by hand, from
+        our own email. If we ever start sending alerts automatically, the service that sends them
+        will be named on this page first.
+      </p>
+      <p>The legal basis is your consent, which you can withdraw at any time.</p>
+
       <h3>When you open a card page</h3>
       <p>
         We record which card was opened, when, and — if your browser shares it — the website you
         came from, as its domain only (such as google.com), never the full address. That's it: no
         name, no account, no IP address and no identifier in these records, so they can't be tied
-        back to you. We use them to see which cards people are interested in.
+        back to you. We use them to see which cards people are interested in. The site may show how
+        many times a card was viewed in the last day or week, as a plain count — nothing about who
+        viewed it.
       </p>
 
       <h3>When you click through to Vinted</h3>
@@ -143,13 +184,26 @@ function PrivacyPage() {
           When the owner signs in, that login session is kept in the browser's local storage.
           Visitors can't create an account, so this never applies to you.
         </li>
+        <li>
+          If you pick &quot;Your club&quot;, your browser remembers it (local storage) so its cards
+          show first. It never leaves your device; pick &quot;None&quot; to forget it.
+        </li>
+        <li>
+          If you build a bundle, the list of cards is kept in your browser (local storage) until you
+          send it or remove them. It&apos;s only sent to us when you ask for the bundle.
+        </li>
+        <li>
+          When you send any of our forms, your browser notes the time (local storage) so the same
+          form can&apos;t be fired twice in a row. It never leaves your device.
+        </li>
       </ul>
 
       <h2>Who else is involved</h2>
       <ul>
         <li>
-          <strong>Supabase</strong> — our database and image storage. Contact messages, the view and
-          click records, and the card photos live there.
+          <strong>Supabase</strong> — our database and file storage. Contact messages, offers,
+          bundle and find/sell requests, alert sign-ups, the photos you send with &quot;Sell to
+          us&quot;, the view and click records, and the card photos live there.
         </li>
         <li>
           <strong>Lovable Cloud</strong> — hosts and serves the website.
@@ -170,9 +224,9 @@ function PrivacyPage() {
       <h2>Your rights</h2>
       <p>
         You can ask to see the data we hold about you, correct it, have it deleted, restrict or
-        object to how it's used, or get a copy of it. In practice that means the contact messages
-        you sent — email <a href={`mailto:${email}`}>{email}</a> from the same address and we'll
-        sort it.
+        object to how it's used, or get a copy of it. In practice that means the contact messages,
+        requests and alert sign-ups you sent — email <a href={`mailto:${email}`}>{email}</a> from
+        the same address and we'll sort it.
       </p>
       <p>
         If you think we've got it wrong, you can also complain to the Portuguese data protection
