@@ -124,12 +124,12 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
   // handle
   ctx.fillStyle = "#f6f1f1";
   ctx.textBaseline = "alphabetic";
-  let size = 112;
+  // One line, always: measured at the largest size, then scaled down to the exact width.
   const handle = `@${face.handle}`.toUpperCase();
-  do {
-    ctx.font = `900 ${size}px "Archivo"`;
-    size -= 4;
-  } while (ctx.measureText(handle).width > W - 192 && size > 40);
+  const room = W - 192;
+  ctx.font = '900 112px "Archivo"';
+  const size = Math.min(112, Math.floor((112 * room) / ctx.measureText(handle).width));
+  ctx.font = `900 ${size}px "Archivo"`;
   ctx.fillText(handle, 96, 930);
 
   // details

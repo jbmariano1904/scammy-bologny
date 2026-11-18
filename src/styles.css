@@ -2676,6 +2676,7 @@
   /* ═══ Cartão de colecionador (protótipo 6, #idc) ═══ */
   .idcard {
     position: relative;
+    container-type: inline-size;
     aspect-ratio: 5 / 7;
     width: 100%;
     max-width: 300px;
@@ -2724,12 +2725,14 @@
     filter: drop-shadow(0 0 16px oklch(0.58 0.24 25 / 0.8));
   }
   .idcard .name {
-    font-size: clamp(20px, 6vw, 28px);
+    /* One line, always: a first size from the length (--len), refined in the browser. */
+    font-size: min(28px, calc(100cqw / (var(--len, 10) * 0.82)));
     font-weight: 900;
     line-height: 1;
     letter-spacing: -0.02em;
     text-transform: uppercase;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
   }
   .idcard dl {
     display: grid;
@@ -3839,6 +3842,8 @@
     line-height: 1.8;
     color: var(--muted-foreground);
     max-width: 62ch;
+    /* long handles and vault links break instead of pushing the page sideways */
+    overflow-wrap: anywhere;
   }
   .card-fiche .specs dd {
     overflow-wrap: anywhere;

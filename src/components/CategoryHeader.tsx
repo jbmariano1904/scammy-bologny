@@ -37,7 +37,7 @@ export function CategoryHead({
         <i className="h-px w-6 bg-[#ff2d1a] shadow-[0_0_9px_rgba(255,45,26,0.7)]" />
         <span className="text-[9px] uppercase tracking-[0.38em] text-[#968c8d]">{eyebrow}</span>
       </div>
-      <h1 className="display-font text-[clamp(32px,5vw,72px)] font-black uppercase leading-[0.92] tracking-[-0.05em]">
+      <h1 className="display-font text-[clamp(32px,5vw,72px)] font-black uppercase leading-[0.92] tracking-[-0.05em] [overflow-wrap:anywhere]">
         {title}
       </h1>
       <p className="mt-[14px] max-w-[48ch] text-[12.5px] leading-[1.8] text-[#968c8d]">
