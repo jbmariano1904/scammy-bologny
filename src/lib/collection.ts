@@ -289,6 +289,8 @@ export const adminCollectionQueryOptions = () =>
     queryKey: ["collection", "admin"],
     staleTime: 8 * 60_000,
     queryFn: async (): Promise<AdminCollectionCard[]> => {
+      // Notices older than 12 months go whenever the admin opens Collections.
+      await supabase.rpc("purge_old_collection_rejections");
       const [cards, profiles] = await Promise.all([
         supabase
           .from("collection_cards")
@@ -337,10 +339,36 @@ export async function approveCollectionCard(c: CollectionCard): Promise<void> {
   await dropPublic(c).catch(() => {}); // an older copy, if there was one
 }
 
-/** Admin: rejects (public copies down first), with an optional note the owner sees. */
+/** The card was rejected (and deleted) but some photos couldn't be removed; they're logged. */
+export class OrphanPhotosError extends Error {
+  constructor(readonly count: number) {
+    super(
+      `The card is deleted, but ${count} photo${count === 1 ? "" : "s"} couldn't be removed. They're listed in Collections to delete later.`,
+    );
+  }
+}
+
+type PhotoRef = { bucket: string; path: string };
+
+/** Removes photos grouped by bucket; returns the ones that couldn't be removed. */
+async function removeRefs(refs: PhotoRef[]): Promise<PhotoRef[]> {
+  const failed: PhotoRef[] = [];
+  for (const bucket of [PRIVATE_BUCKET, PUBLIC_BUCKET]) {
+    const paths = refs.filter((r) => r.bucket === bucket).map((r) => r.path);
+    if (paths.length === 0) continue;
+    const { error } = await supabase.storage.from(bucket).remove(paths);
+    if (error) failed.push(...paths.map((path) => ({ bucket, path })));
+  }
+  return failed;
+}
+
+/**
+ * Admin: rejecting deletes the card from the customer's vault (Pedido 20). The database leaves a
+ * notice with the card's name and the note, deletes the row and hands back the photo paths; the
+ * photos are removed here. Any that fail are logged for later and an OrphanPhotosError is thrown.
+ */
 export async function rejectCollectionCard(c: CollectionCard, note: string): Promise<void> {
-  await dropPublic(c);
-  const { error } = await supabase.rpc("review_collection_card", {
+  const { data, error } = await supabase.rpc("review_collection_card", {
     p_id: c.id,
     p_status: "rejected",
     p_note: note.trim().slice(0, 200),
@@ -348,6 +376,42 @@ export async function rejectCollectionCard(c: CollectionCard, note: string): Pro
     p_public_back: null as unknown as string,
   });
   if (error) throw new Error(error.message);
+  const failed = await removeRefs((data ?? []) as PhotoRef[]);
+  if (failed.length) {
+    await supabase
+      .from("collection_orphan_photos")
+      .upsert(failed, { onConflict: "bucket,path", ignoreDuplicates: true });
+    throw new OrphanPhotosError(failed.length);
+  }
+}
+
+/** Admin: photos left behind by a rejection whose removal failed. */
+export const orphanPhotosQueryOptions = () =>
+  queryOptions({
+    queryKey: ["collection", "orphans"],
+    queryFn: async (): Promise<(PhotoRef & { id: number })[]> => {
+      const { data, error } = await supabase.from("collection_orphan_photos").select("*");
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+
+/** Admin: tries those again; the ones that go are taken off the list. */
+export async function deleteOrphanPhotos(rows: (PhotoRef & { id: number })[]): Promise<void> {
+  const failed = await removeRefs(rows);
+  const done = rows.filter((r) => !failed.some((f) => f.bucket === r.bucket && f.path === r.path));
+  if (done.length) {
+    const { error } = await supabase
+      .from("collection_orphan_photos")
+      .delete()
+      .in(
+        "id",
+        done.map((r) => r.id),
+      );
+    if (error) throw new Error(error.message);
+  }
+  if (failed.length)
+    throw new Error(`${failed.length} still couldn't be removed. Try again later.`);
 }
 
 /** Admin: deletes the card and all its photos. */

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { RetentionNotice } from "./PhotoRetention";
@@ -8,6 +8,8 @@ import {
   adminCollectionQueryOptions,
   adminDeleteCollectionCard,
   approveCollectionCard,
+  deleteOrphanPhotos,
+  orphanPhotosQueryOptions,
   deleteRejectedPhotos,
   dueRejectedPhotos,
   rejectCollectionCard,
@@ -29,9 +31,23 @@ export function CollectionsPanel() {
   const shown = all.filter((c) => c.status === filter);
   const due = dueRejectedPhotos(all);
   const photoCount = due.reduce((n, c) => n + 1 + (c.back_path ? 1 : 0), 0);
+  const { data: orphans = [] } = useQuery(orphanPhotosQueryOptions());
 
   return (
     <div>
+      <RetentionNotice
+        count={orphans.length}
+        label={`${plural(orphans.length, "photo")} left from rejected cards`}
+        rule="their removal failed when the card was rejected"
+        confirm={`Delete ${plural(orphans.length, "photo")} for good?`}
+        onDelete={async () => {
+          try {
+            await deleteOrphanPhotos(orphans);
+          } finally {
+            await qc.invalidateQueries({ queryKey: ["collection"] });
+          }
+        }}
+      />
       <RetentionNotice
         count={photoCount}
         label={`${plural(photoCount, "photo")} of rejected cards past 3 months`}
@@ -84,11 +100,12 @@ function CollectionReviewRow({ c }: { c: AdminCollectionCard }) {
     setBusy(true);
     try {
       await what();
-      await qc.invalidateQueries({ queryKey: ["collection"] });
       toast.success(done);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
+      // Even on an error the card may be gone (a rejection whose photo removal failed).
+      await qc.invalidateQueries({ queryKey: ["collection"] });
       setBusy(false);
     }
   };
@@ -127,6 +144,10 @@ function CollectionReviewRow({ c }: { c: AdminCollectionCard }) {
       </div>
       {rejecting ? (
         <div className="flex flex-col gap-2">
+          <p className="text-xs text-neon">
+            Rejecting deletes this card and its photos from the customer&apos;s vault. They&apos;ll
+            see your note.
+          </p>
           <input
             aria-label="Note for the owner (optional)"
             placeholder="Note for the owner (optional)"
@@ -140,7 +161,12 @@ function CollectionReviewRow({ c }: { c: AdminCollectionCard }) {
               type="button"
               disabled={busy}
               className="rounded border border-destructive px-3 py-1.5 text-xs text-destructive"
-              onClick={() => run(() => rejectCollectionCard(c, note), "Rejected")}
+              onClick={() =>
+                run(
+                  () => rejectCollectionCard(c, note),
+                  "Rejected — the card and its photos are gone",
+                )
+              }
             >
               Reject
             </button>
@@ -164,14 +190,14 @@ function CollectionReviewRow({ c }: { c: AdminCollectionCard }) {
               Approve
             </button>
           )}
-          {c.status !== "rejected" && (
+          {c.status === "pending" && (
             <button
               type="button"
               disabled={busy}
               className={`${small} hover:border-destructive hover:text-destructive`}
               onClick={() => setRejecting(true)}
             >
-              {c.status === "approved" ? "Take down & reject" : "Reject"}
+              Reject
             </button>
           )}
           {confirmDelete ? (
