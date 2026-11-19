@@ -66,6 +66,7 @@ import { SITE_URL } from "@/lib/site";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { BoxPreview } from "@/components/card/BoxArt";
+import { generateWalletImage, walletSources } from "@/lib/walletImage";
 import { boxChase, boxMark } from "@/lib/boxArt";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndClear } from "@/lib/account";
@@ -219,6 +220,7 @@ const emptyForm: CardForm = {
   box_lid_image: null,
   box_front_image: null,
   box_pack_image: null,
+  wallet_image_url: null,
   guaranteed_value: null,
   price: 0,
   image_url: "",
@@ -380,6 +382,14 @@ function AdminDashboard({ email }: { email: string }) {
       if (form.card_format === "raw" && storedFormat === "raw") {
         delete (payload as Partial<typeof payload>).card_format;
       }
+      // Wallet image (Pedido 23): made again when the photo or the back changes. The stored one
+      // is cleared first, so if making the new one fails the pass never shows the old photo.
+      const stored = cards.find((c) => c.id === form.id);
+      const photosChanged = !stored || walletSources(stored) !== walletSources(payload);
+      delete (payload as Partial<typeof payload>).wallet_image_url;
+      if (stored && photosChanged && stored.wallet_image_url)
+        (payload as Partial<Card>).wallet_image_url = null;
+      let savedId = form.id;
       if (form.id) {
         const { error } = await supabase
           .from("cards")
@@ -389,9 +399,16 @@ function AdminDashboard({ email }: { email: string }) {
       } else {
         const { id: _ignore, ...insertPayload } = payload;
         void _ignore;
-        const { error } = await supabase.from("cards").insert(insertPayload as never);
+        const { data: inserted, error } = await supabase
+          .from("cards")
+          .insert(insertPayload as never)
+          .select("id")
+          .single();
         if (error) throw error;
+        savedId = inserted.id;
       }
+      if (savedId && photosChanged && payload.image_url)
+        await walletImageOrWarn({ ...payload, id: savedId });
     },
     onSuccess: (_data, form) => {
       qc.invalidateQueries({ queryKey: ["cards"] });
@@ -564,6 +581,10 @@ function AdminDashboard({ email }: { email: string }) {
                   await addPurchase({ cardId: markingSold.id, email, price });
                   qc.invalidateQueries({ queryKey: ["purchases"] });
                   toast.success("Buyer saved — certificate created");
+                  if (markingSold.image_url) {
+                    await walletImageOrWarn(markingSold);
+                    qc.invalidateQueries({ queryKey: ["cards"] });
+                  }
                 }
                 setMarkingSold(null);
               }}
@@ -1990,6 +2011,17 @@ const BOX_IMAGE_FIELDS = [
     hint: "Upright, 2 : 3. Optional. Without it, the box's chase cards fly out instead.",
   },
 ] as const;
+
+/** Makes the card's Wallet image; a failure never blocks the save, it's a warning toast. */
+async function walletImageOrWarn(card: Pick<Card, "id" | "image_url" | "extra_images">) {
+  try {
+    await generateWalletImage(card);
+  } catch (e) {
+    toast.warning(
+      `Saved — but the Google Wallet image couldn't be made (${e instanceof Error ? e.message : "unknown error"}). Try "Generate wallet images" in Site content.`,
+    );
+  }
+}
 
 function BoxAnimationFields({
   form,

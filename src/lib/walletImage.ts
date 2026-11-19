@@ -1,0 +1,131 @@
+import { supabase } from "@/integrations/supabase/client";
+import { resolveImage, type Card } from "@/lib/cards";
+import { loadImage } from "@/lib/imageUpload";
+
+/**
+ * The card's image for Google Wallet (Pedido 23). Wallet doesn't take WebP and draws the hero
+ * image in a wide strip, so a vertical photo gets cut. This draws a 1032 x 336 PNG in the admin's
+ * browser (which decodes WebP): near-black background, a faint red glow, the front whole and
+ * centred, and the back — if there is one — smaller and tilted behind it. No text: the pass
+ * already has the title and the certificate.
+ */
+export const WALLET_W = 1032;
+export const WALLET_H = 336;
+const PAD = 16;
+const BUCKET = "wallet-images";
+
+type Source = Pick<Card, "id" | "image_url" | "extra_images">;
+
+/** The photos the wallet image is drawn from; a change in these means a new image. */
+export const walletSources = (c: Pick<Card, "image_url" | "extra_images">) =>
+  [c.image_url ?? "", c.extra_images?.[0] ?? ""].join("|");
+
+function roundedImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  w: number,
+  h: number,
+  radius: number,
+) {
+  // Shadow from a filled shape, then the photo clipped to the same rounded corners.
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+  ctx.shadowBlur = 26;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = "#000";
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, radius);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, radius);
+  ctx.clip();
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+  // A thin light edge, like the card surfaces on the site.
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2 + 0.5, -h / 2 + 0.5, w - 1, h - 1, radius);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Fits the whole photo in the box, never cropping. */
+function fit(img: HTMLImageElement, maxW: number, maxH: number) {
+  const s = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+  return { w: Math.round(img.naturalWidth * s), h: Math.round(img.naturalHeight * s) };
+}
+
+export async function drawWalletImage(frontUrl: string, backUrl?: string | null): Promise<Blob> {
+  const front = await loadImage(resolveImage(frontUrl));
+  // A back that won't load just isn't drawn.
+  const back = backUrl ? await loadImage(resolveImage(backUrl)).catch(() => null) : null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = WALLET_W;
+  canvas.height = WALLET_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas not supported");
+  ctx.imageSmoothingQuality = "high";
+
+  // --background, with a faint --neon glow behind the card.
+  ctx.fillStyle = "#0e0909";
+  ctx.fillRect(0, 0, WALLET_W, WALLET_H);
+  const cx = WALLET_W / 2;
+  const cy = WALLET_H / 2;
+  const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 330);
+  glow.addColorStop(0, "rgba(232, 40, 30, 0.30)");
+  glow.addColorStop(0.55, "rgba(232, 40, 30, 0.08)");
+  glow.addColorStop(1, "rgba(232, 40, 30, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, WALLET_W, WALLET_H);
+
+  const f = fit(front, WALLET_W * 0.55, WALLET_H - PAD * 2);
+  const radius = Math.max(6, Math.round(Math.min(f.w, f.h) * 0.035));
+
+  if (back) {
+    const b = fit(back, f.w * 0.86, f.h * 0.86);
+    ctx.save();
+    ctx.translate(cx + f.w * 0.42, cy + 4);
+    ctx.rotate((7 * Math.PI) / 180);
+    ctx.globalAlpha = 0.92;
+    roundedImage(ctx, back, b.w, b.h, radius);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  roundedImage(ctx, front, f.w, f.h, radius);
+  ctx.restore();
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("Couldn't make the PNG"))),
+      "image/png",
+    ),
+  );
+}
+
+/**
+ * Draws, uploads (wallet-images/<card_id>.png, overwriting) and stores the URL on the card. The
+ * ?v= changes with each image, so Google and browsers don't keep showing an old one.
+ */
+export async function generateWalletImage(card: Source): Promise<string> {
+  if (!card.image_url) throw new Error("The card has no photo");
+  const blob = await drawWalletImage(card.image_url, card.extra_images?.[0] ?? null);
+  const path = `${card.id}.png`;
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, blob, { upsert: true, contentType: "image/png", cacheControl: "300" });
+  if (error) throw error;
+  const url = `${supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+  const { error: saveError } = await supabase
+    .from("cards")
+    .update({ wallet_image_url: url })
+    .eq("id", card.id);
+  if (saveError) throw saveError;
+  return url;
+}

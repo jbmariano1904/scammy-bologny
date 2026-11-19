@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { walletDiagnostics } from "@/lib/googleWallet.functions";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { ImageUploader } from "@/components/ImageUploader";
 import { saveSiteSetting, siteSettingsQueryOptions, type SiteSettings } from "@/lib/siteSettings";
 import { cleanLevels } from "@/lib/levels";
+import { cardsQueryOptions, displayTitle } from "@/lib/cards";
+import { generateWalletImage } from "@/lib/walletImage";
 
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
@@ -989,6 +991,71 @@ export function SiteContentPanel() {
 }
 
 /**
+ * "Generate wallet images" (Pedido 23): the 1032x336 PNG for every card that doesn't have one
+ * yet, one at a time. Running it again only does what's still missing.
+ */
+function WalletImagesBatch() {
+  const qc = useQueryClient();
+  const { data: cards = [] } = useQuery(cardsQueryOptions());
+  const missing = cards.filter((c) => !c.wallet_image_url && c.image_url);
+  const [run, setRun] = useState<{ done: number; total: number; failed: string[] } | null>(null);
+  const busy = !!run && run.done < run.total;
+  const start = async () => {
+    const todo = missing;
+    const failed: string[] = [];
+    setRun({ done: 0, total: todo.length, failed });
+    for (const [i, card] of todo.entries()) {
+      try {
+        await generateWalletImage(card);
+      } catch {
+        failed.push(displayTitle(card.title));
+      }
+      setRun({ done: i + 1, total: todo.length, failed: [...failed] });
+    }
+    await qc.invalidateQueries({ queryKey: ["cards"] });
+    if (failed.length) toast.warning(`${failed.length} wallet image(s) couldn't be made.`);
+    else toast.success("Wallet images ready");
+  };
+  return (
+    <div className="mt-3">
+      <button
+        type="button"
+        onClick={start}
+        disabled={busy || missing.length === 0}
+        className="rounded-md border border-border px-3 py-2 text-xs hover:border-[var(--neon)] hover:text-neon disabled:opacity-50"
+      >
+        {busy
+          ? `Generating… ${run.done} / ${run.total}`
+          : missing.length
+            ? `Generate wallet images (${missing.length} missing)`
+            : "Wallet images: all done"}
+      </button>
+      {run && run.total > 0 && (
+        <div className="mt-2 max-w-xs">
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-border"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={run.total}
+            aria-valuenow={run.done}
+          >
+            <div
+              className="h-full bg-[var(--neon)] transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+              style={{ width: `${(run.done / run.total) * 100}%` }}
+            />
+          </div>
+          {run.failed.length > 0 && (
+            <p className="mt-1 font-mono text-[11px] text-neon">
+              Couldn&apos;t make: {run.failed.join(", ")}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * "Check setup": what the server sees for Google Wallet, as yes/no — never a secret's value.
  * Plus whether this browser would hide the button (iPhone, iPad).
  */
@@ -1028,6 +1095,7 @@ function WalletCheck() {
       >
         {busy ? "Checking…" : "Check setup"}
       </button>
+      <WalletImagesBatch />
       {rows && (
         <ul className="mt-2 space-y-1 font-mono text-[11px]">
           {rows.map(([label, v]) => (
