@@ -50,36 +50,87 @@ function isArDevice() {
 export function DeskView({ card }: { card: Card }) {
   // null until mounted, so the server and the first client render agree.
   const [device, setDevice] = useState<"phone" | "desktop" | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [modal, setModal] = useState(false);
+  // The hidden viewer is prepared ahead of the tap: Chrome only follows the intent:// hand-off
+  // to Scene Viewer inside the tap's user activation, so the tap itself must not wait for
+  // anything (no import, no model download) before calling activateAR().
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false); // the model or the viewer didn't load
+  // Tapped before it was ready: spinner, then "Tap again to open" — AR never opens outside a tap.
+  const [waiting, setWaiting] = useState(false);
+  // The 3D viewer instead; "no-ar" adds "AR isn't available on this phone."
+  const [modal, setModal] = useState<null | "viewer" | "no-ar">(null);
   const holder = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const viewer = useRef<ModelViewerEl | null>(null);
 
-  useEffect(() => setDevice(isArDevice() ? "phone" : "desktop"), []);
+  useEffect(() => {
+    setDevice(isArDevice() ? "phone" : "desktop");
+    // Scene Viewer missing (no ARCore): Chrome comes back to the page with this hash. If the page
+    // was reloaded on the way back, model-viewer isn't there to report it, so we read it here.
+    if (window.location.hash === "#model-viewer-no-ar-fallback") {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      setModal("no-ar");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (device !== "phone" || !card.model_url) return;
+    let started = false;
+    let alive = true;
+    const prepare = () => {
+      if (started) return;
+      started = true;
+      void loadViewer()
+        .then(() => {
+          if (!alive || !holder.current) return;
+          const mv = makeViewer(card, false);
+          mv.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+          mv.addEventListener("load", () => alive && setReady(true), { once: true });
+          mv.addEventListener("error", () => alive && setFailed(true), { once: true });
+          // Also covers the #model-viewer-no-ar-fallback return while the page stayed open.
+          mv.addEventListener("ar-status", (e) => {
+            if ((e as CustomEvent<{ status: string }>).detail.status === "failed")
+              setModal("no-ar");
+          });
+          holder.current.replaceChildren(mv);
+          viewer.current = mv;
+        })
+        .catch(() => alive && setFailed(true));
+    };
+    // Whichever comes first: the page going idle, or the button scrolling into view.
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const idle = hasIdle
+      ? window.requestIdleCallback(prepare, { timeout: 4000 })
+      : setTimeout(prepare, 2000);
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) prepare();
+    });
+    if (button.current) io.observe(button.current);
+    return () => {
+      alive = false;
+      io.disconnect();
+      if (hasIdle) window.cancelIdleCallback(idle as number);
+      else clearTimeout(idle);
+      viewer.current = null;
+      setReady(false);
+      setFailed(false);
+      setWaiting(false);
+    };
+  }, [device, card]);
+
   if (!card.model_url || !device) return null;
 
-  const open = async () => {
-    setLoading(true);
-    try {
-      await loadViewer();
-      const mv = makeViewer(card, false);
-      mv.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
-      holder.current?.replaceChildren(mv);
-      await new Promise<void>((resolve, reject) => {
-        mv.addEventListener("load", () => resolve(), { once: true });
-        mv.addEventListener("error", () => reject(new Error("model")), { once: true });
-        setTimeout(() => reject(new Error("timeout")), 20000);
-      });
-      if (!mv.canActivateAR) throw new Error("no AR");
-      mv.addEventListener("ar-status", (e) => {
-        if ((e as CustomEvent<{ status: string }>).detail.status === "failed") setModal(true);
-      });
-      await mv.activateAR();
-    } catch {
-      setModal(true);
-    } finally {
-      setLoading(false);
-    }
+  // Synchronous on purpose: activateAR() is called straight from the tap, nothing awaited first.
+  const open = () => {
+    const mv = viewer.current;
+    if (failed) return setModal("viewer");
+    if (!ready || !mv) return setWaiting(true);
+    setWaiting(false);
+    if (!mv.canActivateAR) return setModal("no-ar");
+    mv.activateAR().catch(() => setModal("no-ar"));
   };
+  const busy = waiting && !ready && !failed;
+  const label = waiting && ready ? "Tap again to open" : "View on your desk";
 
   if (device === "desktop") {
     return (
@@ -93,14 +144,14 @@ export function DeskView({ card }: { card: Card }) {
   return (
     <div className="desk-view">
       <button
+        ref={button}
         type="button"
         className="btn-outline-neon inline-flex items-center gap-2 rounded-md px-6 py-3.5 font-semibold"
         onClick={open}
-        disabled={loading}
-        aria-busy={loading}
+        aria-busy={busy}
       >
-        View on your desk
-        {loading ? (
+        {label}
+        {busy ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
         ) : (
           <ScanLine className="h-4 w-4" aria-hidden />
@@ -108,13 +159,13 @@ export function DeskView({ card }: { card: Card }) {
       </button>
       <p className="desk-view-hint font-mono">Real size. Pinch to make it bigger.</p>
       <div ref={holder} aria-hidden />
-      {modal && <DeskModal card={card} onClose={() => setModal(false)} />}
+      {modal && <DeskModal card={card} noAr={modal === "no-ar"} onClose={() => setModal(null)} />}
     </div>
   );
 }
 
 /** The fallback: the card in 3D, turned with a finger; model-viewer's own AR button if it has one. */
-function DeskModal({ card, onClose }: { card: Card; onClose: () => void }) {
+function DeskModal({ card, noAr, onClose }: { card: Card; noAr: boolean; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let alive = true;
@@ -137,7 +188,15 @@ function DeskModal({ card, onClose }: { card: Card; onClose: () => void }) {
         <X className="h-5 w-5" />
       </button>
       <div ref={box} className="desk-modal-stage" />
-      <p className="desk-modal-hint font-mono">Drag to turn the card</p>
+      <p className="desk-modal-hint font-mono">
+        {noAr && (
+          <>
+            AR isn&apos;t available on this phone.
+            <br />
+          </>
+        )}
+        Drag to turn the card
+      </p>
     </div>
   );
 }
