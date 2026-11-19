@@ -7,7 +7,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { saveSiteSetting, siteSettingsQueryOptions, type SiteSettings } from "@/lib/siteSettings";
 import { cleanLevels } from "@/lib/levels";
 import { cardsQueryOptions, displayTitle } from "@/lib/cards";
-import { generateWalletImage } from "@/lib/walletImage";
+import { generateWalletImage, refreshSavedPasses } from "@/lib/walletImage";
 
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
@@ -1007,6 +1007,7 @@ function WalletImagesBatch() {
     for (const [i, card] of todo.entries()) {
       try {
         await generateWalletImage(card);
+        await refreshSavedPasses(card.id).catch(() => 0);
       } catch {
         failed.push(displayTitle(card.title));
       }

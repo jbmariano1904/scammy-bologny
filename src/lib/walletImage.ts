@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage, type Card } from "@/lib/cards";
 import { loadImage } from "@/lib/imageUpload";
+import { walletRefreshCard } from "@/lib/googleWallet.functions";
 
 /**
  * The card's image for Google Wallet (Pedido 23). Wallet doesn't take WebP and draws the hero
@@ -128,4 +129,13 @@ export async function generateWalletImage(card: Source): Promise<string> {
     .eq("id", card.id);
   if (saveError) throw saveError;
   return url;
+}
+
+/**
+ * Pedido 23: once the image is stored, the passes of this card that customers already saved get
+ * it too (server side, same Wallet key). Returns how many were updated.
+ */
+export async function refreshSavedPasses(cardId: string): Promise<number> {
+  const { updated } = await walletRefreshCard({ data: { cardId } });
+  return updated;
 }

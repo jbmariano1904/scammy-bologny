@@ -8,7 +8,10 @@ import { displayTitle } from "@/lib/cards";
 import { SITE_URL } from "@/lib/site";
 import {
   WalletError,
+  cardHero,
+  cardObjectId,
   cardPass,
+  patchCardHero,
   checkGoogleAuth,
   cleanIssuerId,
   collectorPass,
@@ -168,7 +171,7 @@ export const walletLink = createServerFn({ method: "POST" })
       if (!purchase) throw new Error("That card isn't in your collection.");
       const { data: card } = await supabase
         .from("cards")
-        .select("title, card_number, image_url")
+        .select("title, card_number, image_url, wallet_image_url")
         .eq("id", purchase.card_id)
         .maybeSingle();
       pass = cardPass({
@@ -178,6 +181,7 @@ export const walletLink = createServerFn({ method: "POST" })
         title: card ? displayTitle(card.title) : "A card from the shop",
         cardNumber: card?.card_number ?? null,
         imageUrl: card?.image_url ?? null,
+        walletImageUrl: card?.wallet_image_url ?? null,
         since: new Date(purchase.purchased_at).toLocaleDateString("en-GB", {
           day: "numeric",
           month: "short",
@@ -193,4 +197,57 @@ export const walletLink = createServerFn({ method: "POST" })
       console.error("google-wallet", e instanceof WalletError ? `${e.step} ${e.status}` : e);
       throw new Error("Google Wallet didn't take it. Try again in a minute.");
     }
+  });
+
+/**
+ * Admins only (Pedido 23): after a card's Wallet image is made or changes, update the passes of
+ * that card that customers already saved. Passes not saved yet are left alone. Read with the
+ * admin's own session (RLS lets admins see every purchase).
+ */
+export const walletRefreshCard = createServerFn({ method: "POST" })
+  .middleware([attachSupabaseAuth, requireSupabaseAuth])
+  .inputValidator((d: unknown): { cardId: string } => {
+    const id = (d as { cardId?: unknown } | null)?.cardId;
+    if (typeof id === "string" && UUID.test(id)) return { cardId: id };
+    throw new Error("Bad request.");
+  })
+  .handler(async ({ data, context }): Promise<{ updated: number }> => {
+    const { supabase, userId } = context;
+    if (!(await isAdmin(supabase, userId))) throw new Error("Admins only.");
+    const { data: purchases } = await supabase
+      .from("purchases")
+      .select("cert_code")
+      .eq("card_id", data.cardId);
+    if (!purchases?.length) return { updated: 0 };
+    const { issuerRaw, keyRaw } = secrets();
+    const issuerId = cleanIssuerId(issuerRaw);
+    const sa = readServiceAccount(keyRaw);
+    if (!issuerId || !sa) return { updated: 0 };
+    const { data: card } = await supabase
+      .from("cards")
+      .select("title, image_url, wallet_image_url")
+      .eq("id", data.cardId)
+      .maybeSingle();
+    const hero = card ? cardHero(card.wallet_image_url, card.image_url) : null;
+    if (!card || !hero) return { updated: 0 };
+    let updated = 0;
+    try {
+      for (const p of purchases)
+        if (
+          await patchCardHero(
+            sa,
+            cardObjectId(issuerId, p.cert_code),
+            hero,
+            displayTitle(card.title),
+          )
+        )
+          updated++;
+    } catch (e) {
+      console.error(
+        "google-wallet refresh",
+        e instanceof WalletError ? `${e.step} ${e.status}` : e,
+      );
+      throw new Error("Google Wallet didn't take the new image. Try again in a minute.");
+    }
+    return { updated };
   });

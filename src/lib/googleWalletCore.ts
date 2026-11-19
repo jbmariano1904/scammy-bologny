@@ -232,19 +232,58 @@ export type CardPassInput = {
   title: string;
   cardNumber: string | null;
   imageUrl: string | null;
+  /** Pedido 23: the 1032x336 PNG made for Wallet. Preferred over the photo. */
+  walletImageUrl?: string | null;
   since: string;
 };
+
+/** The hero image: the Wallet PNG, else the photo when it's JPG or PNG (Wallet won't take WebP). */
+export function cardHero(walletImageUrl: string | null | undefined, imageUrl: string | null) {
+  if (walletImageUrl) return walletImageUrl;
+  return imageUrl && /\.(jpe?g|png)(\?|$)/i.test(imageUrl) ? imageUrl : null;
+}
+
+/** The pass object id of a certificate — the same one walletLink saves. */
+export const cardObjectId = (issuerId: string, certCode: string) =>
+  `${issuerId}.cert-${safe(certCode)}`;
+
+/**
+ * Pedido 23: puts a new hero image on a pass that already exists, so whoever saved it sees the
+ * new photo without tapping again. A pass nobody saved yet (404) is left alone — it gets the
+ * image when it's first saved. Returns whether it updated one.
+ */
+export async function patchCardHero(
+  sa: ServiceAccount,
+  objectId: string,
+  hero: string,
+  title: string,
+): Promise<boolean> {
+  const token = await accessToken(sa);
+  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const url = `${API}/genericObject/${encodeURIComponent(objectId)}`;
+  const got = await fetch(url, { headers });
+  if (got.status === 404) return false;
+  if (!got.ok) throw new WalletError("genericObject.get", got.status);
+  const res = await fetch(url, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify({
+      heroImage: { sourceUri: { uri: hero }, contentDescription: ls(title) },
+    }),
+  });
+  if (!res.ok) throw new WalletError("genericObject.patch", res.status);
+  return true;
+}
 
 /** Only what the public certificate page already shows: the card, its photo and the date. */
 export function cardPass(i: CardPassInput) {
   const classId = `${i.issuerId}.scammy_card_in_collection`;
   const cert = `${i.siteUrl}/cert/${encodeURIComponent(i.certCode)}`;
-  // Wallet wants JPG or PNG; the few WebP photos go without a hero image.
-  const hero = i.imageUrl && /\.(jpe?g|png)(\?|$)/i.test(i.imageUrl) ? i.imageUrl : null;
+  const hero = cardHero(i.walletImageUrl, i.imageUrl);
   return {
     cls: { id: classId, ...template(["numbering", "certificate", "since"]) },
     obj: {
-      id: `${i.issuerId}.cert-${safe(i.certCode)}`,
+      id: cardObjectId(i.issuerId, i.certCode),
       classId,
       state: "ACTIVE",
       hexBackgroundColor: BACKGROUND,

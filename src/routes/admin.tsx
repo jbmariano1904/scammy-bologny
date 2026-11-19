@@ -66,7 +66,7 @@ import { SITE_URL } from "@/lib/site";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { BoxPreview } from "@/components/card/BoxArt";
-import { generateWalletImage, walletSources } from "@/lib/walletImage";
+import { generateWalletImage, refreshSavedPasses, walletSources } from "@/lib/walletImage";
 import { boxChase, boxMark } from "@/lib/boxArt";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndClear } from "@/lib/account";
@@ -2020,6 +2020,13 @@ async function walletImageOrWarn(card: Pick<Card, "id" | "image_url" | "extra_im
     toast.warning(
       `Saved — but the Google Wallet image couldn't be made (${e instanceof Error ? e.message : "unknown error"}). Try "Generate wallet images" in Site content.`,
     );
+    return;
+  }
+  try {
+    const n = await refreshSavedPasses(card.id);
+    if (n) toast.success(`Updated ${n} saved Google Wallet pass${n === 1 ? "" : "es"}`);
+  } catch {
+    toast.warning("Wallet image made — saved passes get it when the buyer taps the button again.");
   }
 }
 
