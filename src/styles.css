@@ -3662,34 +3662,23 @@
     color: var(--neon-bright);
   }
 
-  /* ═══ "Your club" — o seletor discreto (páginas de futebol e rodapé) ═══ */
-  .club-picker {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  .account-card-side .account-club {
+    margin-top: 18px;
+    max-width: 320px;
+  }
+
+  /* ═══ "Your club" em /football — de onde vem o clube: o perfil ═══ */
+  .club-note {
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
-  .club-picker select {
-    max-width: 220px;
-    padding: 6px 10px;
-    border: 1px solid var(--border);
-    border-radius: 9999px;
-    background: var(--card);
-    color: var(--foreground);
-    font: inherit;
-    letter-spacing: 0.08em;
-    transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  .club-note a {
+    color: var(--neon-bright);
+    transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .club-picker select:hover,
-  .club-picker select:focus-visible {
-    border-color: var(--neon);
-    outline: none;
-  }
-  .club-picker option {
-    background: var(--card);
+  .club-note a:hover {
     color: var(--foreground);
   }
 

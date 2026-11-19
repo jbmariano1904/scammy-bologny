@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   Outlet,
   Link,
@@ -10,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
 import { FluidBackground } from "@/components/FluidBackground";
+import { forgetOldClubPick } from "@/lib/myClub";
 import appCss from "../styles.css?url";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 
@@ -89,6 +91,7 @@ function RootComponent() {
   // and releases the GL context, so the two never compete for the GPU.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const fluidBackground = pathname !== "/";
+  useEffect(() => forgetOldClubPick(), []);
 
   return (
     <QueryClientProvider client={queryClient}>

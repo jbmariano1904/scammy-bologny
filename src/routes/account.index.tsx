@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount, useAccount, type Profile, PhotoCleanupError } from "@/lib/account";
 import { CollectorCard } from "@/components/account/CollectorCard";
 import { MakeCollectorCard } from "@/components/account/MakeCollectorCard";
+import { clubsFromCards } from "@/lib/myClub";
 import { downloadCollectorCard } from "@/lib/collectorCard";
 import { useQuery } from "@tanstack/react-query";
 import { PurchasePass } from "@/components/account/PurchasePass";
@@ -171,6 +172,7 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
             Edit card
           </button>
         </div>
+        <ClubField profile={profile} userId={userId} />
         <GoogleWalletButton
           userId={userId}
           pass={{ kind: "collector" }}
@@ -179,6 +181,46 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
         />
       </div>
     </section>
+  );
+}
+
+/**
+ * "Your club" on its own, without remaking the card: it orders the shop (homepage row, /football)
+ * and goes on the collector card and its Wallet pass.
+ */
+function ClubField({ profile, userId }: { profile: Profile; userId: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const { data: cards = [] } = useQuery(cardsQueryOptions());
+  const list = clubsFromCards(cards);
+  const clubs = profile.club && !list.includes(profile.club) ? [profile.club, ...list] : list;
+  return (
+    <label className="field account-club">
+      <span className="micro font-mono">Your club</span>
+      <select
+        value={profile.club ?? ""}
+        disabled={busy}
+        onChange={async (e) => {
+          setBusy(true);
+          const { error } = await supabase
+            .from("profiles")
+            .update({ club: e.target.value || null })
+            .eq("user_id", userId);
+          await qc.invalidateQueries({ queryKey: ["profile"] });
+          setBusy(false);
+          if (error) toast.error(error.message);
+          else toast.success("Club updated");
+        }}
+      >
+        <option value="">No club, just cards</option>
+        {clubs.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
+      <span className="note">Its cards show first in the shop while you&apos;re signed in.</span>
+    </label>
   );
 }
 

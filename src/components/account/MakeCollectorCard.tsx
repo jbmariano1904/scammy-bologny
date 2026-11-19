@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { cardsQueryOptions, cardTeams, normalise } from "@/lib/cards";
+import { cardsQueryOptions } from "@/lib/cards";
+import { clubsFromCards } from "@/lib/myClub";
 import type { Collects, Profile } from "@/lib/account";
 import { NAME_MAX, cleanHandle, handleProblem, nameProblem } from "@/lib/handle";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,17 +14,6 @@ const COLLECTS: { key: Collects; label: string }[] = [
   { key: "tcg", label: "TCG" },
   { key: "both", label: "Both" },
 ];
-
-/** Every club that appears on a card, one spelling each, A to Z. */
-function clubsFromCards(cards: { team: string; teams: string[] }[]): string[] {
-  const byKey = new Map<string, string>();
-  for (const c of cards)
-    for (const t of cardTeams(c)) {
-      const k = normalise(t);
-      if (k && !byKey.has(k)) byKey.set(k, t.trim());
-    }
-  return [...byKey.values()].sort((a, b) => a.localeCompare(b));
-}
 
 /**
  * "Make your collector card": the form on one side, the card updating live on the other (on

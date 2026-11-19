@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { SHOW_MYSTERY_PACKS } from "@/lib/site";
-import { ClubPicker } from "@/components/ClubPicker";
 
 const allNavLinks = [
   { to: "/benfica", label: "Benfica" },
@@ -66,8 +65,6 @@ export function Footer() {
           </div>
           <span>Verified by hand</span>
         </div>
-
-        <ClubPicker lazy className="pb-[14px]" />
 
         <p className="footer-disc">
           Independent collector and seller. All trademarks and card images belong to their

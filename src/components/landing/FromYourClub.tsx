@@ -6,7 +6,7 @@ import type { Card } from "@/lib/cards";
 import { isClubCard, useMyClub } from "@/lib/myClub";
 import { isFootballCard } from "@/lib/playerStats";
 
-/** Homepage row for visitors who picked a club. No club, or no cards from it: no row. */
+/** Homepage row for signed-in people with a club on their profile. No club, or no cards: no row. */
 export function FromYourClub({ cards }: { cards: Card[] }) {
   const club = useMyClub();
   const mine = cards.filter((c) => isFootballCard(c) && isClubCard(c, club));

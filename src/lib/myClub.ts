@@ -1,56 +1,31 @@
-import { useSyncExternalStore } from "react";
-import { availableCards, cardTeams, normalise, type Card } from "@/lib/cards";
-import { isFootballCard } from "@/lib/playerStats";
+import { cardTeams, normalise, type Card } from "@/lib/cards";
+import { useAccount } from "@/lib/account";
 
 /**
- * "My club": the visitor picks a club once and its cards come first. The choice lives in this
- * browser's localStorage and nowhere else — no account, nothing sent to us.
+ * "Your club": the club on the signed-in person's profile (profiles.club), picked when they make
+ * their collector card or in their account. Signed out, there's no club and no club ordering.
  */
-const KEY = "scammy:club";
-const CHANGED = "scammy:club-changed";
-
-function read(): string | null {
-  try {
-    return localStorage.getItem(KEY) || null;
-  } catch {
-    return null; // storage blocked: behave as if no club was picked
-  }
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(CHANGED, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(CHANGED, onChange);
-  };
-}
-
-export function setMyClub(club: string | null) {
-  try {
-    if (club) localStorage.setItem(KEY, club);
-    else localStorage.removeItem(KEY);
-  } catch {
-    // storage blocked: the pick just doesn't stick
-  }
-  window.dispatchEvent(new Event(CHANGED));
-}
-
-/** The picked club, or null. Always null on the server and on the first client render. */
 export function useMyClub(): string | null {
-  return useSyncExternalStore(subscribe, read, () => null);
+  return useAccount().profile?.club ?? null;
 }
 
-/** Clubs with at least one football card for sale, one spelling each, A to Z. */
-export function clubOptions(cards: Card[]): string[] {
-  const byKey = new Map<string, string>();
-  for (const card of availableCards(cards)) {
-    if (!isFootballCard(card)) continue;
-    for (const team of cardTeams(card)) {
-      const key = normalise(team);
-      if (key && !byKey.has(key)) byKey.set(key, team.trim());
-    }
+/** The old per-browser pick (before Pedido 22). Deleted on load, never copied to the profile. */
+export function forgetOldClubPick() {
+  try {
+    localStorage.removeItem("scammy:club");
+  } catch {
+    // storage blocked: nothing stored either
   }
+}
+
+/** Every club that appears on a card, one spelling each, A to Z. */
+export function clubsFromCards(cards: Pick<Card, "team" | "teams">[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const c of cards)
+    for (const t of cardTeams(c)) {
+      const k = normalise(t);
+      if (k && !byKey.has(k)) byKey.set(k, t.trim());
+    }
   return [...byKey.values()].sort((a, b) => a.localeCompare(b));
 }
 
