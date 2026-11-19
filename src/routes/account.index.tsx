@@ -5,7 +5,13 @@ import { Loader2, LogOut } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { supabase } from "@/integrations/supabase/client";
-import { deleteMyAccount, useAccount, type Profile, PhotoCleanupError } from "@/lib/account";
+import {
+  deleteMyAccount,
+  signOutAndClear,
+  useAccount,
+  type Profile,
+  PhotoCleanupError,
+} from "@/lib/account";
 import { CollectorCard } from "@/components/account/CollectorCard";
 import { MakeCollectorCard } from "@/components/account/MakeCollectorCard";
 import { clubsFromCards } from "@/lib/myClub";
@@ -92,7 +98,7 @@ function AccountPage() {
                 type="button"
                 className="act"
                 onClick={async () => {
-                  await supabase.auth.signOut();
+                  await signOutAndClear();
                   navigate({ to: "/" });
                 }}
               >

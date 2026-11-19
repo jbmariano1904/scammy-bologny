@@ -3,6 +3,7 @@ import { purgeMyCollection } from "@/lib/collection";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { SITE_URL } from "@/lib/site";
+import { setBundle } from "@/lib/bundle";
 
 /**
  * Collector accounts (Pedido 16). The admin's /auth stays separate: anyone signed in through
@@ -101,5 +102,47 @@ export async function deleteMyAccount(): Promise<void> {
   }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) throw new Error(error.message);
+  await signOutAndClear();
+}
+
+/**
+ * What belongs to the signed-in person in this browser: the bundle (and which account filled it).
+ * The other scammy:* keys aren't theirs — the vote code and the form timer belong to the browser.
+ */
+const BUNDLE_OWNER = "scammy:bundle-owner";
+
+export function clearPersonalData() {
+  setBundle([]);
+  try {
+    localStorage.removeItem(BUNDLE_OWNER);
+  } catch {
+    // storage blocked: nothing was kept either
+  }
+}
+
+/** The one way to sign out: clear what's theirs first, then end the session. */
+export async function signOutAndClear() {
+  clearPersonalData();
   await supabase.auth.signOut();
+}
+
+/**
+ * Mounted once, at the root. Signed out anywhere (another tab, another device, an expired
+ * session): clear. Signed in: a bundle filled under a different account starts empty; a guest's
+ * bundle (no owner) stays and becomes this account's.
+ */
+export function watchSession(): () => void {
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") return clearPersonalData();
+    const id = session?.user?.id;
+    if (!id) return;
+    try {
+      const owner = localStorage.getItem(BUNDLE_OWNER);
+      if (owner && owner !== id) setBundle([]);
+      localStorage.setItem(BUNDLE_OWNER, id);
+    } catch {
+      // storage blocked: no bundle kept either
+    }
+  });
+  return () => data.subscription.unsubscribe();
 }

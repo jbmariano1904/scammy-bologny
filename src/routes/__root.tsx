@@ -12,6 +12,7 @@ import { Toaster } from "sonner";
 
 import { FluidBackground } from "@/components/FluidBackground";
 import { forgetOldClubPick } from "@/lib/myClub";
+import { watchSession } from "@/lib/account";
 import appCss from "../styles.css?url";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 
@@ -91,7 +92,10 @@ function RootComponent() {
   // and releases the GL context, so the two never compete for the GPU.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const fluidBackground = pathname !== "/";
-  useEffect(() => forgetOldClubPick(), []);
+  useEffect(() => {
+    forgetOldClubPick();
+    return watchSession();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

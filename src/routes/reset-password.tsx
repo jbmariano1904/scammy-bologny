@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutAndClear } from "@/lib/account";
 
 export const Route = createFileRoute("/reset-password")({
   // `for=account`: a collector's reset link (from /account/forgot-password), not the admin's.
@@ -86,7 +87,7 @@ function ResetPasswordPage() {
       if (error) throw error;
       // End the recovery session so /auth shows the sign-in form instead of bouncing to /admin,
       // and the new password is proven by signing in with it.
-      await supabase.auth.signOut();
+      await signOutAndClear();
       toast.success("Password updated. Sign in with the new one.");
       navigate({ to: signInPath });
     } catch (err) {

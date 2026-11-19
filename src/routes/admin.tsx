@@ -68,6 +68,7 @@ import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats
 import { BoxPreview } from "@/components/card/BoxArt";
 import { boxChase, boxMark } from "@/lib/boxArt";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutAndClear } from "@/lib/account";
 import { useAuth } from "@/hooks/useAuth";
 import {
   displayTitle,
@@ -161,7 +162,7 @@ function AdminPage() {
           </p>
           <button
             onClick={async () => {
-              await supabase.auth.signOut();
+              await signOutAndClear();
               navigate({ to: "/auth" });
             }}
             className="admin-btn-ghost mt-6"
@@ -519,7 +520,7 @@ function AdminDashboard({ email }: { email: string }) {
   };
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await signOutAndClear();
     navigate({ to: "/" });
   };
 
