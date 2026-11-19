@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, ScanLine, X } from "lucide-react";
 import { QrCode } from "@/components/QrCode";
 import { SITE_URL } from "@/lib/site";
-import { displayTitle, type Card } from "@/lib/cards";
+import type { Card } from "@/lib/cards";
+import { loadViewer, makeViewer, type ModelViewerEl } from "@/lib/arViewer";
 
 /**
  * "View on your desk" (Pedido 24): the card's real-size .glb (cards.model_url) in the phone's own
@@ -11,34 +12,6 @@ import { displayTitle, type Card } from "@/lib/cards";
  * the tap. If AR can't start or is refused, a plain 3D viewer opens in a modal instead.
  * On a computer: a QR code to open the page on a phone.
  */
-type ModelViewerEl = HTMLElement & {
-  canActivateAR: boolean;
-  activateAR: () => Promise<void>;
-};
-
-const loadViewer = () => import("@google/model-viewer/dist/model-viewer.min.js");
-
-function makeViewer(card: Pick<Card, "model_url" | "title">, interactive: boolean) {
-  const mv = document.createElement("model-viewer") as ModelViewerEl;
-  mv.setAttribute("src", card.model_url!);
-  mv.setAttribute("alt", displayTitle(card.title));
-  mv.setAttribute("ar", "");
-  // Google's own viewer first: Chrome's WebXR placed the card tiny and floating (tested on Android).
-  mv.setAttribute("ar-modes", "scene-viewer quick-look webxr");
-  // Starts at real size (the .glb is in metres) but can be pinched bigger; Scene Viewer gets resizable=true.
-  mv.setAttribute("ar-scale", "auto");
-  mv.setAttribute("ar-placement", "floor");
-  mv.setAttribute("environment-image", "neutral");
-  mv.setAttribute("shadow-intensity", "1");
-  mv.setAttribute("loading", "eager"); // the hidden one is never "visible", so don't wait for it
-  if (interactive) {
-    mv.setAttribute("camera-controls", "");
-    mv.setAttribute("touch-action", "pan-y");
-    mv.setAttribute("camera-orbit", "20deg 80deg auto");
-  }
-  return mv;
-}
-
 /** Phones and tablets that have an AR viewer (Android, iOS / iPadOS). */
 function isArDevice() {
   const ua = navigator.userAgent;
@@ -62,6 +35,11 @@ export function DeskView({ card }: { card: Card }) {
   const holder = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const viewer = useRef<ModelViewerEl | null>(null);
+  // "Real size" or "Big (3×)": only on this page, never stored.
+  const [big, setBig] = useState(false);
+  useEffect(() => {
+    viewer.current?.setAttribute("scale", big ? "3 3 3" : "1 1 1");
+  }, [big, ready]);
 
   useEffect(() => {
     setDevice(isArDevice() ? "phone" : "desktop");
@@ -84,7 +62,9 @@ export function DeskView({ card }: { card: Card }) {
         .then(() => {
           if (!alive || !holder.current) return;
           const mv = makeViewer(card, false);
-          mv.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+          // Off-screen rather than transparent: in WebXR this element becomes the full-screen
+          // overlay over the camera, so it must stay visible and touchable then.
+          mv.style.cssText = "position:fixed;left:-200vw;top:0;width:2px;height:2px";
           mv.addEventListener("load", () => alive && setReady(true), { once: true });
           mv.addEventListener("error", () => alive && setFailed(true), { once: true });
           // Also covers the #model-viewer-no-ar-fallback return while the page stayed open.
@@ -157,7 +137,28 @@ export function DeskView({ card }: { card: Card }) {
           <ScanLine className="h-4 w-4" aria-hidden />
         )}
       </button>
-      <p className="desk-view-hint font-mono">Real size. Pinch to make it bigger.</p>
+      <div className="desk-size" role="radiogroup" aria-label="Size on your desk">
+        {[
+          { big: false, label: "Real size" },
+          { big: true, label: "Big (3×)" },
+        ].map((o) => (
+          <button
+            key={o.label}
+            type="button"
+            role="radio"
+            aria-checked={big === o.big}
+            onClick={() => setBig(o.big)}
+            className={`rounded-full border px-[15px] py-[9px] text-[10px] uppercase tracking-[0.14em] transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+              big === o.big
+                ? "border-[var(--neon)] bg-[oklch(0.58_0.24_25/0.12)] text-foreground shadow-[0_0_18px_oklch(0.58_0.24_25/0.18)]"
+                : "border-border text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="desk-view-hint font-mono">Real size is small — pick Big to see it up close.</p>
       <div ref={holder} aria-hidden />
       {modal && <DeskModal card={card} noAr={modal === "no-ar"} onClose={() => setModal(null)} />}
     </div>

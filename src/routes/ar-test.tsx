@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -8,6 +8,7 @@ import { ProtoWrap, CategoryHead } from "@/components/CategoryHeader";
 import { cardsQueryOptions } from "@/lib/cards";
 import { useAuth } from "@/hooks/useAuth";
 import { generateCardModel } from "@/lib/cardModel";
+import { loadViewer, makeViewer } from "@/lib/arViewer";
 
 /**
  * Hidden test page for "View on your desk" (Pedido 24): straight intent:// links into Scene
@@ -133,6 +134,7 @@ function ArTestPage() {
             </li>
           ))}
         </ol>
+        <WebXrOnly url={fixed} />
         {isAdmin && tomas && (
           <button
             type="button"
@@ -159,5 +161,41 @@ function ArTestPage() {
         )}
       </ProtoWrap>
     </PageShell>
+  );
+}
+
+/** E: the fixed model in a <model-viewer> with WebXR only — tap its own AR button. */
+function WebXrOnly({ url }: { url: string | null }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!url) return;
+    let alive = true;
+    void loadViewer().then(() => {
+      if (!alive || !box.current) return;
+      const mv = makeViewer(
+        { model_url: url, title: "Tomás Araújo (fixed, WebXR only)" },
+        true,
+        "webxr",
+      );
+      mv.style.cssText = "width:100%;height:100%;background:transparent";
+      box.current.replaceChildren(mv);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [url]);
+  return (
+    <section className="surface-glass mt-3 rounded-lg p-4">
+      <p className="display-font text-sm font-extrabold">E</p>
+      <p className="text-sm text-muted-foreground">
+        Tomás Araújo, fixed model — model-viewer with ar-modes=&quot;webxr&quot; only. Tap the AR
+        button in the corner of the viewer.
+      </p>
+      {url ? (
+        <div ref={box} className="mt-3 h-[320px] w-full" />
+      ) : (
+        <p className="mt-2 font-mono text-[11px] text-muted-foreground">No fixed model yet</p>
+      )}
+    </section>
   );
 }

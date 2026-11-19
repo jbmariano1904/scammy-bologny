@@ -3693,7 +3693,70 @@
     align-items: center;
     gap: 8px;
   }
+  .desk-size {
+    display: flex;
+    gap: 8px;
+  }
+  /* In AR (WebXR): over the camera, inside <model-viewer>. */
+  .desk-ar-prompt {
+    position: absolute;
+    left: 50%;
+    bottom: 18%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: oklch(0.08 0.005 20 / 0.72);
+    border: 1px solid oklch(0.58 0.24 25 / 0.35);
+    color: var(--foreground);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 14px;
+    text-align: center;
+    max-width: min(320px, 86vw);
+  }
+  .desk-ar-phone {
+    width: 26px;
+    height: 44px;
+    border: 2px solid var(--neon-bright);
+    border-radius: 6px;
+    box-shadow: 0 0 14px oklch(0.58 0.24 25 / 0.5);
+    animation: desk-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+  }
+  @keyframes desk-sweep {
+    from {
+      transform: translateX(-34px) rotate(-8deg);
+    }
+    to {
+      transform: translateX(34px) rotate(8deg);
+    }
+  }
+  .desk-ar-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    transform: translateX(-50%);
+    padding: 10px 16px;
+    border-radius: 9999px;
+    background: oklch(0.08 0.005 20 / 0.72);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    animation: desk-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .desk-ar-phone {
+      animation: none;
+    }
+  }
   .desk-view-hint {
+    text-align: center;
+    max-width: 320px;
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
