@@ -69,3 +69,29 @@ export const BoxLid = forwardRef<HTMLDivElement, { box: Parts; openT?: number }>
     </div>
   );
 });
+
+/**
+ * Admin preview: the box with its images, still and half open, exactly as the page draws it.
+ */
+export function BoxPreview({
+  box,
+  chase,
+  mark,
+}: {
+  box: Parts;
+  chase: Pick<Card, "image_url">[];
+  mark: ReactNode;
+}) {
+  return (
+    <div className="box-fiche box-preview" aria-label="Preview of the box animation, half open">
+      <div className="bviz">
+        <div className="boxobj" style={{ transform: "rotateX(6deg) rotateY(-14deg)" }}>
+          <span className="seal">Sealed</span>
+          <BoxPacks box={box} chase={chase} fanT={0.55} />
+          <BoxBody box={box} mark={mark} />
+          <BoxLid box={box} openT={0.5} />
+        </div>
+      </div>
+    </div>
+  );
+}

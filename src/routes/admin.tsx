@@ -65,6 +65,8 @@ import { AdminModal } from "@/components/admin/AdminModal";
 import { SITE_URL } from "@/lib/site";
 import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
+import { BoxPreview } from "@/components/card/BoxArt";
+import { boxChase, boxMark } from "@/lib/boxArt";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -1598,6 +1600,8 @@ function CardEditor({
             </div>
           )}
 
+          {isBox && <BoxAnimationFields form={form} set={set} />}
+
           {isPack && (
             <Field
               label="Guaranteed value (€)"
@@ -1964,6 +1968,56 @@ function TabBtn({
       <Icon className="h-4 w-4" />
       {children}
     </button>
+  );
+}
+
+/** Pedido 21: the images of the box-opening animation on the box's page, with a still preview. */
+const BOX_IMAGE_FIELDS = [
+  {
+    key: "box_lid_image",
+    label: "Lid",
+    hint: "Wide and low, about 4 : 1.1. Optional. Without it, the lid stays dark, like now.",
+  },
+  {
+    key: "box_front_image",
+    label: "Box front",
+    hint: "About 4 : 2.6. Optional. Without it, the front stays dark with the brand mark, like now.",
+  },
+  {
+    key: "box_pack_image",
+    label: "Pack",
+    hint: "Upright, 2 : 3. Optional. Without it, the box's chase cards fly out instead.",
+  },
+] as const;
+
+function BoxAnimationFields({
+  form,
+  set,
+}: {
+  form: CardForm;
+  set: <K extends keyof CardForm>(k: K, v: CardForm[K]) => void;
+}) {
+  const { data: cards = [] } = useQuery(cardsQueryOptions());
+  const chase = boxChase(cards, { id: form.id ?? "", collection: form.collection });
+  return (
+    <fieldset className="space-y-4 rounded-md border border-border p-4">
+      <legend className="display-font px-2 text-[10px] uppercase tracking-[0.4em] text-neon">
+        Box animation
+      </legend>
+      <div className="grid gap-4">
+        {BOX_IMAGE_FIELDS.map((f) => (
+          <Field key={f.key} label={f.label} hint={f.hint}>
+            <ImageUploader value={form[f.key] ?? ""} onChange={(v) => set(f.key, v || null)} />
+          </Field>
+        ))}
+      </div>
+      <div>
+        <p className="display-font mb-2 text-[10px] uppercase tracking-[0.4em] text-muted-foreground">
+          Preview · half open
+        </p>
+        <BoxPreview box={form} chase={chase} mark={boxMark(form)} />
+      </div>
+    </fieldset>
   );
 }
 

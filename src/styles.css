@@ -1917,6 +1917,17 @@
     transform: scale(2.4);
     filter: brightness(0.3);
   }
+  /* The still lid is half raised and tilted; lift the seal in 3D so it stays in front of it. */
+  .box-preview .seal {
+    transform: translateZ(40px);
+  }
+  .box-preview .bviz {
+    height: 280px;
+  }
+  .box-preview .boxobj {
+    width: min(220px, 60vw);
+    cursor: default;
+  }
   .box-fiche .bpanel {
     position: relative;
     height: 100vh;
