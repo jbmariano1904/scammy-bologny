@@ -3682,6 +3682,82 @@
     color: var(--foreground);
   }
 
+  /* ═══ "View on your desk" (Pedido 24) ═══ */
+  .desk-view {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+  }
+  .desk-view-qr {
+    max-width: 420px;
+    margin-inline: auto;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+  }
+  .desk-view-qr .qr {
+    width: 84px;
+    height: 84px;
+    flex: none;
+    border-radius: 6px;
+  }
+  .desk-view-qr p {
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .desk-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background:
+      radial-gradient(60% 50% at 50% 45%, oklch(0.58 0.24 25 / 0.14), transparent 70%),
+      var(--background);
+    display: flex;
+    flex-direction: column;
+    animation: desk-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .desk-modal-stage {
+    flex: 1;
+    min-height: 0;
+  }
+  .desk-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: oklch(0.12 0.008 20 / 0.8);
+    color: var(--foreground);
+    transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .desk-modal-close:hover {
+    border-color: var(--neon);
+  }
+  .desk-modal-hint {
+    text-align: center;
+    padding: 0 16px 22px;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  @keyframes desk-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .desk-modal {
+      animation: none;
+    }
+  }
+
   /* Estado "Sold" na página de uma carta vendida, no lugar do preço e do botão de compra. */
   .sold-state {
     display: flex;

@@ -18,6 +18,7 @@ import {
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
 import { CardInspect, CardLoupe } from "@/components/card/CardLoupe";
+import { DeskView } from "@/components/card/DeskView";
 import { CardPriceComps } from "@/components/card/CardPriceComps";
 import { SoldState } from "@/components/card/SoldState";
 import { MakeOffer } from "@/components/card/MakeOffer";
@@ -72,6 +73,12 @@ export function CardFiche({
       {!diving && (
         <section className="sec" style={{ borderTop: "none", paddingTop: 34 }}>
           <CardLoupe card={card} />
+          <DeskView card={card} />
+        </section>
+      )}
+      {diving && card.model_url && (
+        <section className="sec" style={{ borderTop: "none", paddingTop: 0 }}>
+          <DeskView card={card} />
         </section>
       )}
 
