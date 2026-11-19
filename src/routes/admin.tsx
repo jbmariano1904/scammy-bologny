@@ -67,6 +67,7 @@ import { extractAccentColor } from "@/lib/extractAccentColor";
 import { CARD_FORMATS, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
 import { BoxPreview } from "@/components/card/BoxArt";
 import { generateWalletImage, refreshSavedPasses, walletSources } from "@/lib/walletImage";
+import { canHaveModel, generateCardModel, modelSources } from "@/lib/cardModel";
 import { boxChase, boxMark } from "@/lib/boxArt";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndClear } from "@/lib/account";
@@ -221,6 +222,7 @@ const emptyForm: CardForm = {
   box_front_image: null,
   box_pack_image: null,
   wallet_image_url: null,
+  model_url: null,
   guaranteed_value: null,
   price: 0,
   image_url: "",
@@ -389,6 +391,10 @@ function AdminDashboard({ email }: { email: string }) {
       delete (payload as Partial<typeof payload>).wallet_image_url;
       if (stored && photosChanged && stored.wallet_image_url)
         (payload as Partial<Card>).wallet_image_url = null;
+      // 3D model (Pedido 24): same rule, from the vault's photos, the format and the orientation.
+      const modelChanged = !stored || modelSources(stored) !== modelSources(payload);
+      delete (payload as Partial<typeof payload>).model_url;
+      if (stored && modelChanged && stored.model_url) (payload as Partial<Card>).model_url = null;
       let savedId = form.id;
       if (form.id) {
         const { error } = await supabase
@@ -409,6 +415,8 @@ function AdminDashboard({ email }: { email: string }) {
       }
       if (savedId && photosChanged && payload.image_url)
         await walletImageOrWarn({ ...payload, id: savedId });
+      if (savedId && modelChanged && canHaveModel(payload))
+        await cardModelOrWarn({ ...payload, id: savedId });
     },
     onSuccess: (_data, form) => {
       qc.invalidateQueries({ queryKey: ["cards"] });
@@ -2013,6 +2021,17 @@ const BOX_IMAGE_FIELDS = [
 ] as const;
 
 /** Makes the card's Wallet image; a failure never blocks the save, it's a warning toast. */
+/** Makes the card's 3D model; a failure never blocks the save, it's a warning toast. */
+async function cardModelOrWarn(card: Parameters<typeof generateCardModel>[0]) {
+  try {
+    await generateCardModel(card);
+  } catch (e) {
+    toast.warning(
+      `Saved — but the 3D model couldn't be made (${e instanceof Error ? e.message : "unknown error"}). Try "Generate 3D models" in Site content.`,
+    );
+  }
+}
+
 async function walletImageOrWarn(card: Pick<Card, "id" | "image_url" | "extra_images">) {
   try {
     await generateWalletImage(card);

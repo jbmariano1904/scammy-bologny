@@ -428,6 +428,7 @@ export type Database = {
       }
       cards: {
         Row: {
+          model_url: string | null
           wallet_image_url: string | null
           box_lid_image: string | null
           box_front_image: string | null
@@ -496,6 +497,7 @@ export type Database = {
           vinted_url: string | null
         }
         Insert: {
+          model_url?: string | null
           wallet_image_url?: string | null
           box_lid_image?: string | null
           box_front_image?: string | null
@@ -564,6 +566,7 @@ export type Database = {
           vinted_url?: string | null
         }
         Update: {
+          model_url?: string | null
           wallet_image_url?: string | null
           box_lid_image?: string | null
           box_front_image?: string | null

@@ -86,6 +86,8 @@ export type Card = {
   box_pack_image: string | null;
   /** Pedido 23: a 1032x812 PNG of the card for the Google Wallet pass. Null = not made yet. */
   wallet_image_url: string | null;
+  /** Pedido 24: the card's 3D model (.glb, real size) for "View on your desk". Null = none yet. */
+  model_url: string | null;
   /** Mystery packs only: the minimum market value of the pieces in a pack. Null = not set, and
    * the guarantee block simply doesn't render — never a placeholder number. */
   guaranteed_value: number | null;
@@ -334,6 +336,7 @@ async function fetchAllCards(): Promise<Card[]> {
       box_front_image: partial.box_front_image ?? null,
       box_pack_image: partial.box_pack_image ?? null,
       wallet_image_url: partial.wallet_image_url ?? null,
+      model_url: partial.model_url ?? null,
       guaranteed_value: partial.guaranteed_value ?? null,
       scan_front_url: partial.scan_front_url ?? null,
       scan_back_url: partial.scan_back_url ?? null,

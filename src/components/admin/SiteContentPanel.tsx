@@ -6,7 +6,8 @@ import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { ImageUploader } from "@/components/ImageUploader";
 import { saveSiteSetting, siteSettingsQueryOptions, type SiteSettings } from "@/lib/siteSettings";
 import { cleanLevels } from "@/lib/levels";
-import { cardsQueryOptions, displayTitle } from "@/lib/cards";
+import { cardsQueryOptions, displayTitle, type Card } from "@/lib/cards";
+import { canHaveModel, generateCardModel } from "@/lib/cardModel";
 import { generateWalletImage, refreshSavedPasses } from "@/lib/walletImage";
 
 const inputCls =
@@ -996,27 +997,66 @@ export function SiteContentPanel() {
  * every card's again (after a confirm), e.g. when the drawing changes.
  */
 function WalletImagesBatch() {
+  return (
+    <GenerateBatch
+      noun="wallet images"
+      eligible={(c) => !!c.image_url}
+      isMissing={(c) => !c.wallet_image_url}
+      make={async (c) => {
+        await generateWalletImage(c);
+        await refreshSavedPasses(c.id).catch(() => 0);
+      }}
+      confirmNote="Passes already saved get the new one."
+    />
+  );
+}
+
+/** "Generate 3D models" (Pedido 24): the AR model of every card (boxes excluded). */
+function CardModelsBatch() {
+  return (
+    <GenerateBatch
+      noun="3D models"
+      eligible={canHaveModel}
+      isMissing={(c) => !c.model_url}
+      make={(c) => generateCardModel(c).then(() => undefined)}
+    />
+  );
+}
+
+/** Makes what's missing, or everything again (after a confirm), one card at a time. */
+function GenerateBatch({
+  noun,
+  eligible,
+  isMissing,
+  make,
+  confirmNote = "",
+}: {
+  noun: string;
+  eligible: (c: Card) => boolean;
+  isMissing: (c: Card) => boolean;
+  make: (c: Card) => Promise<void>;
+  confirmNote?: string;
+}) {
   const qc = useQueryClient();
   const { data: cards = [] } = useQuery(cardsQueryOptions());
-  const withPhoto = cards.filter((c) => c.image_url);
-  const missing = withPhoto.filter((c) => !c.wallet_image_url);
+  const all = cards.filter(eligible);
+  const missing = all.filter(isMissing);
   const [run, setRun] = useState<{ done: number; total: number; failed: string[] } | null>(null);
   const busy = !!run && run.done < run.total;
-  const start = async (todo: typeof cards) => {
+  const start = async (todo: Card[]) => {
     const failed: string[] = [];
     setRun({ done: 0, total: todo.length, failed });
     for (const [i, card] of todo.entries()) {
       try {
-        await generateWalletImage(card);
-        await refreshSavedPasses(card.id).catch(() => 0);
+        await make(card);
       } catch {
         failed.push(displayTitle(card.title));
       }
       setRun({ done: i + 1, total: todo.length, failed: [...failed] });
     }
     await qc.invalidateQueries({ queryKey: ["cards"] });
-    if (failed.length) toast.warning(`${failed.length} wallet image(s) couldn't be made.`);
-    else toast.success("Wallet images ready");
+    if (failed.length) toast.warning(`${failed.length} of the ${noun} couldn't be made.`);
+    else toast.success(`${noun[0].toUpperCase()}${noun.slice(1)} ready`);
   };
   const btn =
     "rounded-md border border-border px-3 py-2 text-xs hover:border-[var(--neon)] hover:text-neon disabled:opacity-50";
@@ -1032,21 +1072,22 @@ function WalletImagesBatch() {
           {busy
             ? `Generating… ${run.done} / ${run.total}`
             : missing.length
-              ? `Generate wallet images (${missing.length} missing)`
-              : "Wallet images: all done"}
+              ? `Generate ${noun} (${missing.length} missing)`
+              : `${noun[0].toUpperCase()}${noun.slice(1)}: all done`}
         </button>
         <button
           type="button"
           onClick={() => {
             if (
               window.confirm(
-                `Make the wallet image again for all ${withPhoto.length} cards? Passes already saved get the new one.`,
+                `Make the ${noun} again for all ${all.length} cards? ${confirmNote}`.trim(),
               )
             )
-              void start(withPhoto);
+              void start(all);
           }}
-          disabled={busy || withPhoto.length === 0}
+          disabled={busy || all.length === 0}
           className={btn}
+          aria-label={`Regenerate all ${noun}`}
         >
           Regenerate all
         </button>
@@ -1056,6 +1097,7 @@ function WalletImagesBatch() {
           <div
             className="h-1.5 overflow-hidden rounded-full bg-border"
             role="progressbar"
+            aria-label={`Making ${noun}`}
             aria-valuemin={0}
             aria-valuemax={run.total}
             aria-valuenow={run.done}
@@ -1117,6 +1159,7 @@ function WalletCheck() {
         {busy ? "Checking…" : "Check setup"}
       </button>
       <WalletImagesBatch />
+      <CardModelsBatch />
       {rows && (
         <ul className="mt-2 space-y-1 font-mono text-[11px]">
           {rows.map(([label, v]) => (
