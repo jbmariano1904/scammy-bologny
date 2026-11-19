@@ -23,8 +23,10 @@ function makeViewer(card: Pick<Card, "model_url" | "title">, interactive: boolea
   mv.setAttribute("src", card.model_url!);
   mv.setAttribute("alt", displayTitle(card.title));
   mv.setAttribute("ar", "");
-  mv.setAttribute("ar-modes", "webxr scene-viewer quick-look");
-  mv.setAttribute("ar-scale", "fixed"); // real size, never resized to fit
+  // Google's own viewer first: Chrome's WebXR placed the card tiny and floating (tested on Android).
+  mv.setAttribute("ar-modes", "scene-viewer quick-look webxr");
+  // Starts at real size (the .glb is in metres) but can be pinched bigger; Scene Viewer gets resizable=true.
+  mv.setAttribute("ar-scale", "auto");
   mv.setAttribute("ar-placement", "floor");
   mv.setAttribute("environment-image", "neutral");
   mv.setAttribute("shadow-intensity", "1");
@@ -104,6 +106,7 @@ export function DeskView({ card }: { card: Card }) {
           <ScanLine className="h-4 w-4" aria-hidden />
         )}
       </button>
+      <p className="desk-view-hint font-mono">Real size. Pinch to make it bigger.</p>
       <div ref={holder} aria-hidden />
       {modal && <DeskModal card={card} onClose={() => setModal(false)} />}
     </div>
