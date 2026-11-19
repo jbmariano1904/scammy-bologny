@@ -44,8 +44,10 @@ export const Route = createFileRoute("/privacy")({
  *   - localStorage          → lote (limpo ao sair da conta), hora do último envio de formulário;
  *                              o clube favorito vive no perfil (profiles.club), não no browser
  *   - card_views/card_clicks → src/lib/tracking.ts (sem IP nem identificador de pessoa)
- *   - "View on your desk"    → a câmara só no visor AR do telemóvel (Scene Viewer / Quick Look);
- *                              nada da câmara nos chega; sem contagem de uso (DeskView.tsx)
+ *   - "View in 3D"           → o modelo 3D na própria página, nada sobre a pessoa; no
+ *                              "Try on your desk" (AR) a câmara só no visor AR do telemóvel
+ *                              (WebXR / Scene Viewer / Quick Look); nada da câmara nos chega;
+ *                              sem contagem de uso (DeskView.tsx)
  *   - sessionStorage         → intro do vault (VaultExperience.tsx)
  *   - localStorage           → sessão de quem entra na conta (supabase-js)
  *   - __cf_bm                → cookie da Cloudflare, posto pelo alojamento e pela base de dados
@@ -361,11 +363,12 @@ function PrivacyPage() {
       </p>
       <p>Both of these rely on our legitimate interest in knowing how the catalogue is used.</p>
 
-      <h3>&quot;View on your desk&quot;</h3>
+      <h3>&quot;View in 3D&quot;</h3>
       <p>
-        If you use &quot;View on your desk&quot;, your phone&apos;s camera is used by your
-        phone&apos;s own AR viewer to place the card on your desk. Nothing from the camera is sent
-        to us.
+        &quot;View in 3D&quot; shows the card&apos;s 3D model right on the page. It doesn&apos;t use
+        anything about you. If you tap &quot;Try on your desk&quot;, your phone&apos;s camera is
+        used by your phone&apos;s own AR viewer to place the card on your desk. Nothing from the
+        camera is sent to us.
       </p>
 
       <h3>What our providers see</h3>
@@ -432,14 +435,14 @@ function PrivacyPage() {
           the cookie above.
         </li>
         <li>
-          <strong>Google</strong> — only if you add a pass to Google Wallet or use &quot;View on
-          your desk&quot; on Android. Google receives that pass&apos;s details and keeps the pass in
-          your Google account, under its own{" "}
+          <strong>Google</strong> — only if you add a pass to Google Wallet or use &quot;Try on your
+          desk&quot; on Android. Google receives that pass&apos;s details and keeps the pass in your
+          Google account, under its own{" "}
           <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
             privacy policy
           </a>
-          , and, if you use &quot;View on your desk&quot; on Android, Google&apos;s AR viewer loads
-          the card&apos;s 3D model.
+          , and, if you use &quot;Try on your desk&quot; on Android, Google&apos;s AR viewer may
+          load the card&apos;s 3D model.
         </li>
         <li>
           <strong>Vinted</strong> — purchases happen there, not here. The same goes for every link
