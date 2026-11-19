@@ -1892,6 +1892,31 @@
       transparent 60%
     );
   }
+  /* Pedido 21: images from the admin, laid over the gradient (which shows until they load).
+     The ::after shine paints after the image, so it stays on top; the Sealed seal is z-index 8. */
+  .box-fiche .bimg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: inherit;
+    pointer-events: none;
+    user-select: none;
+  }
+  .box-fiche .pk.has-img {
+    overflow: hidden;
+  }
+  /* Chase cards come out instead of packs: card proportion (63 : 88). */
+  .box-fiche .pk.is-chase {
+    aspect-ratio: 63 / 88;
+  }
+  /* No pack image and no chase: a darkened crop of the middle of the box front. */
+  .box-fiche .pk.is-front .bimg {
+    transform: scale(2.4);
+    filter: brightness(0.3);
+  }
   .box-fiche .bpanel {
     position: relative;
     height: 100vh;

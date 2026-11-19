@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CardDive } from "@/components/card/CardDive";
 import { BoxFiche } from "@/components/card/BoxFiche";
+import { boxChase } from "@/lib/boxArt";
 import { MysteryFiche } from "@/components/card/MysteryFiche";
 import { CardFiche } from "@/components/card/CardFiche";
 import {
@@ -173,12 +174,7 @@ function CardPage() {
   const isPack = card.category === "mystery-packs";
   const diving = card.dive_enabled && card.focal_points.length > 0;
   // Chase pieces: the most expensive cards we actually have from the same set as this box.
-  const chasePieces = isBox
-    ? availableCards(allCards)
-        .filter((c) => c.id !== card.id && !!card.collection && c.collection === card.collection)
-        .sort((a, b) => b.price - a.price)
-        .slice(0, 6)
-    : [];
+  const chasePieces = isBox ? boxChase(allCards, card) : [];
   // Recent pulls: cards genuinely marked sold, newest first, with their real sale date.
   const recentPulls = isPack ? recentlySold(allCards, 6) : [];
 

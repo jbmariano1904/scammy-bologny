@@ -5,18 +5,12 @@ import { isBuyable, displayTitle, cardLink, cardQuantity, type Card } from "@/li
 import { SoldState } from "@/components/card/SoldState";
 import { trackVintedClick } from "@/lib/tracking";
 import { ThumbImg } from "@/components/ThumbImg";
+import { BoxBody, BoxLid, BoxPacks } from "@/components/card/BoxArt";
+import { boxMark, lidTransform, packTransform } from "@/lib/boxArt";
 
-const PACK_COUNT = 9;
 const DAMPING = 0.12;
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-
-/** "2024 Topps Total Football" -> "TOPPS", for the outlined mark on the box face. */
-function boxMark(card: Card): string {
-  const source = (card.collection || card.subcategory || "").replace(/\d+([/-]\d+)?/g, " ");
-  const word = source.split(/\s+/).find((w) => w.length > 3);
-  return (word || "SEALED").toUpperCase().slice(0, 10);
-}
 
 type Step = { key: string; title: string; body: React.ReactNode };
 
@@ -178,19 +172,15 @@ export function BoxFiche({ card, chase }: { card: Card; chase: Card[] }) {
       // 0–0.33 lifts the lid · 0.18–0.6 fans the packs out · after 0.62 the box pulls back
       const openT = ease(Math.min(1, cur / 0.33));
       if (lidRef.current) {
-        lidRef.current.style.transform = `translateY(${-openT * 86}%) rotateX(${-openT * 58}deg)`;
+        lidRef.current.style.transform = lidTransform(openT);
         lidRef.current.style.opacity = String(1 - openT * 0.35);
       }
 
       const fanT = ease(Math.min(1, Math.max(0, (cur - 0.18) / 0.42)));
-      const mid = (PACK_COUNT - 1) / 2;
       packs.forEach((node, i) => {
-        const off = i - mid;
         const el = node as HTMLElement;
         el.style.opacity = String(fanT);
-        el.style.transform =
-          `translate(calc(-50% + ${off * fanT * 30}px), ${-fanT * 36 - Math.abs(off) * fanT * 3}px) ` +
-          `rotate(${off * fanT * 7}deg) scale(${0.7 + fanT * 0.3})`;
+        el.style.transform = packTransform(i, fanT);
       });
 
       const back = ease(Math.max(0, (cur - 0.62) / 0.38));
@@ -257,15 +247,9 @@ export function BoxFiche({ card, chase }: { card: Card; chase: Card[] }) {
               onPointerCancel={onPointerUp}
             >
               <span className="seal">Sealed</span>
-              <div ref={packsRef} className="packs">
-                {Array.from({ length: PACK_COUNT }).map((_, i) => (
-                  <div key={i} className="pk" />
-                ))}
-              </div>
-              <div className="body">
-                <span className="mk">{boxMark(card)}</span>
-              </div>
-              <div ref={lidRef} className="lid" />
+              <BoxPacks ref={packsRef} box={card} chase={chase} />
+              <BoxBody box={card} mark={boxMark(card)} />
+              <BoxLid ref={lidRef} box={card} />
             </div>
 
             <div className="bdepth">
