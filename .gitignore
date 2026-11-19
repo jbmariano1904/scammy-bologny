@@ -44,3 +44,6 @@ comparisons/
 # Artefactos do Playwright MCP (snapshots, logs de consola)
 .playwright-mcp/
 
+
+# Local test images (Pedido 21)
+.test-fixtures/
