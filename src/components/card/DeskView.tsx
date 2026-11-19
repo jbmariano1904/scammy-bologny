@@ -1,18 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, ScanLine, X } from "lucide-react";
-import { QrCode } from "@/components/QrCode";
-import { SITE_URL } from "@/lib/site";
+import { Box, Loader2, ScanLine, X } from "lucide-react";
 import type { Card } from "@/lib/cards";
-import { loadViewer, makeViewer, type ModelViewerEl } from "@/lib/arViewer";
+import {
+  BACK_ORBIT,
+  FRONT_ORBIT,
+  loadViewer,
+  makeViewer,
+  setStandVisible,
+  type ModelViewerEl,
+} from "@/lib/arViewer";
 
 /**
- * "View on your desk" (Pedido 24): the card's real-size .glb (cards.model_url) in the phone's own
- * AR viewer — Scene Viewer / WebXR on Android, Quick Look on iPhone (model-viewer makes the .usdz
- * from the .glb itself). model-viewer (its bundled build, with its own three) is only loaded on
- * the tap. If AR can't start or is refused, a plain 3D viewer opens in a modal instead.
- * On a computer: a QR code to open the page on a phone.
+ * "View in 3D" (Pedido 24): the card's real-size .glb (cards.model_url) in a full-screen viewer —
+ * turn it with a finger or the mouse, Front / Back to flip to each face. model-viewer (its bundled
+ * build) only loads when the viewer opens. On phones with AR, "Try on your desk (beta)" opens it
+ * in AR from the same, already loaded viewer, with the acrylic stand shown.
  */
-/** Phones and tablets that have an AR viewer (Android, iOS / iPadOS). */
+const pill = (on: boolean) =>
+  `rounded-full border px-[15px] py-[9px] text-[10px] uppercase tracking-[0.14em] transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+    on
+      ? "border-[var(--neon)] bg-[oklch(0.58_0.24_25/0.12)] text-foreground shadow-[0_0_18px_oklch(0.58_0.24_25/0.18)]"
+      : "border-border text-muted-foreground hover:text-foreground"
+  }`;
+
+/** Phones and tablets with an AR viewer (Android, iOS / iPadOS). */
 function isArDevice() {
   const ua = navigator.userAgent;
   return (
@@ -21,183 +32,152 @@ function isArDevice() {
 }
 
 export function DeskView({ card }: { card: Card }) {
-  // null until mounted, so the server and the first client render agree.
-  const [device, setDevice] = useState<"phone" | "desktop" | null>(null);
-  // The hidden viewer is prepared ahead of the tap: Chrome only follows the intent:// hand-off
-  // to Scene Viewer inside the tap's user activation, so the tap itself must not wait for
-  // anything (no import, no model download) before calling activateAR().
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false); // the model or the viewer didn't load
-  // Tapped before it was ready: spinner, then "Tap again to open" — AR never opens outside a tap.
-  const [waiting, setWaiting] = useState(false);
-  // The 3D viewer instead; "no-ar" adds "AR isn't available on this phone."
-  const [modal, setModal] = useState<null | "viewer" | "no-ar">(null);
-  const holder = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const viewer = useRef<ModelViewerEl | null>(null);
-  // "Real size" or "Big (3×)": only on this page, never stored.
-  const [big, setBig] = useState(false);
-  useEffect(() => {
-    viewer.current?.setAttribute("scale", big ? "3 3 3" : "1 1 1");
-  }, [big, ready]);
-
-  useEffect(() => {
-    setDevice(isArDevice() ? "phone" : "desktop");
-    // Scene Viewer missing (no ARCore): Chrome comes back to the page with this hash. If the page
-    // was reloaded on the way back, model-viewer isn't there to report it, so we read it here.
-    if (window.location.hash === "#model-viewer-no-ar-fallback") {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-      setModal("no-ar");
-    }
-  }, []);
-
-  useEffect(() => {
-    if (device !== "phone" || !card.model_url) return;
-    let started = false;
-    let alive = true;
-    const prepare = () => {
-      if (started) return;
-      started = true;
-      void loadViewer()
-        .then(() => {
-          if (!alive || !holder.current) return;
-          const mv = makeViewer(card, false);
-          // Off-screen rather than transparent: in WebXR this element becomes the full-screen
-          // overlay over the camera, so it must stay visible and touchable then.
-          mv.style.cssText = "position:fixed;left:-200vw;top:0;width:2px;height:2px";
-          mv.addEventListener("load", () => alive && setReady(true), { once: true });
-          mv.addEventListener("error", () => alive && setFailed(true), { once: true });
-          // Also covers the #model-viewer-no-ar-fallback return while the page stayed open.
-          mv.addEventListener("ar-status", (e) => {
-            if ((e as CustomEvent<{ status: string }>).detail.status === "failed")
-              setModal("no-ar");
-          });
-          holder.current.replaceChildren(mv);
-          viewer.current = mv;
-        })
-        .catch(() => alive && setFailed(true));
-    };
-    // Whichever comes first: the page going idle, or the button scrolling into view.
-    const hasIdle = typeof window.requestIdleCallback === "function";
-    const idle = hasIdle
-      ? window.requestIdleCallback(prepare, { timeout: 4000 })
-      : setTimeout(prepare, 2000);
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) prepare();
-    });
-    if (button.current) io.observe(button.current);
-    return () => {
-      alive = false;
-      io.disconnect();
-      if (hasIdle) window.cancelIdleCallback(idle as number);
-      else clearTimeout(idle);
-      viewer.current = null;
-      setReady(false);
-      setFailed(false);
-      setWaiting(false);
-    };
-  }, [device, card]);
-
-  if (!card.model_url || !device) return null;
-
-  // Synchronous on purpose: activateAR() is called straight from the tap, nothing awaited first.
-  const open = () => {
-    const mv = viewer.current;
-    if (failed) return setModal("viewer");
-    if (!ready || !mv) return setWaiting(true);
-    setWaiting(false);
-    if (!mv.canActivateAR) return setModal("no-ar");
-    mv.activateAR().catch(() => setModal("no-ar"));
-  };
-  const busy = waiting && !ready && !failed;
-  const label = waiting && ready ? "Tap again to open" : "View on your desk";
-
-  if (device === "desktop") {
-    return (
-      <div className="desk-view desk-view-qr surface-glass">
-        <QrCode value={`${SITE_URL}/card/${card.slug}`} label="QR code for this card's page" />
-        <p>Open this page on your phone to see the card on your desk.</p>
-      </div>
-    );
-  }
-
+  const [open, setOpen] = useState(false);
+  if (!card.model_url) return null;
   return (
     <div className="desk-view">
       <button
-        ref={button}
         type="button"
         className="btn-outline-neon inline-flex items-center gap-2 rounded-md px-6 py-3.5 font-semibold"
-        onClick={open}
-        aria-busy={busy}
+        onClick={() => setOpen(true)}
       >
-        {label}
-        {busy ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        ) : (
-          <ScanLine className="h-4 w-4" aria-hidden />
-        )}
+        View in 3D
+        <Box className="h-4 w-4" aria-hidden />
       </button>
-      <div className="desk-size" role="radiogroup" aria-label="Size on your desk">
-        {[
-          { big: false, label: "Real size" },
-          { big: true, label: "Big (3×)" },
-        ].map((o) => (
-          <button
-            key={o.label}
-            type="button"
-            role="radio"
-            aria-checked={big === o.big}
-            onClick={() => setBig(o.big)}
-            className={`rounded-full border px-[15px] py-[9px] text-[10px] uppercase tracking-[0.14em] transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-              big === o.big
-                ? "border-[var(--neon)] bg-[oklch(0.58_0.24_25/0.12)] text-foreground shadow-[0_0_18px_oklch(0.58_0.24_25/0.18)]"
-                : "border-border text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-      <p className="desk-view-hint font-mono">Real size is small — pick Big to see it up close.</p>
-      <div ref={holder} aria-hidden />
-      {modal && <DeskModal card={card} noAr={modal === "no-ar"} onClose={() => setModal(null)} />}
+      {open && <Viewer3D card={card} onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
-/** The fallback: the card in 3D, turned with a finger; model-viewer's own AR button if it has one. */
-function DeskModal({ card, noAr, onClose }: { card: Card; noAr: boolean; onClose: () => void }) {
+function Viewer3D({ card, onClose }: { card: Card; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const viewer = useRef<ModelViewerEl | null>(null);
+  const [ready, setReady] = useState(false);
+  const [face, setFace] = useState<"front" | "back">("front");
+  const [canAr, setCanAr] = useState(false);
+  const [big, setBig] = useState(false);
+  const [noAr, setNoAr] = useState(false);
+  // Read through a ref: a new onClose from a parent re-render mustn't rebuild the viewer.
+  const close = useRef(onClose);
+  close.current = onClose;
+
   useEffect(() => {
     let alive = true;
     void loadViewer().then(() => {
       if (!alive || !box.current) return;
-      const mv = makeViewer(card, true);
+      const mv = makeViewer(card);
       mv.style.cssText = "width:100%;height:100%;background:transparent";
+      mv.addEventListener(
+        "load",
+        () => {
+          if (!alive) return;
+          setStandVisible(mv, false); // the stand is for AR only
+          setReady(true);
+          setCanAr(isArDevice() && mv.canActivateAR);
+        },
+        { once: true },
+      );
+      mv.addEventListener("ar-status", (e) => {
+        const status = (e as CustomEvent<{ status: string }>).detail.status;
+        if (status === "failed") setNoAr(true);
+        if (status === "not-presenting" || status === "failed") setStandVisible(mv, false);
+      });
       box.current.replaceChildren(mv);
+      viewer.current = mv;
     });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", onKey);
+    document.documentElement.style.overflow = "hidden";
     return () => {
       alive = false;
       window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "";
     };
-  }, [card, onClose]);
+  }, [card]);
+
+  const turn = (to: "front" | "back") => {
+    setFace(to);
+    const mv = viewer.current;
+    if (!mv) return;
+    mv.removeAttribute("auto-rotate");
+    mv.setAttribute("camera-orbit", to === "front" ? FRONT_ORBIT : BACK_ORBIT);
+  };
+
+  // Synchronous from the tap: the viewer is already loaded, nothing is awaited before AR.
+  const tryOnDesk = () => {
+    const mv = viewer.current;
+    if (!mv) return;
+    setStandVisible(mv, true);
+    mv.activateAR().catch(() => {
+      setStandVisible(mv, false);
+      setNoAr(true);
+    });
+  };
+
   return (
     <div className="desk-modal" role="dialog" aria-modal="true" aria-label="The card in 3D">
       <button type="button" className="desk-modal-close" onClick={onClose} aria-label="Close">
         <X className="h-5 w-5" />
       </button>
-      <div ref={box} className="desk-modal-stage" />
-      <p className="desk-modal-hint font-mono">
-        {noAr && (
-          <>
-            AR isn&apos;t available on this phone.
-            <br />
-          </>
+      {/* The viewer is put in this box by hand, so React keeps nothing else inside it. */}
+      <div className="desk-modal-stage">
+        <div ref={box} className="h-full w-full" />
+        {!ready && <Loader2 className="desk-modal-spin h-6 w-6 animate-spin text-neon" />}
+      </div>
+      <div className="desk-modal-controls">
+        <div className="desk-size" role="radiogroup" aria-label="Side of the card">
+          {(["front", "back"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="radio"
+              aria-checked={face === f}
+              className={pill(face === f)}
+              onClick={() => turn(f)}
+            >
+              {f === "front" ? "Front" : "Back"}
+            </button>
+          ))}
+        </div>
+        {canAr && !noAr && (
+          <div className="desk-ar-try">
+            <button
+              type="button"
+              className="btn-outline-neon inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold"
+              onClick={tryOnDesk}
+            >
+              Try on your desk (beta)
+              <ScanLine className="h-4 w-4" aria-hidden />
+            </button>
+            <div className="desk-size" role="radiogroup" aria-label="Size on your desk">
+              {[
+                { on: false, label: "Real size" },
+                { on: true, label: "Big (3×)" },
+              ].map((o) => (
+                <button
+                  key={o.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={big === o.on}
+                  className={pill(big === o.on)}
+                  onClick={() => {
+                    // Set here, not at the AR tap: changing scale while AR starts trips
+                    // model-viewer. On screen the camera reframes, so it looks the same.
+                    setBig(o.on);
+                    viewer.current?.setAttribute("scale", o.on ? "3 3 3" : "1 1 1");
+                  }}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            <p className="desk-view-hint font-mono">
+              Best on a lit, textured table — move slowly until the card lands.
+            </p>
+          </div>
         )}
-        Drag to turn the card
-      </p>
+        {noAr && <p className="desk-view-hint font-mono">AR isn&apos;t available on this phone.</p>}
+      </div>
     </div>
   );
 }

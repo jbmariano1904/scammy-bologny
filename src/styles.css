@@ -3688,11 +3688,6 @@
     display: flex;
     justify-content: center;
   }
-  .desk-view:not(.desk-view-qr) {
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
   .desk-size {
     display: flex;
     gap: 8px;
@@ -3762,24 +3757,6 @@
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
-  .desk-view-qr {
-    max-width: 420px;
-    margin-inline: auto;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 18px;
-    border-radius: 10px;
-  }
-  .desk-view-qr .qr {
-    width: 84px;
-    height: 84px;
-    flex: none;
-    border-radius: 6px;
-  }
-  .desk-view-qr p {
-    font-size: 13px;
-    color: var(--muted-foreground);
-  }
   .desk-modal {
     position: fixed;
     inset: 0;
@@ -3792,8 +3769,31 @@
     animation: desk-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .desk-modal-stage {
+    position: relative;
     flex: 1;
     min-height: 0;
+  }
+  .desk-modal-spin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: -12px 0 0 -12px;
+  }
+  .desk-modal-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px 26px;
+  }
+  .desk-ar-try {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    width: min(360px, 100%);
   }
   .desk-modal-close {
     position: absolute;
@@ -3812,14 +3812,6 @@
   }
   .desk-modal-close:hover {
     border-color: var(--neon);
-  }
-  .desk-modal-hint {
-    text-align: center;
-    padding: 0 16px 22px;
-    font-size: 10px;
-    letter-spacing: 0.4em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
   }
   @keyframes desk-in {
     from {

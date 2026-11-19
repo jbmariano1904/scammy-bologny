@@ -28,7 +28,6 @@ import { Route as BreaksRouteImport } from './routes/breaks'
 import { Route as BoxesCasesRouteImport } from './routes/boxes-cases'
 import { Route as BenficaRouteImport } from './routes/benfica'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ArTestRouteImport } from './routes/ar-test'
 import { Route as AppraiseRouteImport } from './routes/appraise'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
@@ -139,11 +138,6 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArTestRoute = ArTestRouteImport.update({
-  id: '/ar-test',
-  path: '/ar-test',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppraiseRoute = AppraiseRouteImport.update({
   id: '/appraise',
   path: '/appraise',
@@ -220,7 +214,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/appraise': typeof AppraiseRoute
-  '/ar-test': typeof ArTestRoute
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
@@ -256,7 +249,6 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/appraise': typeof AppraiseRoute
-  '/ar-test': typeof ArTestRoute
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
@@ -293,7 +285,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/appraise': typeof AppraiseRoute
-  '/ar-test': typeof ArTestRoute
   '/auth': typeof AuthRoute
   '/benfica': typeof BenficaRoute
   '/boxes-cases': typeof BoxesCasesRoute
@@ -331,7 +322,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/appraise'
-    | '/ar-test'
     | '/auth'
     | '/benfica'
     | '/boxes-cases'
@@ -367,7 +357,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/appraise'
-    | '/ar-test'
     | '/auth'
     | '/benfica'
     | '/boxes-cases'
@@ -403,7 +392,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/appraise'
-    | '/ar-test'
     | '/auth'
     | '/benfica'
     | '/boxes-cases'
@@ -440,7 +428,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   AppraiseRoute: typeof AppraiseRoute
-  ArTestRoute: typeof ArTestRoute
   AuthRoute: typeof AuthRoute
   BenficaRoute: typeof BenficaRoute
   BoxesCasesRoute: typeof BoxesCasesRoute
@@ -607,13 +594,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ar-test': {
-      id: '/ar-test'
-      path: '/ar-test'
-      fullPath: '/ar-test'
-      preLoaderRoute: typeof ArTestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/appraise': {
       id: '/appraise'
       path: '/appraise'
@@ -720,7 +700,6 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   AppraiseRoute: AppraiseRoute,
-  ArTestRoute: ArTestRoute,
   AuthRoute: AuthRoute,
   BenficaRoute: BenficaRoute,
   BoxesCasesRoute: BoxesCasesRoute,

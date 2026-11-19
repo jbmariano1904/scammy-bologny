@@ -5,14 +5,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveImage, type Card } from "@/lib/cards";
 import { loadImage } from "@/lib/imageUpload";
 import { normalizeUvs } from "@/components/vault/cardMesh";
+import { STAND_MATERIAL } from "@/lib/arViewer";
 
 /**
  * "View on your desk" (Pedido 24): the card as a .glb, real size, made in the admin's browser with
  * three's GLTFExporter — same idea as the Wallet image (Pedido 23). Plain MeshStandardMaterial
  * (no custom shaders: phone AR viewers don't run them), JPG textures up to 2048 px, the photo
  * cover-fitted to the card's real size. Without a back photo, the back is dark with the Scammy
- * mark. Square corners. The card rests on its bottom edge, leaning back ~12° as on a stand, facing
- * +Z, so walking round it shows the back.
+ * mark. Square corners. The card stands in a clear acrylic stand (base on y = 0), leaning back 12°,
+ * facing +Z. The stand is only for AR: the on-screen 3D view hides it.
  *
  * Sizes are the real ones, in metres, for AR only — the vault keeps its own (cardFormats.ts).
  */
@@ -22,6 +23,9 @@ const SIZES = {
 } as const;
 const MAX_TEXTURE = 2048;
 const LEAN = (12 * Math.PI) / 180;
+/** The acrylic stand (AR only): about 70 x 25 x 6 mm, wider for a slab; the card sits 2 mm deep in its slot. */
+const STAND = { w: 0.07, d: 0.025, h: 0.006, sink: 0.002 };
+const STAND_OPACITY = 0.32;
 const BUCKET = "card-models";
 
 type Source = Pick<
@@ -170,17 +174,54 @@ export async function buildCardModel(c: Omit<Source, "id" | "category">): Promis
   backMesh.rotation.y = Math.PI;
   backMesh.position.z = -size.d / 2 - lift;
   card.add(bodyMesh, frontMesh, backMesh);
-  // Rests on the back of its bottom edge and leans back, like on a stand.
+  // Rests on the back of its bottom edge and leans back 12°, in the stand's slot.
   card.position.set(0, size.h / 2, size.d / 2);
-  const stand = new THREE.Group();
-  stand.name = "stand";
-  stand.rotation.x = -LEAN;
-  stand.add(card);
+  const lean = new THREE.Group();
+  lean.name = "lean";
+  lean.rotation.x = -LEAN;
+  lean.position.y = STAND.h - STAND.sink;
+  lean.add(card);
+
+  // Clear acrylic stand, base on y = 0, with a slot the width of the card. Its own node and
+  // material ("stand"), so the on-screen 3D view can hide it and AR can show it.
+  const standW = Math.max(STAND.w, size.w + 0.008);
+  const standD = Math.max(STAND.d, size.d + 0.018);
+  const acrylic = new THREE.MeshStandardMaterial({
+    name: STAND_MATERIAL,
+    color: 0xdfe8ee,
+    metalness: 0,
+    roughness: 0.06,
+    transparent: true,
+    opacity: STAND_OPACITY,
+  });
+  const slotMat = new THREE.MeshStandardMaterial({
+    name: STAND_MATERIAL + "-slot",
+    color: 0x0a0a0c,
+    metalness: 0,
+    roughness: 0.5,
+    transparent: true,
+    opacity: 0.6,
+  });
+  const baseGeometry = new THREE.BoxGeometry(standW, STAND.h, standD);
+  const slotGeometry = new THREE.BoxGeometry(size.w + 0.002, 0.0004, size.d + 0.0008);
+  // Untextured: no UVs in the file.
+  baseGeometry.deleteAttribute("uv");
+  slotGeometry.deleteAttribute("uv");
+  const base = new THREE.Mesh(baseGeometry, acrylic);
+  base.position.y = STAND.h / 2;
+  const slot = new THREE.Mesh(slotGeometry, slotMat);
+  slot.position.set(0, STAND.h + 0.0002, size.d / 2);
+  const standNode = new THREE.Group();
+  standNode.name = "acrylic-stand";
+  standNode.add(base, slot);
+
   const scene = new THREE.Scene();
-  scene.add(stand);
+  scene.add(lean, standNode);
 
   const result = await new GLTFExporter().parseAsync(scene, { binary: true });
-  for (const m of [edge, frontMat, backMat]) {
+  baseGeometry.dispose();
+  slotGeometry.dispose();
+  for (const m of [edge, frontMat, backMat, acrylic, slotMat]) {
     m.map?.dispose();
     m.dispose();
   }
@@ -190,17 +231,12 @@ export async function buildCardModel(c: Omit<Source, "id" | "category">): Promis
   return new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
 }
 
-/** Builds, uploads (card-models/<card_id>.glb, overwriting) and stores the URL on the card. */
 /**
  * Builds, uploads and stores the URL on the card. The version is in the file name
  * (card-models/<card_id>-<version>.glb), not in a query string: Scene Viewer may want the URL to
- * end in .glb. Once the card points at the new file, its older files are deleted — unless
- * `keepOld` (the /ar-test page keeps the old one to compare).
+ * end in .glb. Once the card points at the new file, its older files are deleted.
  */
-export async function generateCardModel(
-  c: Source,
-  { keepOld = false }: { keepOld?: boolean } = {},
-): Promise<string> {
+export async function generateCardModel(c: Source): Promise<string> {
   if (!canHaveModel(c)) throw new Error("No 3D model for this piece");
   const blob = await buildCardModel(c);
   const path = `${c.id}-${Date.now()}.glb`;
@@ -216,11 +252,9 @@ export async function generateCardModel(
     .update({ model_url: url })
     .eq("id", c.id);
   if (saveError) throw saveError;
-  if (!keepOld) {
-    // Best-effort: a leftover file is harmless, it's just no longer linked.
-    const { data: files } = await storage.list("", { search: c.id, limit: 100 });
-    const old = (files ?? []).map((f) => f.name).filter((n) => n.startsWith(c.id) && n !== path);
-    if (old.length) await storage.remove(old);
-  }
+  // Best-effort: a leftover file is harmless, it's just no longer linked.
+  const { data: files } = await storage.list("", { search: c.id, limit: 100 });
+  const old = (files ?? []).map((f) => f.name).filter((n) => n.startsWith(c.id) && n !== path);
+  if (old.length) await storage.remove(old);
   return url;
 }
