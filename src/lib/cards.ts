@@ -84,7 +84,7 @@ export type Card = {
   box_lid_image: string | null;
   box_front_image: string | null;
   box_pack_image: string | null;
-  /** Pedido 23: a 1032x336 PNG of the card for the Google Wallet pass. Null = not made yet. */
+  /** Pedido 23: a 1032x812 PNG of the card for the Google Wallet pass. Null = not made yet. */
   wallet_image_url: string | null;
   /** Mystery packs only: the minimum market value of the pieces in a pack. Null = not set, and
    * the guarantee block simply doesn't render — never a placeholder number. */

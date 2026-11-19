@@ -991,17 +991,18 @@ export function SiteContentPanel() {
 }
 
 /**
- * "Generate wallet images" (Pedido 23): the 1032x336 PNG for every card that doesn't have one
- * yet, one at a time. Running it again only does what's still missing.
+ * "Generate wallet images" (Pedido 23): the 1032x812 PNG for every card that doesn't have one
+ * yet, one at a time — running it again only does what's still missing. "Regenerate all" makes
+ * every card's again (after a confirm), e.g. when the drawing changes.
  */
 function WalletImagesBatch() {
   const qc = useQueryClient();
   const { data: cards = [] } = useQuery(cardsQueryOptions());
-  const missing = cards.filter((c) => !c.wallet_image_url && c.image_url);
+  const withPhoto = cards.filter((c) => c.image_url);
+  const missing = withPhoto.filter((c) => !c.wallet_image_url);
   const [run, setRun] = useState<{ done: number; total: number; failed: string[] } | null>(null);
   const busy = !!run && run.done < run.total;
-  const start = async () => {
-    const todo = missing;
+  const start = async (todo: typeof cards) => {
     const failed: string[] = [];
     setRun({ done: 0, total: todo.length, failed });
     for (const [i, card] of todo.entries()) {
@@ -1017,20 +1018,39 @@ function WalletImagesBatch() {
     if (failed.length) toast.warning(`${failed.length} wallet image(s) couldn't be made.`);
     else toast.success("Wallet images ready");
   };
+  const btn =
+    "rounded-md border border-border px-3 py-2 text-xs hover:border-[var(--neon)] hover:text-neon disabled:opacity-50";
   return (
     <div className="mt-3">
-      <button
-        type="button"
-        onClick={start}
-        disabled={busy || missing.length === 0}
-        className="rounded-md border border-border px-3 py-2 text-xs hover:border-[var(--neon)] hover:text-neon disabled:opacity-50"
-      >
-        {busy
-          ? `Generating… ${run.done} / ${run.total}`
-          : missing.length
-            ? `Generate wallet images (${missing.length} missing)`
-            : "Wallet images: all done"}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => start(missing)}
+          disabled={busy || missing.length === 0}
+          className={btn}
+        >
+          {busy
+            ? `Generating… ${run.done} / ${run.total}`
+            : missing.length
+              ? `Generate wallet images (${missing.length} missing)`
+              : "Wallet images: all done"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (
+              window.confirm(
+                `Make the wallet image again for all ${withPhoto.length} cards? Passes already saved get the new one.`,
+              )
+            )
+              void start(withPhoto);
+          }}
+          disabled={busy || withPhoto.length === 0}
+          className={btn}
+        >
+          Regenerate all
+        </button>
+      </div>
       {run && run.total > 0 && (
         <div className="mt-2 max-w-xs">
           <div

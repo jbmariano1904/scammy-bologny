@@ -4,15 +4,16 @@ import { loadImage } from "@/lib/imageUpload";
 import { walletRefreshCard } from "@/lib/googleWallet.functions";
 
 /**
- * The card's image for Google Wallet (Pedido 23). Wallet doesn't take WebP and draws the hero
- * image in a wide strip, so a vertical photo gets cut. This draws a 1032 x 336 PNG in the admin's
- * browser (which decodes WebP): near-black background, a faint red glow, the front whole and
- * centred, and the back — if there is one — smaller and tilted behind it. No text: the pass
+ * The card's image for Google Wallet (Pedido 23). Wallet doesn't take WebP, and Google's size
+ * for a generic pass's hero image is 1032 x 812. This draws that PNG in the admin's browser
+ * (which decodes WebP): near-black background, a faint red glow, the front whole and almost the
+ * full height (40 px top and bottom), a little left of centre, and the back — if there is one —
+ * behind it, tilted 7° and peeking out on the right. No text: the pass
  * already has the title and the certificate.
  */
 export const WALLET_W = 1032;
-export const WALLET_H = 336;
-const PAD = 16;
+export const WALLET_H = 812;
+const PAD = 40;
 const BUCKET = "wallet-images";
 
 type Source = Pick<Card, "id" | "image_url" | "extra_images">;
@@ -31,8 +32,8 @@ function roundedImage(
   // Shadow from a filled shape, then the photo clipped to the same rounded corners.
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
-  ctx.shadowBlur = 26;
-  ctx.shadowOffsetY = 10;
+  ctx.shadowBlur = 48;
+  ctx.shadowOffsetY = 18;
   ctx.fillStyle = "#000";
   ctx.beginPath();
   ctx.roundRect(-w / 2, -h / 2, w, h, radius);
@@ -47,9 +48,9 @@ function roundedImage(
   // A thin light edge, like the card surfaces on the site.
   ctx.save();
   ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(-w / 2 + 0.5, -h / 2 + 0.5, w - 1, h - 1, radius);
+  ctx.roundRect(-w / 2 + 0.75, -h / 2 + 0.75, w - 1.5, h - 1.5, radius);
   ctx.stroke();
   ctx.restore();
 }
@@ -75,22 +76,22 @@ export async function drawWalletImage(frontUrl: string, backUrl?: string | null)
   // --background, with a faint --neon glow behind the card.
   ctx.fillStyle = "#0e0909";
   ctx.fillRect(0, 0, WALLET_W, WALLET_H);
-  const cx = WALLET_W / 2;
+  const f = fit(front, WALLET_W * 0.6, WALLET_H - PAD * 2);
+  const radius = Math.max(8, Math.round(Math.min(f.w, f.h) * 0.035));
   const cy = WALLET_H / 2;
-  const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 330);
+  // With a back, the front sits a little left so the pair is centred; alone, it's centred.
+  const cx = back ? WALLET_W / 2 - f.w * 0.16 : WALLET_W / 2;
+  const glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 560);
   glow.addColorStop(0, "rgba(232, 40, 30, 0.30)");
   glow.addColorStop(0.55, "rgba(232, 40, 30, 0.08)");
   glow.addColorStop(1, "rgba(232, 40, 30, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, WALLET_W, WALLET_H);
 
-  const f = fit(front, WALLET_W * 0.55, WALLET_H - PAD * 2);
-  const radius = Math.max(6, Math.round(Math.min(f.w, f.h) * 0.035));
-
   if (back) {
-    const b = fit(back, f.w * 0.86, f.h * 0.86);
+    const b = fit(back, f.w * 0.94, f.h * 0.94);
     ctx.save();
-    ctx.translate(cx + f.w * 0.42, cy + 4);
+    ctx.translate(cx + f.w * 0.36, cy + 8);
     ctx.rotate((7 * Math.PI) / 180);
     ctx.globalAlpha = 0.92;
     roundedImage(ctx, back, b.w, b.h, radius);

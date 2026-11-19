@@ -232,7 +232,7 @@ export type CardPassInput = {
   title: string;
   cardNumber: string | null;
   imageUrl: string | null;
-  /** Pedido 23: the 1032x336 PNG made for Wallet. Preferred over the photo. */
+  /** Pedido 23: the 1032x812 PNG made for Wallet. Preferred over the photo. */
   walletImageUrl?: string | null;
   since: string;
 };
