@@ -41,7 +41,8 @@ export const Route = createFileRoute("/privacy")({
  *   - Google Wallet          → só ao carregar no botão (src/lib/googleWallet.functions.ts);
  *                              wallet_pass_requests: registo do limite, apagado ao fim de um dia
  *   Limpezas: à mão no admin (src/lib/communityRetention.ts).
- *   - localStorage          → "Your club", lote, hora do último envio de formulário
+ *   - localStorage          → lote (limpo ao sair da conta), hora do último envio de formulário;
+ *                              o clube favorito vive no perfil (profiles.club), não no browser
  *   - card_views/card_clicks → src/lib/tracking.ts (sem IP nem identificador de pessoa)
  *   - sessionStorage         → intro do vault (VaultExperience.tsx)
  *   - localStorage           → sessão de quem entra na conta (supabase-js)
@@ -64,7 +65,7 @@ function PrivacyPage() {
     <LegalPage
       eyebrow="Privacy"
       title="Your data, plainly"
-      updated="18 November 2026"
+      updated="19 November 2026"
       missing={missing}
     >
       <p>
@@ -385,12 +386,14 @@ function PrivacyPage() {
           stay signed in. Signing out removes it.
         </li>
         <li>
-          If you pick &quot;Your club&quot;, your browser remembers it (local storage) so its cards
-          show first. It never leaves your device; pick &quot;None&quot; to forget it.
+          Your club is part of your account profile. We use it to show its cards first when
+          you&apos;re signed in. You can change or remove it in your account.
         </li>
         <li>
           If you build a bundle, the list of cards is kept in your browser (local storage) until you
-          send it or remove them. It&apos;s only sent to us when you ask for the bundle.
+          send it or remove them. It&apos;s only sent to us when you ask for the bundle. Signing out
+          clears it. To do that, your browser also remembers which account the bundle belongs to,
+          and forgets it when you sign out.
         </li>
         <li>
           When you send any of our forms, your browser notes the time (local storage) so the same
