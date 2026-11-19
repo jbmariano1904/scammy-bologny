@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage, type Card } from "@/lib/cards";
 import { loadImage } from "@/lib/imageUpload";
@@ -99,8 +100,24 @@ async function plainBack(aspect: number): Promise<HTMLCanvasElement> {
   return canvas;
 }
 
-function texture(canvas: HTMLCanvasElement): THREE.Texture {
-  const t = new THREE.CanvasTexture(canvas);
+/**
+ * Power-of-two copy (e.g. 1024 x 2048), stretched: the UVs map the whole face, so it looks the
+ * same on the card. Non-power-of-two textures with mipmaps are a known way to make some phone AR
+ * viewers give up on a model.
+ */
+function toPowerOfTwo(src: HTMLCanvasElement): HTMLCanvasElement {
+  const pot = (n: number) => Math.min(MAX_TEXTURE, Math.max(256, 2 ** Math.round(Math.log2(n))));
+  const canvas = document.createElement("canvas");
+  canvas.width = pot(src.width);
+  canvas.height = pot(src.height);
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function texture(source: HTMLCanvasElement): THREE.Texture {
+  const t = new THREE.CanvasTexture(toPowerOfTwo(source));
   t.colorSpace = THREE.SRGBColorSpace;
   t.userData.mimeType = "image/jpeg"; // GLTFExporter embeds it as JPG
   return t;
@@ -128,6 +145,9 @@ export async function buildCardModel(c: Omit<Source, "id" | "category">): Promis
     curveSegments: 12,
   });
   body.translate(0, 0, -size.d / 2);
+  body.deleteAttribute("uv"); // the edge has no texture: no unused UVs in the file
+  // Indexed like the faces (ExtrudeGeometry comes without indices).
+  const edgeGeometry = mergeVertices(body);
   const face = new THREE.ShapeGeometry(shape, 24);
   normalizeUvs(face, size.w, size.h);
 
@@ -143,7 +163,7 @@ export async function buildCardModel(c: Omit<Source, "id" | "category">): Promis
   const lift = Math.max(size.d * 0.02, 0.00002); // faces just off the edge, no z-fighting
   const card = new THREE.Group();
   card.name = "card";
-  const bodyMesh = new THREE.Mesh(body, edge);
+  const bodyMesh = new THREE.Mesh(edgeGeometry, edge);
   const frontMesh = new THREE.Mesh(face, frontMat);
   frontMesh.position.z = size.d / 2 + lift;
   const backMesh = new THREE.Mesh(face.clone(), backMat);
@@ -165,24 +185,42 @@ export async function buildCardModel(c: Omit<Source, "id" | "category">): Promis
     m.dispose();
   }
   body.dispose();
+  edgeGeometry.dispose();
   face.dispose();
   return new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
 }
 
 /** Builds, uploads (card-models/<card_id>.glb, overwriting) and stores the URL on the card. */
-export async function generateCardModel(c: Source): Promise<string> {
+/**
+ * Builds, uploads and stores the URL on the card. The version is in the file name
+ * (card-models/<card_id>-<version>.glb), not in a query string: Scene Viewer may want the URL to
+ * end in .glb. Once the card points at the new file, its older files are deleted — unless
+ * `keepOld` (the /ar-test page keeps the old one to compare).
+ */
+export async function generateCardModel(
+  c: Source,
+  { keepOld = false }: { keepOld?: boolean } = {},
+): Promise<string> {
   if (!canHaveModel(c)) throw new Error("No 3D model for this piece");
   const blob = await buildCardModel(c);
-  const path = `${c.id}.glb`;
-  const { error } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, blob, { upsert: true, contentType: "model/gltf-binary", cacheControl: "300" });
+  const path = `${c.id}-${Date.now()}.glb`;
+  const storage = supabase.storage.from(BUCKET);
+  const { error } = await storage.upload(path, blob, {
+    contentType: "model/gltf-binary",
+    cacheControl: "31536000", // a new version is a new file
+  });
   if (error) throw error;
-  const url = `${supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+  const url = storage.getPublicUrl(path).data.publicUrl;
   const { error: saveError } = await supabase
     .from("cards")
     .update({ model_url: url })
     .eq("id", c.id);
   if (saveError) throw saveError;
+  if (!keepOld) {
+    // Best-effort: a leftover file is harmless, it's just no longer linked.
+    const { data: files } = await storage.list("", { search: c.id, limit: 100 });
+    const old = (files ?? []).map((f) => f.name).filter((n) => n.startsWith(c.id) && n !== path);
+    if (old.length) await storage.remove(old);
+  }
   return url;
 }
