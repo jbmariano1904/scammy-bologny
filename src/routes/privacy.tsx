@@ -237,6 +237,12 @@ function PrivacyPage() {
         anything you send. &quot;Save image&quot; draws the card on your own device. Nothing is sent
         to us to make it.
       </p>
+      <p>
+        Every account also gets its own welcome code, for 10% off once at our card show table. When
+        we approve it there, we record when it was used and which of us approved it. Our phone reads
+        the QR code on the device itself: only the code is sent, never the camera picture. The code
+        is deleted with your account.
+      </p>
       <p>The legal basis is providing the account you asked for.</p>
 
       <h3>When you buy a card from us</h3>
