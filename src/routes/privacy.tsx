@@ -245,6 +245,23 @@ function PrivacyPage() {
       </p>
       <p>The legal basis is providing the account you asked for.</p>
 
+      <h3>Card-show badges</h3>
+      <p>
+        When you visit our table at a card show, we can give you that show&apos;s badge by reading
+        your collector QR. We keep which card shows you visited us at, when you got each badge and,
+        if a badge unlocks an offer, whether and when you used it. Unless you choose to show them on
+        your public card (see below), only you and we can see this.
+      </p>
+      <p>
+        Your badges appear on your public card only if your vault is public and you switch on
+        &quot;Show my badges on my public card&quot;. It stays off until you do. Deleting your
+        account deletes all of this.
+      </p>
+      <p>
+        The legal basis is providing the account you asked for and, for the public card, your choice
+        to show them.
+      </p>
+
       <h3>When you buy a card from us</h3>
       <p>
         If you give us your email when you buy, we record it with the card, the date, the price you
@@ -328,9 +345,9 @@ function PrivacyPage() {
       </p>
       <ul>
         <li>
-          for the collector card: your handle, your name (if you added one), collector number, level
-          and club, the logo on your card if it has one, plus the link to your public vault if
-          it&apos;s public;
+          for the collector card: a picture of your card as it looks on the site (with its badges),
+          your handle, your name (if you added one), collector number, level and club, the logo on
+          your card if it has one, plus the link to your public vault if it&apos;s public;
         </li>
         <li>
           for a card: its name, numbering, photo, certificate code and the date you got it, with the
@@ -339,6 +356,12 @@ function PrivacyPage() {
       </ul>
       <p>
         Never your email or what you paid. If you never tap the button, nothing is sent to Google.
+      </p>
+      <p>
+        The picture of your collector card is drawn in your own browser and stored at a public
+        address, so Google can fetch it for the pass. It shows only what&apos;s on your card. It is
+        deleted when your card changes (the new picture replaces it) and when you delete your
+        account.
       </p>
       <p>
         From then on the pass lives in your Google account and follows Google&apos;s own terms and
