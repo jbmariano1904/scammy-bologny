@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { purgeMyCollection } from "@/lib/collection";
+import { removeMyCollectorImages } from "@/lib/collectorWallet";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { SITE_URL } from "@/lib/site";
@@ -24,6 +25,9 @@ export type Profile = {
   display_name: string | null;
   /** A level an admin gave by hand (by name); null = automatic, from purchases. */
   level_override: string | null;
+  /** Pedido 25: the picture of this card for the Wallet pass, and what it was drawn from. */
+  wallet_image_url?: string | null;
+  wallet_image_key?: string | null;
   created_at: string;
 };
 
@@ -96,6 +100,7 @@ export async function deleteMyAccount(): Promise<void> {
   if (data.user) {
     try {
       await purgeMyCollection(data.user.id);
+      await removeMyCollectorImages(data.user.id);
     } catch {
       throw new PhotoCleanupError();
     }

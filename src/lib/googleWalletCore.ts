@@ -185,6 +185,8 @@ export type CollectorPassInput = {
   name: string | null;
   /** The collector's own logo (public PNG), shown as the pass's big image. */
   logoUrl?: string | null;
+  /** Pedido 25: the picture of their own collector card (checked). Preferred over the logo. */
+  cardImageUrl?: string | null;
   collectorNumber: number;
   level: string | null;
   club: string | null;
@@ -197,7 +199,7 @@ export function collectorPass(i: CollectorPassInput) {
   return {
     cls: { id: classId, ...template(["number", "level", "club"]) },
     obj: {
-      id: `${i.issuerId}.collector-${i.collectorNumber}`,
+      id: collectorObjectId(i.issuerId, i.collectorNumber),
       classId,
       state: "ACTIVE",
       hexBackgroundColor: BACKGROUND,
@@ -209,8 +211,13 @@ export function collectorPass(i: CollectorPassInput) {
       // With a name: the name as the title and the @handle under it; without, as before.
       subheader: ls(i.name ? `@${i.handle}` : "Collector card"),
       header: ls(i.name ?? `@${i.handle}`),
-      ...(i.logoUrl
-        ? { heroImage: { sourceUri: { uri: i.logoUrl }, contentDescription: ls(`@${i.handle}`) } }
+      ...(i.cardImageUrl || i.logoUrl
+        ? {
+            heroImage: {
+              sourceUri: { uri: (i.cardImageUrl || i.logoUrl)! },
+              contentDescription: ls(`@${i.handle}`),
+            },
+          }
         : {}),
       textModulesData: [
         ...text("number", "Collector No.", `#${String(i.collectorNumber).padStart(4, "0")}`),
@@ -241,6 +248,24 @@ export type CardPassInput = {
 export function cardHero(walletImageUrl: string | null | undefined, imageUrl: string | null) {
   if (walletImageUrl) return walletImageUrl;
   return imageUrl && /\.(jpe?g|png)(\?|$)/i.test(imageUrl) ? imageUrl : null;
+}
+
+/** The pass object id of a collector card — the same one collectorPass saves. */
+export const collectorObjectId = (issuerId: string, collectorNumber: number) =>
+  `${issuerId}.collector-${collectorNumber}`;
+
+/**
+ * Pedido 25: the collector card picture goes on the pass only from this project's
+ * wallet-images bucket and from this person's own path; anything else is dropped.
+ */
+export function collectorCardImage(
+  url: string | null | undefined,
+  supabaseUrl: string | undefined,
+  userId: string,
+): string | null {
+  if (!url || !supabaseUrl) return null;
+  const prefix = `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/wallet-images/collector/${userId}-`;
+  return url.startsWith(prefix) && /^\d{1,20}\.png$/.test(url.slice(prefix.length)) ? url : null;
 }
 
 /** The pass object id of a certificate — the same one walletLink saves. */

@@ -13,6 +13,16 @@ export type CardFace = {
   collector_number: number | null;
   /** The collector level's name (Pedido 16, item 6), when there is one. */
   level?: string | null;
+  /** Pedido 25: card-show badges, oldest first. Undefined = don't show the row. */
+  badges?: BadgeFace[];
+};
+
+export type BadgeFace = {
+  id: string;
+  name: string;
+  /** "NOV 26" — for the badge drawn by the site when there's no image. */
+  when: string;
+  imageUrl?: string | null;
 };
 
 const COLLECTS_LABEL: Record<Collects, string> = {

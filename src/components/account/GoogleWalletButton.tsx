@@ -15,7 +15,7 @@ function isApple() {
  * Google Wallet is switched on (or the customer is an admin). Never on Apple phones and tablets.
  * Read after mount — the server render never shows the button.
  */
-function useWalletAvailable(userId: string) {
+export function useWalletAvailable(userId: string) {
   const [device, setDevice] = useState(false);
   useEffect(() => setDevice(!isApple()), []);
   const { data } = useQuery({

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, LogOut } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
@@ -19,7 +19,9 @@ import { downloadCollectorCard } from "@/lib/collectorCard";
 import { useQuery } from "@tanstack/react-query";
 import { PurchasePass } from "@/components/account/PurchasePass";
 import { PackingVideo } from "@/components/PackingVideo";
-import { GoogleWalletButton } from "@/components/account/GoogleWalletButton";
+import { GoogleWalletButton, useWalletAvailable } from "@/components/account/GoogleWalletButton";
+import { collectorImageKey, syncCollectorWalletImage } from "@/lib/collectorWallet";
+import type { CardFace } from "@/lib/collectorCard";
 import { WelcomeDiscount } from "@/components/account/WelcomeDiscount";
 import { communityPhotoUrl } from "@/lib/appraisals";
 import { cardsQueryOptions } from "@/lib/cards";
@@ -158,12 +160,45 @@ function WelcomeTeaser() {
   );
 }
 
+/**
+ * Pedido 25: keeps the Wallet pass picture in step with the card — after making or editing it,
+ * changing the club, a new level or badge. Only for whoever gets the Wallet button. Once per
+ * change: a failure warns and isn't retried until the card changes again.
+ */
+function useCollectorWalletImage(userId: string, profile: Profile, face: CardFace, ready: boolean) {
+  const qc = useQueryClient();
+  const available = useWalletAvailable(userId);
+  const key = collectorImageKey(face);
+  const tried = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || !available || tried.current === key) return;
+    if (profile.wallet_image_url && profile.wallet_image_key === key) return;
+    tried.current = key;
+    syncCollectorWalletImage(userId, face, {
+      wallet_image_url: profile.wallet_image_url ?? null,
+      wallet_image_key: profile.wallet_image_key ?? null,
+    })
+      .then((changed) => {
+        if (changed) void qc.invalidateQueries({ queryKey: ["profile"] });
+      })
+      .catch(() =>
+        toast.warning(
+          "Your card is saved, but its picture for Google Wallet didn't go through. The pass stays as it was.",
+        ),
+      );
+    // face is described by key
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, available, key, userId, profile.wallet_image_url, profile.wallet_image_key, qc]);
+}
+
 /** The collector card at the top of the account, with "Save image" and editing in place. */
 function CardSection({ profile, userId }: { profile: Profile; userId: string }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const { levels } = useSiteSettings();
-  const { data: purchases = [] } = useQuery(myPurchasesQueryOptions(userId));
+  const { data: purchases = [], isSuccess: purchasesReady } = useQuery(
+    myPurchasesQueryOptions(userId),
+  );
   const face = {
     level: collectorLevel(levels, purchases.length, profile.level_override).level.name,
     handle: profile.handle,
@@ -174,6 +209,7 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
     looking_for: profile.looking_for,
     collector_number: profile.collector_number,
   };
+  useCollectorWalletImage(userId, profile, face, purchasesReady && !editing);
 
   if (editing) {
     return (

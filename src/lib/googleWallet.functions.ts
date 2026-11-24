@@ -11,6 +11,8 @@ import {
   cardHero,
   cardObjectId,
   cardPass,
+  collectorCardImage,
+  collectorObjectId,
   patchCardHero,
   checkGoogleAuth,
   cleanIssuerId,
@@ -122,7 +124,7 @@ export const walletLink = createServerFn({ method: "POST" })
     const { data: profile } = await supabase
       .from("profiles")
       .select(
-        "handle, display_name, club, collector_number, vault_public, level_override, center_logo",
+        "handle, display_name, club, collector_number, vault_public, level_override, center_logo, wallet_image_url",
       )
       .eq("user_id", userId)
       .maybeSingle();
@@ -155,6 +157,11 @@ export const walletLink = createServerFn({ method: "POST" })
           ? supabase.storage.from("community-photos").getPublicUrl(profile.center_logo).data
               .publicUrl
           : null,
+        cardImageUrl: collectorCardImage(
+          profile.wallet_image_url,
+          process.env.SUPABASE_URL,
+          userId,
+        ),
         collectorNumber: profile.collector_number,
         level: collectorLevel(list, owned ?? 0, profile.level_override).level.name,
         club: profile.club,
@@ -250,4 +257,42 @@ export const walletRefreshCard = createServerFn({ method: "POST" })
       throw new Error("Google Wallet didn't take the new image. Try again in a minute.");
     }
     return { updated };
+  });
+
+/**
+ * Pedido 25: after a collector's card picture changes, the pass they already saved gets it too.
+ * Their own pass only (their own profile, through their own session); the URL is checked to be
+ * in wallet-images, in their own path. Not saved yet (404) or Wallet off for them: nothing.
+ */
+export const walletRefreshCollector = createServerFn({ method: "POST" })
+  .middleware([attachSupabaseAuth, requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ updated: boolean }> => {
+    const { supabase, userId } = context;
+    const g = await gate(supabase, userId);
+    if (!g.allowed) return { updated: false };
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("handle, collector_number, wallet_image_url")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const hero = profile
+      ? collectorCardImage(profile.wallet_image_url, process.env.SUPABASE_URL, userId)
+      : null;
+    if (!profile || !hero) return { updated: false };
+    try {
+      return {
+        updated: await patchCardHero(
+          g.sa,
+          collectorObjectId(g.issuerId, profile.collector_number),
+          hero,
+          `@${profile.handle}`,
+        ),
+      };
+    } catch (e) {
+      console.error(
+        "google-wallet collector refresh",
+        e instanceof WalletError ? `${e.step} ${e.status}` : e,
+      );
+      throw new Error("Google Wallet didn't take the new picture. Try again in a minute.");
+    }
   });

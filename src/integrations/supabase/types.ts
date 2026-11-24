@@ -740,6 +740,8 @@ export type Database = {
           updated_at: string
           user_id: string
           vault_public: boolean
+          wallet_image_url: string | null
+          wallet_image_key: string | null
         }
         Insert: {
           center_logo?: string | null
@@ -754,6 +756,8 @@ export type Database = {
           updated_at?: string
           user_id: string
           vault_public?: boolean
+          wallet_image_url?: string | null
+          wallet_image_key?: string | null
         }
         Update: {
           center_logo?: string | null
@@ -768,6 +772,8 @@ export type Database = {
           updated_at?: string
           user_id?: string
           vault_public?: boolean
+          wallet_image_url?: string | null
+          wallet_image_key?: string | null
         }
         Relationships: []
       }
