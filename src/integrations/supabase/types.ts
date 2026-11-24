@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      welcome_discounts: {
+        Row: {
+          code: string
+          created_at: string
+          used_at: string | null
+          used_by: string | null
+          user_id: string
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          used_at?: string | null
+          used_by?: string | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          used_at?: string | null
+          used_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       collection_orphan_photos: {
         Row: {
           bucket: string
@@ -908,6 +932,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      collector_code_lookup: {
+        Args: { _code: string }
+        Returns: {
+          user_id: string
+          handle: string
+          display_name: string | null
+          used_at: string | null
+          is_self: boolean
+        }[]
+      }
+      approve_welcome_discount: {
+        Args: { _code: string }
+        Returns: { handle: string; display_name: string | null }[]
+      }
       purge_old_collection_rejections: {
         Args: Record<PropertyKey, never>
         Returns: undefined

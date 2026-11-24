@@ -200,6 +200,10 @@ export type ShopSettings = {
   bundle_discount_pct: number;
   breaks_enabled: boolean;
   google_wallet_enabled: boolean;
+  /** Pedido 25: 10% welcome discount at the card-show table. On by default. */
+  welcome_discount_enabled: boolean;
+  /** "Not included: …" — up to 80 characters; empty hides the line. */
+  welcome_discount_exclusions: string;
 };
 
 export const DEFAULT_SHOP: ShopSettings = {
@@ -210,6 +214,8 @@ export const DEFAULT_SHOP: ShopSettings = {
   bundle_discount_pct: 10,
   breaks_enabled: false,
   google_wallet_enabled: false,
+  welcome_discount_enabled: true,
+  welcome_discount_exclusions: "Prestianni and Enchanted cards",
 };
 
 export const DEFAULT_TRUST: TrustSettings = {

@@ -768,6 +768,40 @@ export function SiteContentPanel() {
           Off by default: the bundle panel shows the lot total and you answer each ask by hand.
         </p>
 
+        <p className={sectionCls}>Welcome discount (card shows)</p>
+        <label className="mb-3 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.shop.welcome_discount_enabled}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                shop: { ...draft.shop, welcome_discount_enabled: e.target.checked },
+              })
+            }
+          />
+          10% off once per account, approved at the table
+        </label>
+        <Field label="Not included (shown to customers and at the table)">
+          <input
+            value={draft.shop.welcome_discount_exclusions}
+            maxLength={80}
+            placeholder="Prestianni and Enchanted cards"
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                shop: { ...draft.shop, welcome_discount_exclusions: e.target.value.slice(0, 80) },
+              })
+            }
+            className={inputCls}
+          />
+        </Field>
+        <p className="mb-4 -mt-2 text-[11px] leading-[1.7] text-muted-foreground">
+          On by default. While it&apos;s off, customers don&apos;t see the discount, the sign-up
+          line is gone and the table can&apos;t approve codes. The codes stay saved. Leave
+          &quot;Not included&quot; empty to hide that line.
+        </p>
+
         <p className={sectionCls}>Collector levels</p>
         <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">
           By number of cards bought. The perk is a promise to your customers: leave it empty and the
