@@ -148,7 +148,9 @@ export const Route = createFileRoute("/card/$slug")({
     <PageShell>
       <div className="mx-auto max-w-3xl px-6 py-32 text-center">
         <h1 className="display-font text-4xl text-foreground">Something went wrong</h1>
-        <p className="mt-3 text-muted-foreground">{error.message}</p>
+        <p className="mt-3 text-muted-foreground">
+          {error instanceof Error ? error.message : String(error)}
+        </p>
       </div>
     </PageShell>
   ),

@@ -9,144 +9,44 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as VintedRouteImport } from './routes/vinted'
-import { Route as VaultRouteImport } from './routes/vault'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as TcgRouteImport } from './routes/tcg'
-import { Route as SoldRouteImport } from './routes/sold'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PullOfTheWeekRouteImport } from './routes/pull-of-the-week'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as MysteryPacksRouteImport } from './routes/mystery-packs'
-import { Route as LandingRouteImport } from './routes/landing'
-import { Route as FootballRouteImport } from './routes/football'
-import { Route as FindSellRouteImport } from './routes/find-sell'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BreaksRouteImport } from './routes/breaks'
-import { Route as BoxesCasesRouteImport } from './routes/boxes-cases'
-import { Route as BenficaRouteImport } from './routes/benfica'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppraiseRouteImport } from './routes/appraise'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AppraiseRouteImport } from './routes/appraise'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BenficaRouteImport } from './routes/benfica'
+import { Route as BoxesCasesRouteImport } from './routes/boxes-cases'
+import { Route as BreaksRouteImport } from './routes/breaks'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FindSellRouteImport } from './routes/find-sell'
+import { Route as FootballRouteImport } from './routes/football'
+import { Route as LandingRouteImport } from './routes/landing'
+import { Route as MysteryPacksRouteImport } from './routes/mystery-packs'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PullOfTheWeekRouteImport } from './routes/pull-of-the-week'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SoldRouteImport } from './routes/sold'
+import { Route as TcgRouteImport } from './routes/tcg'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VaultRouteImport } from './routes/vault'
+import { Route as VintedRouteImport } from './routes/vinted'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
-import { Route as VHandleRouteImport } from './routes/v.$handle'
-import { Route as CertCodeRouteImport } from './routes/cert.$code'
-import { Route as CardSlugRouteImport } from './routes/card.$slug'
-import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
-import { Route as AdminTableRouteImport } from './routes/admin_.table'
-import { Route as AccountVaultRouteImport } from './routes/account.vault'
-import { Route as AccountSignUpRouteImport } from './routes/account.sign-up'
-import { Route as AccountSignInRouteImport } from './routes/account.sign-in'
 import { Route as AccountForgotPasswordRouteImport } from './routes/account.forgot-password'
+import { Route as AccountSignInRouteImport } from './routes/account.sign-in'
+import { Route as AccountSignUpRouteImport } from './routes/account.sign-up'
+import { Route as AccountVaultRouteImport } from './routes/account.vault'
+import { Route as AdminTableRouteImport } from './routes/admin_.table'
+import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
+import { Route as CardSlugRouteImport } from './routes/card.$slug'
+import { Route as CertCodeRouteImport } from './routes/cert.$code'
+import { Route as VHandleRouteImport } from './routes/v.$handle'
 import { Route as OgCardSlugRouteImport } from './routes/og.card.$slug'
 
-const VintedRoute = VintedRouteImport.update({
-  id: '/vinted',
-  path: '/vinted',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VaultRoute = VaultRouteImport.update({
-  id: '/vault',
-  path: '/vault',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TcgRoute = TcgRouteImport.update({
-  id: '/tcg',
-  path: '/tcg',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SoldRoute = SoldRouteImport.update({
-  id: '/sold',
-  path: '/sold',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PullOfTheWeekRoute = PullOfTheWeekRouteImport.update({
-  id: '/pull-of-the-week',
-  path: '/pull-of-the-week',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MysteryPacksRoute = MysteryPacksRouteImport.update({
-  id: '/mystery-packs',
-  path: '/mystery-packs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LandingRoute = LandingRouteImport.update({
-  id: '/landing',
-  path: '/landing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FootballRoute = FootballRouteImport.update({
-  id: '/football',
-  path: '/football',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FindSellRoute = FindSellRouteImport.update({
-  id: '/find-sell',
-  path: '/find-sell',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BreaksRoute = BreaksRouteImport.update({
-  id: '/breaks',
-  path: '/breaks',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BoxesCasesRoute = BoxesCasesRouteImport.update({
-  id: '/boxes-cases',
-  path: '/boxes-cases',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BenficaRoute = BenficaRouteImport.update({
-  id: '/benfica',
-  path: '/benfica',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppraiseRoute = AppraiseRouteImport.update({
-  id: '/appraise',
-  path: '/appraise',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -154,9 +54,109 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppraiseRoute = AppraiseRouteImport.update({
+  id: '/appraise',
+  path: '/appraise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenficaRoute = BenficaRouteImport.update({
+  id: '/benfica',
+  path: '/benfica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoxesCasesRoute = BoxesCasesRouteImport.update({
+  id: '/boxes-cases',
+  path: '/boxes-cases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BreaksRoute = BreaksRouteImport.update({
+  id: '/breaks',
+  path: '/breaks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FindSellRoute = FindSellRouteImport.update({
+  id: '/find-sell',
+  path: '/find-sell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FootballRoute = FootballRouteImport.update({
+  id: '/football',
+  path: '/football',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MysteryPacksRoute = MysteryPacksRouteImport.update({
+  id: '/mystery-packs',
+  path: '/mystery-packs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PullOfTheWeekRoute = PullOfTheWeekRouteImport.update({
+  id: '/pull-of-the-week',
+  path: '/pull-of-the-week',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoldRoute = SoldRouteImport.update({
+  id: '/sold',
+  path: '/sold',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TcgRoute = TcgRouteImport.update({
+  id: '/tcg',
+  path: '/tcg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VaultRoute = VaultRouteImport.update({
+  id: '/vault',
+  path: '/vault',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VintedRoute = VintedRouteImport.update({
+  id: '/vinted',
+  path: '/vinted',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
@@ -164,39 +164,9 @@ const AccountIndexRoute = AccountIndexRouteImport.update({
   path: '/account/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VHandleRoute = VHandleRouteImport.update({
-  id: '/v/$handle',
-  path: '/v/$handle',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CertCodeRoute = CertCodeRouteImport.update({
-  id: '/cert/$code',
-  path: '/cert/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CardSlugRoute = CardSlugRouteImport.update({
-  id: '/card/$slug',
-  path: '/card/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AlertsUnsubscribeRoute = AlertsUnsubscribeRouteImport.update({
-  id: '/alerts/unsubscribe',
-  path: '/alerts/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminTableRoute = AdminTableRouteImport.update({
-  id: '/admin_/table',
-  path: '/admin/table',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountVaultRoute = AccountVaultRouteImport.update({
-  id: '/account/vault',
-  path: '/account/vault',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountSignUpRoute = AccountSignUpRouteImport.update({
-  id: '/account/sign-up',
-  path: '/account/sign-up',
+const AccountForgotPasswordRoute = AccountForgotPasswordRouteImport.update({
+  id: '/account/forgot-password',
+  path: '/account/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountSignInRoute = AccountSignInRouteImport.update({
@@ -204,9 +174,39 @@ const AccountSignInRoute = AccountSignInRouteImport.update({
   path: '/account/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AccountForgotPasswordRoute = AccountForgotPasswordRouteImport.update({
-  id: '/account/forgot-password',
-  path: '/account/forgot-password',
+const AccountSignUpRoute = AccountSignUpRouteImport.update({
+  id: '/account/sign-up',
+  path: '/account/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountVaultRoute = AccountVaultRouteImport.update({
+  id: '/account/vault',
+  path: '/account/vault',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTableRoute = AdminTableRouteImport.update({
+  id: '/admin_/table',
+  path: '/admin/table',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertsUnsubscribeRoute = AlertsUnsubscribeRouteImport.update({
+  id: '/alerts/unsubscribe',
+  path: '/alerts/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CardSlugRoute = CardSlugRouteImport.update({
+  id: '/card/$slug',
+  path: '/card/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CertCodeRoute = CertCodeRouteImport.update({
+  id: '/cert/$code',
+  path: '/cert/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VHandleRoute = VHandleRouteImport.update({
+  id: '/v/$handle',
+  path: '/v/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OgCardSlugRoute = OgCardSlugRouteImport.update({
@@ -474,151 +474,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/vinted': {
-      id: '/vinted'
-      path: '/vinted'
-      fullPath: '/vinted'
-      preLoaderRoute: typeof VintedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/vault': {
-      id: '/vault'
-      path: '/vault'
-      fullPath: '/vault'
-      preLoaderRoute: typeof VaultRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tcg': {
-      id: '/tcg'
-      path: '/tcg'
-      fullPath: '/tcg'
-      preLoaderRoute: typeof TcgRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sold': {
-      id: '/sold'
-      path: '/sold'
-      fullPath: '/sold'
-      preLoaderRoute: typeof SoldRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pull-of-the-week': {
-      id: '/pull-of-the-week'
-      path: '/pull-of-the-week'
-      fullPath: '/pull-of-the-week'
-      preLoaderRoute: typeof PullOfTheWeekRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mystery-packs': {
-      id: '/mystery-packs'
-      path: '/mystery-packs'
-      fullPath: '/mystery-packs'
-      preLoaderRoute: typeof MysteryPacksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/landing': {
-      id: '/landing'
-      path: '/landing'
-      fullPath: '/landing'
-      preLoaderRoute: typeof LandingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/football': {
-      id: '/football'
-      path: '/football'
-      fullPath: '/football'
-      preLoaderRoute: typeof FootballRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/find-sell': {
-      id: '/find-sell'
-      path: '/find-sell'
-      fullPath: '/find-sell'
-      preLoaderRoute: typeof FindSellRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/breaks': {
-      id: '/breaks'
-      path: '/breaks'
-      fullPath: '/breaks'
-      preLoaderRoute: typeof BreaksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/boxes-cases': {
-      id: '/boxes-cases'
-      path: '/boxes-cases'
-      fullPath: '/boxes-cases'
-      preLoaderRoute: typeof BoxesCasesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/benfica': {
-      id: '/benfica'
-      path: '/benfica'
-      fullPath: '/benfica'
-      preLoaderRoute: typeof BenficaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/appraise': {
-      id: '/appraise'
-      path: '/appraise'
-      fullPath: '/appraise'
-      preLoaderRoute: typeof AppraiseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -628,11 +488,151 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/appraise': {
+      id: '/appraise'
+      path: '/appraise'
+      fullPath: '/appraise'
+      preLoaderRoute: typeof AppraiseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benfica': {
+      id: '/benfica'
+      path: '/benfica'
+      fullPath: '/benfica'
+      preLoaderRoute: typeof BenficaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boxes-cases': {
+      id: '/boxes-cases'
+      path: '/boxes-cases'
+      fullPath: '/boxes-cases'
+      preLoaderRoute: typeof BoxesCasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/breaks': {
+      id: '/breaks'
+      path: '/breaks'
+      fullPath: '/breaks'
+      preLoaderRoute: typeof BreaksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/find-sell': {
+      id: '/find-sell'
+      path: '/find-sell'
+      fullPath: '/find-sell'
+      preLoaderRoute: typeof FindSellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/football': {
+      id: '/football'
+      path: '/football'
+      fullPath: '/football'
+      preLoaderRoute: typeof FootballRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mystery-packs': {
+      id: '/mystery-packs'
+      path: '/mystery-packs'
+      fullPath: '/mystery-packs'
+      preLoaderRoute: typeof MysteryPacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pull-of-the-week': {
+      id: '/pull-of-the-week'
+      path: '/pull-of-the-week'
+      fullPath: '/pull-of-the-week'
+      preLoaderRoute: typeof PullOfTheWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sold': {
+      id: '/sold'
+      path: '/sold'
+      fullPath: '/sold'
+      preLoaderRoute: typeof SoldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tcg': {
+      id: '/tcg'
+      path: '/tcg'
+      fullPath: '/tcg'
+      preLoaderRoute: typeof TcgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vault': {
+      id: '/vault'
+      path: '/vault'
+      fullPath: '/vault'
+      preLoaderRoute: typeof VaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vinted': {
+      id: '/vinted'
+      path: '/vinted'
+      fullPath: '/vinted'
+      preLoaderRoute: typeof VintedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/': {
@@ -642,53 +642,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/v/$handle': {
-      id: '/v/$handle'
-      path: '/v/$handle'
-      fullPath: '/v/$handle'
-      preLoaderRoute: typeof VHandleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cert/$code': {
-      id: '/cert/$code'
-      path: '/cert/$code'
-      fullPath: '/cert/$code'
-      preLoaderRoute: typeof CertCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/card/$slug': {
-      id: '/card/$slug'
-      path: '/card/$slug'
-      fullPath: '/card/$slug'
-      preLoaderRoute: typeof CardSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/alerts/unsubscribe': {
-      id: '/alerts/unsubscribe'
-      path: '/alerts/unsubscribe'
-      fullPath: '/alerts/unsubscribe'
-      preLoaderRoute: typeof AlertsUnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin_/table': {
-      id: '/admin_/table'
-      path: '/admin/table'
-      fullPath: '/admin/table'
-      preLoaderRoute: typeof AdminTableRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account/vault': {
-      id: '/account/vault'
-      path: '/account/vault'
-      fullPath: '/account/vault'
-      preLoaderRoute: typeof AccountVaultRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account/sign-up': {
-      id: '/account/sign-up'
-      path: '/account/sign-up'
-      fullPath: '/account/sign-up'
-      preLoaderRoute: typeof AccountSignUpRouteImport
+    '/account/forgot-password': {
+      id: '/account/forgot-password'
+      path: '/account/forgot-password'
+      fullPath: '/account/forgot-password'
+      preLoaderRoute: typeof AccountForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/sign-in': {
@@ -698,11 +656,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/account/forgot-password': {
-      id: '/account/forgot-password'
-      path: '/account/forgot-password'
-      fullPath: '/account/forgot-password'
-      preLoaderRoute: typeof AccountForgotPasswordRouteImport
+    '/account/sign-up': {
+      id: '/account/sign-up'
+      path: '/account/sign-up'
+      fullPath: '/account/sign-up'
+      preLoaderRoute: typeof AccountSignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/vault': {
+      id: '/account/vault'
+      path: '/account/vault'
+      fullPath: '/account/vault'
+      preLoaderRoute: typeof AccountVaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/table': {
+      id: '/admin_/table'
+      path: '/admin/table'
+      fullPath: '/admin/table'
+      preLoaderRoute: typeof AdminTableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alerts/unsubscribe': {
+      id: '/alerts/unsubscribe'
+      path: '/alerts/unsubscribe'
+      fullPath: '/alerts/unsubscribe'
+      preLoaderRoute: typeof AlertsUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/card/$slug': {
+      id: '/card/$slug'
+      path: '/card/$slug'
+      fullPath: '/card/$slug'
+      preLoaderRoute: typeof CardSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cert/$code': {
+      id: '/cert/$code'
+      path: '/cert/$code'
+      fullPath: '/cert/$code'
+      preLoaderRoute: typeof CertCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v/$handle': {
+      id: '/v/$handle'
+      path: '/v/$handle'
+      fullPath: '/v/$handle'
+      preLoaderRoute: typeof VHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/og/card/$slug': {
