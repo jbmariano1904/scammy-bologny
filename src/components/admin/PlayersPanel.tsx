@@ -13,7 +13,8 @@ import {
 
 /**
  * Season numbers for the players on the football cards that are for sale — the "Player form"
- * block on the card page. Typed in by hand; nothing here talks to a data service.
+ * block on the card page. A scheduled task fills them in every Monday (Soccerway + FotMob);
+ * a save here corrects a row until the next run overwrites it.
  */
 export function PlayersPanel({ cards }: { cards: Card[] }) {
   const { data: stats } = useSuspenseQuery(playerStatsQueryOptions());
@@ -34,6 +35,10 @@ export function PlayersPanel({ cards }: { cards: Card[] }) {
 
   return (
     <div>
+      <p className="mb-3 max-w-[70ch] text-sm text-muted-foreground">
+        Filled automatically every Monday (Soccerway + FotMob). A manual save is overwritten on the
+        next run.
+      </p>
       <p className="mb-6 max-w-[70ch] text-sm text-muted-foreground">
         Players on the football cards currently for sale. Fill in a player and the card page shows
         "Player form" with the date you last saved it; leave a player empty and the block stays off.
@@ -73,7 +78,7 @@ function PlayerRow({ player, row }: { player: { key: string; name: string }; row
         if (!Number.isInteger(n) || n < 0) throw new Error(`${label} must be a whole number.`);
         return n;
       };
-      if (!season.trim()) throw new Error('Season is required, e.g. "2026/27".');
+      if (!season.trim()) throw new Error('Season is required, e.g. "2026/27 · Benfica".');
       const last5 = ratings
         .filter((r) => r.trim() !== "")
         .map((r) => {
@@ -144,8 +149,11 @@ function PlayerRow({ player, row }: { player: { key: string; name: string }; row
             : "No numbers yet"}
         </p>
       </div>
-      <div className="grid grid-cols-4 gap-2">
-        {field("Season", season, setSeason, { placeholder: "2026/27", maxLength: 12 })}
+      {/* The season carries the club ("2026/27 · Bournemouth"): it gets the room, its own row on a phone. */}
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-[minmax(0,2.6fr)_repeat(3,minmax(0,1fr))]">
+        <div className="col-span-3 sm:col-span-1">
+          {field("Season", season, setSeason, { placeholder: "2026/27 · Benfica", maxLength: 40 })}
+        </div>
         {field("Games", games, setGames, { inputMode: "numeric" })}
         {field("Goals", goals, setGoals, { inputMode: "numeric" })}
         {field("Assists", assists, setAssists, { inputMode: "numeric" })}

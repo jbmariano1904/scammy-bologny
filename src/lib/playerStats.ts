@@ -2,7 +2,12 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cardPlayers, slugifyName, type Card } from "@/lib/cards";
 
-/** A player's season numbers, typed in by hand in the admin. No data service behind this. */
+/**
+ * A player's season numbers. A scheduled task fills them in every Monday: games, goals and
+ * assists for the current club in all competitions from Soccerway, the last rated matches from
+ * FotMob. `season` carries the club ("2026/27 · Benfica"). Correctable in the admin until the
+ * next run.
+ */
 export type PlayerStats = {
   player_key: string;
   player_name: string;
