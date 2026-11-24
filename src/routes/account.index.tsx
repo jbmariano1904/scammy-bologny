@@ -70,7 +70,12 @@ function AccountPage() {
           />
           <div className="card-fiche account-page">
             <WelcomeTeaser />
-            <MakeCollectorCard userId={user.id} existing={null} onDone={() => {}} />
+            <MakeCollectorCard
+              userId={user.id}
+              existing={null}
+              // The page turns into the account, with the 10% code on top: start there.
+              onDone={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            />
           </div>
         </ProtoWrap>
       </PageShell>
@@ -119,15 +124,37 @@ function AccountPage() {
   );
 }
 
-/** Before the card exists there's no code yet: say where the 10% comes from. */
+/** Before the card exists there's no code yet: the card is what unlocks the 10%. */
 function WelcomeTeaser() {
   const { shop } = useSiteSettings();
   if (!shop.welcome_discount_enabled) return null;
+  const exclusions = shop.welcome_discount_exclusions.trim();
   return (
-    <p className="surface-glass mb-6 rounded-lg px-4 py-3 text-sm text-foreground">
-      <span className="text-neon font-semibold">10% off at our card show table</span> — save your
-      collector card and your welcome code shows up right here.
-    </p>
+    <section className="sec" aria-label="Unlock your welcome discount">
+      <div className="surface-glass rounded-xl p-5 md:p-7">
+        <p className="display-font text-xs uppercase tracking-[0.4em] text-neon">
+          Welcome discount
+        </p>
+        <p className="display-font mt-2 text-2xl font-extrabold leading-[1.05] tracking-[-0.03em] text-foreground md:text-3xl">
+          Make your collector card to unlock <span className="text-neon">10% off</span> at our card
+          show table
+        </p>
+        {exclusions && (
+          <p className="mt-3 text-sm text-muted-foreground">Not included: {exclusions}.</p>
+        )}
+        <button
+          type="button"
+          className="btn-neon mt-5 w-full rounded-md px-6 py-4 text-base font-semibold sm:w-auto"
+          onClick={() => {
+            const form = document.querySelector<HTMLFormElement>(".make-card-form");
+            form?.scrollIntoView({ behavior: "smooth", block: "start" });
+            form?.querySelector("input")?.focus({ preventScroll: true });
+          }}
+        >
+          Make my card
+        </button>
+      </div>
+    </section>
   );
 }
 

@@ -79,7 +79,8 @@ function SignUpPage() {
       {shop.welcome_discount_enabled && (
         <div className="surface-glass mb-6 rounded-lg px-4 py-3">
           <p className="text-sm font-semibold text-foreground">
-            Sign up and get <span className="text-neon">10% off</span> at our card show table.
+            Sign up and make your collector card to get <span className="text-neon">10% off</span>{" "}
+            at our card show table.
           </p>
           {shop.welcome_discount_exclusions.trim() && (
             <p className="mt-1 text-xs text-muted-foreground">
