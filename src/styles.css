@@ -2938,6 +2938,58 @@
     align-self: stretch;
     justify-content: center;
   }
+  /* Google's sign-in button. The four colours below are Google's own brand values, fixed by
+     their branding rules, so they stay literal instead of coming from the theme. */
+  .card-fiche .google-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .card-fiche .google-or::before,
+  .card-fiche .google-or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .card-fiche .google-signin {
+    margin-top: 14px;
+  }
+  .card-fiche .google-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid #8e918f;
+    border-radius: 2px;
+    background: #131314;
+    color: #e3e3e3;
+    font-family: var(--font-display, inherit);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-fiche .google-btn:hover:not(:disabled) {
+    background: #1f1f20;
+    border-color: #a9acaa;
+  }
+  .card-fiche .google-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
   .card-fiche .account-links {
     display: flex;
     flex-wrap: wrap;

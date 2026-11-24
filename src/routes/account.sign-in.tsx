@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { AccountFrame } from "@/components/account/AccountFrame";
+import { GoogleSignInButton } from "@/components/account/GoogleSignInButton";
 import { supabase } from "@/integrations/supabase/client";
 import { accountUrl, friendlyAuthError, useAccount } from "@/lib/account";
 
@@ -88,6 +89,8 @@ function SignInPage() {
           {state === "sending" ? "Signing in…" : "Sign in"}
         </button>
       </form>
+      <p className="google-or">or</p>
+      <GoogleSignInButton />
       <p className="account-links">
         <Link to="/account/forgot-password">Forgot your password?</Link>
         <span aria-hidden>·</span>
