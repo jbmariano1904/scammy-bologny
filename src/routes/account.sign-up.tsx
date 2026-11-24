@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AccountFrame } from "@/components/account/AccountFrame";
 import { supabase } from "@/integrations/supabase/client";
 import { accountUrl, friendlyAuthError, PASSWORD_MIN, useAccount } from "@/lib/account";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 export const Route = createFileRoute("/account/sign-up")({
   head: () => ({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/account/sign-up")({
 function SignUpPage() {
   const navigate = useNavigate();
   const { user, loading } = useAccount();
+  const { shop } = useSiteSettings();
   const [state, setState] = useState<"idle" | "sending" | "check-inbox">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -74,6 +76,18 @@ function SignUpPage() {
       title="Create an account"
       lead="Get your collector card. Cards you buy from us show up here, each with its own certificate."
     >
+      {shop.welcome_discount_enabled && (
+        <div className="surface-glass mb-6 rounded-lg px-4 py-3">
+          <p className="text-sm font-semibold text-foreground">
+            Sign up and get <span className="text-neon">10% off</span> at our card show table.
+          </p>
+          {shop.welcome_discount_exclusions.trim() && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Not included: {shop.welcome_discount_exclusions.trim()}.
+            </p>
+          )}
+        </div>
+      )}
       <form onSubmit={onSubmit} className="offer-form">
         <label className="field">
           <span className="micro font-mono">Email</span>

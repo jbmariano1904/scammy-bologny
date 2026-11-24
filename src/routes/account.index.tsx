@@ -20,6 +20,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PurchasePass } from "@/components/account/PurchasePass";
 import { PackingVideo } from "@/components/PackingVideo";
 import { GoogleWalletButton } from "@/components/account/GoogleWalletButton";
+import { WelcomeDiscount } from "@/components/account/WelcomeDiscount";
 import { communityPhotoUrl } from "@/lib/appraisals";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
@@ -68,6 +69,7 @@ function AccountPage() {
             description="Pick a handle, your club and what you chase. You get a collector number, and a card made for your stories."
           />
           <div className="card-fiche account-page">
+            <WelcomeTeaser />
             <MakeCollectorCard userId={user.id} existing={null} onDone={() => {}} />
           </div>
         </ProtoWrap>
@@ -84,6 +86,7 @@ function AccountPage() {
           description={user.email ?? ""}
         />
         <div className="card-fiche account-page">
+          <WelcomeDiscount userId={user.id} />
           <CardSection profile={profile} userId={user.id} />
           <Levels userId={user.id} override={profile.level_override} />
           <MyCards userId={user.id} />
@@ -113,6 +116,18 @@ function AccountPage() {
         </div>
       </ProtoWrap>
     </PageShell>
+  );
+}
+
+/** Before the card exists there's no code yet: say where the 10% comes from. */
+function WelcomeTeaser() {
+  const { shop } = useSiteSettings();
+  if (!shop.welcome_discount_enabled) return null;
+  return (
+    <p className="surface-glass mb-6 rounded-lg px-4 py-3 text-sm text-foreground">
+      <span className="text-neon font-semibold">10% off at our card show table</span> — save your
+      collector card and your welcome code shows up right here.
+    </p>
   );
 }
 
