@@ -22,10 +22,16 @@ const INITIAL_STATE: VaultSceneState = {
 export function VaultExperience({
   cards,
   intro = true,
+  personal = false,
 }: {
   cards: VaultCard[];
   /** The entrance video. Off for a collector's own vault (Pedido 16). */
   intro?: boolean;
+  /**
+   * A collector's vault, not the shop's: the Scammy monogram never sits behind their cards.
+   * A club or collection emblem still shows.
+   */
+  personal?: boolean;
 }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<VaultSceneHandle>(null);
@@ -80,8 +86,8 @@ export function VaultExperience({
   const wrapperVh = introVh + pieceCount * pace.segVh;
 
   const playerName = sceneState.activeCard?.player ?? cards[0]?.player ?? null;
-  const activeEmblemUrl =
-    sceneState.activeCard?.emblemUrl ?? cards[0]?.emblemUrl ?? VAULT_EMBLEM_DEFAULT;
+  const emblem = sceneState.activeCard?.emblemUrl ?? cards[0]?.emblemUrl ?? VAULT_EMBLEM_DEFAULT;
+  const activeEmblemUrl = personal && emblem === VAULT_EMBLEM_DEFAULT ? null : emblem;
   const overlayCard = sceneState.phase === "chapter" ? sceneState.activeCard : null;
 
   if (pieceCount === 0) {

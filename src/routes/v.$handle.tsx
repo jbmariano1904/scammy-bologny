@@ -120,7 +120,7 @@ function PublicVaultPage() {
           />
         </div>
       </ProtoWrap>
-      {vaultCards.length > 0 && <VaultExperience cards={vaultCards} intro={false} />}
+      {vaultCards.length > 0 && <VaultExperience cards={vaultCards} intro={false} personal />}
     </PageShell>
   );
 }

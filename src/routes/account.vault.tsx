@@ -97,7 +97,7 @@ function MyVaultPage() {
 
   return (
     <PageShell fullBleed hideStickyCta>
-      <VaultExperience cards={vaultCards} intro={false} />
+      <VaultExperience cards={vaultCards} intro={false} personal />
       <ProtoWrap className="pb-24">
         <CollectionManager
           userId={user.id}

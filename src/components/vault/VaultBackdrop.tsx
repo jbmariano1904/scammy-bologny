@@ -23,7 +23,8 @@ const BLOBS: Blob[] = [
   { baseX: 0.72, baseY: 0.8, radius: 0.26, color: "35 0.15 0.5", speed: 0.00013, phase: 6.1 },
 ];
 
-type EmblemLayer = { id: number; url: string; opacity: number };
+/** `url` null = no emblem: the layer fades the previous one out and draws nothing. */
+type EmblemLayer = { id: number; url: string | null; opacity: number };
 
 /**
  * Camadas do emblema com crossfade: quando `url` muda, a camada anterior
@@ -31,7 +32,11 @@ type EmblemLayer = { id: number; url: string; opacity: number };
  * tempo. Se `url` não mudar (mesma peça, ou duas peças seguidas com o mesmo
  * emblema), não acontece transição nenhuma — fica quieta.
  */
-function useEmblemLayers(url: string, targetOpacity: number, durationMs: number): EmblemLayer[] {
+function useEmblemLayers(
+  url: string | null,
+  targetOpacity: number,
+  durationMs: number,
+): EmblemLayer[] {
   const [layers, setLayers] = useState<EmblemLayer[]>([{ id: 0, url, opacity: targetOpacity }]);
   const nextId = useRef(1);
 
@@ -73,7 +78,8 @@ export function VaultBackdrop({
   emblemUrl,
 }: {
   playerName: string | null;
-  emblemUrl: string;
+  /** Null in a collector's vault when the card has no club or collection emblem. */
+  emblemUrl: string | null;
 }) {
   const emblemWrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -183,21 +189,23 @@ export function VaultBackdrop({
         className="absolute left-1/2 top-1/2"
         style={{ width: "min(50vh, 62vw)" }}
       >
-        {layers.map((layer) => (
-          <img
-            key={layer.id}
-            src={layer.url}
-            alt=""
-            className="absolute left-0 top-0 w-full h-auto"
-            style={{
-              opacity: layer.opacity,
-              filter: "drop-shadow(0 0 60px rgba(255,90,50,.45))",
-              transition: reducedMotion
-                ? "none"
-                : `opacity ${EMBLEM_CROSSFADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
-            }}
-          />
-        ))}
+        {layers.map((layer) =>
+          layer.url === null ? null : (
+            <img
+              key={layer.id}
+              src={layer.url}
+              alt=""
+              className="absolute left-0 top-0 w-full h-auto"
+              style={{
+                opacity: layer.opacity,
+                filter: "drop-shadow(0 0 60px rgba(255,90,50,.45))",
+                transition: reducedMotion
+                  ? "none"
+                  : `opacity ${EMBLEM_CROSSFADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+              }}
+            />
+          ),
+        )}
       </div>
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
         <span
