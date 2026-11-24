@@ -48,6 +48,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      // The site is in English on purpose: Chrome's partial auto-translation garbled buttons
+      // ("Sim, deleted") and can break React when it rewrites text nodes.
+      { name: "google", content: "notranslate" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Scammy Collectors | Premium Sports Cards & TCG Portugal" },
       {
@@ -73,7 +76,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" translate="no">
       <head>
         <HeadContent />
       </head>
