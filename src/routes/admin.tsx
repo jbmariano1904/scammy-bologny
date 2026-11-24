@@ -566,12 +566,15 @@ function AdminDashboard({ email }: { email: string }) {
                 Signed in as <span className="text-[#968c8d]">{email}</span>
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {tab === "cards" && (
                 <button onClick={() => setEditing({ ...emptyForm })} className="admin-btn">
                   <Plus className="h-4 w-4" /> New card
                 </button>
               )}
+              <Link to="/admin/table" className="admin-btn-ghost">
+                <ScanLine className="h-4 w-4" /> Table mode
+              </Link>
               <button onClick={handleSignOut} className="admin-btn-ghost">
                 <LogOut className="h-4 w-4" /> Sign out
               </button>

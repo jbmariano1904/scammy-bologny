@@ -37,6 +37,7 @@ import { Route as VHandleRouteImport } from './routes/v.$handle'
 import { Route as CertCodeRouteImport } from './routes/cert.$code'
 import { Route as CardSlugRouteImport } from './routes/card.$slug'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
+import { Route as AdminTableRouteImport } from './routes/admin_.table'
 import { Route as AccountVaultRouteImport } from './routes/account.vault'
 import { Route as AccountSignUpRouteImport } from './routes/account.sign-up'
 import { Route as AccountSignInRouteImport } from './routes/account.sign-in'
@@ -183,6 +184,11 @@ const AlertsUnsubscribeRoute = AlertsUnsubscribeRouteImport.update({
   path: '/alerts/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminTableRoute = AdminTableRouteImport.update({
+  id: '/admin_/table',
+  path: '/admin/table',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountVaultRoute = AccountVaultRouteImport.update({
   id: '/account/vault',
   path: '/account/vault',
@@ -237,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/account/sign-in': typeof AccountSignInRoute
   '/account/sign-up': typeof AccountSignUpRoute
   '/account/vault': typeof AccountVaultRoute
+  '/admin/table': typeof AdminTableRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/cert/$code': typeof CertCodeRoute
@@ -272,6 +279,7 @@ export interface FileRoutesByTo {
   '/account/sign-in': typeof AccountSignInRoute
   '/account/sign-up': typeof AccountSignUpRoute
   '/account/vault': typeof AccountVaultRoute
+  '/admin/table': typeof AdminTableRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/cert/$code': typeof CertCodeRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/account/sign-in': typeof AccountSignInRoute
   '/account/sign-up': typeof AccountSignUpRoute
   '/account/vault': typeof AccountVaultRoute
+  '/admin_/table': typeof AdminTableRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/card/$slug': typeof CardSlugRoute
   '/cert/$code': typeof CertCodeRoute
@@ -345,6 +354,7 @@ export interface FileRouteTypes {
     | '/account/sign-in'
     | '/account/sign-up'
     | '/account/vault'
+    | '/admin/table'
     | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/cert/$code'
@@ -380,6 +390,7 @@ export interface FileRouteTypes {
     | '/account/sign-in'
     | '/account/sign-up'
     | '/account/vault'
+    | '/admin/table'
     | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/cert/$code'
@@ -415,6 +426,7 @@ export interface FileRouteTypes {
     | '/account/sign-in'
     | '/account/sign-up'
     | '/account/vault'
+    | '/admin_/table'
     | '/alerts/unsubscribe'
     | '/card/$slug'
     | '/cert/$code'
@@ -451,6 +463,7 @@ export interface RootRouteChildren {
   AccountSignInRoute: typeof AccountSignInRoute
   AccountSignUpRoute: typeof AccountSignUpRoute
   AccountVaultRoute: typeof AccountVaultRoute
+  AdminTableRoute: typeof AdminTableRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CardSlugRoute: typeof CardSlugRoute
   CertCodeRoute: typeof CertCodeRoute
@@ -657,6 +670,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlertsUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/table': {
+      id: '/admin_/table'
+      path: '/admin/table'
+      fullPath: '/admin/table'
+      preLoaderRoute: typeof AdminTableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account/vault': {
       id: '/account/vault'
       path: '/account/vault'
@@ -723,6 +743,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountSignInRoute: AccountSignInRoute,
   AccountSignUpRoute: AccountSignUpRoute,
   AccountVaultRoute: AccountVaultRoute,
+  AdminTableRoute: AdminTableRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CardSlugRoute: CardSlugRoute,
   CertCodeRoute: CertCodeRoute,
