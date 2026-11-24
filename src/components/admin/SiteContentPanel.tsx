@@ -798,8 +798,8 @@ export function SiteContentPanel() {
         </Field>
         <p className="mb-4 -mt-2 text-[11px] leading-[1.7] text-muted-foreground">
           On by default. While it&apos;s off, customers don&apos;t see the discount, the sign-up
-          line is gone and the table can&apos;t approve codes. The codes stay saved. Leave
-          &quot;Not included&quot; empty to hide that line.
+          line is gone and the table can&apos;t approve codes. The codes stay saved. Leave &quot;Not
+          included&quot; empty to hide that line.
         </p>
 
         <p className={sectionCls}>Collector levels</p>
