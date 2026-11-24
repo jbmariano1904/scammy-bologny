@@ -1747,6 +1747,13 @@
     gap: 20px;
     flex-wrap: wrap;
   }
+  /* © on the left, links in the true centre: the empty third column mirrors the first. */
+  @media (min-width: 1024px) {
+    .footer-base {
+      display: grid;
+      grid-template-columns: minmax(max-content, 1fr) auto 1fr;
+    }
+  }
   .footer-base .mid a:link,
   .footer-base .mid a:visited {
     color: #5f5657;

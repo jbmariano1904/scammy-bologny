@@ -63,7 +63,6 @@ export function Footer() {
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
           </div>
-          <span>Verified by hand</span>
         </div>
 
         <p className="footer-disc">
