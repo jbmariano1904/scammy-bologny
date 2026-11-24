@@ -47,3 +47,6 @@ comparisons/
 
 # Local test images (Pedido 21)
 .test-fixtures/
+
+# Pedidos de trabalho - nunca vao para o GitHub
+[Pp]edidos/
