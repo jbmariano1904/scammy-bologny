@@ -3,9 +3,10 @@ import type { Card } from "@/lib/cards";
 import { cardPlayerStats, isFootballCard, playerStatsQueryOptions } from "@/lib/playerStats";
 
 /**
- * "Player form" on football cards: the season numbers typed in by hand in the admin, with the
- * date they were last touched. Numbers only — no trend lines, nothing inferred. No numbers for
- * the player, no block.
+ * "Player form" on football cards: the season numbers, filled in every week by a scheduled task
+ * (games, goals and assists for the current club in all competitions from Soccerway; the last
+ * rated matches from FotMob) and correctable in the admin, with the date they were last
+ * updated. Numbers only — no trend lines, nothing inferred. No numbers for the player, no block.
  */
 export function CardPlayerForm({ card }: { card: Card }) {
   const football = isFootballCard(card);
@@ -30,6 +31,8 @@ export function CardPlayerForm({ card }: { card: Card }) {
       <h2 className="display-font">Player form</h2>
       <p className="note">
         {stats.player_name} · {stats.season}
+        <br />
+        Club, all competitions
       </p>
 
       <div className="stats">
@@ -50,7 +53,8 @@ export function CardPlayerForm({ card }: { card: Card }) {
       {last5.length > 0 && (
         <>
           <p className="micro font-mono">
-            Last {last5.length === 1 ? "match" : `${last5.length} matches`} · rating out of 10
+            Last {last5.length === 1 ? "rated match" : `${last5.length} rated matches`} · FotMob
+            rating
           </p>
           <ol
             className="form5"
@@ -66,8 +70,8 @@ export function CardPlayerForm({ card }: { card: Card }) {
         </>
       )}
 
-      <p className="micro font-mono" style={{ marginTop: 22 }}>
-        Updated {updated}
+      <p className="micro font-mono text-muted-foreground" style={{ marginTop: 22 }}>
+        Updated {updated} · Stats: Soccerway · Ratings: FotMob
       </p>
     </section>
   );
