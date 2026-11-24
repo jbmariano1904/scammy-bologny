@@ -46,6 +46,8 @@ export async function encodeImage(
   img: HTMLImageElement,
   area: Area,
   maxEdge: number,
+  /** Force one format (badges: PNG, so transparency survives). */
+  type?: "image/png",
 ): Promise<{ blob: Blob; width: number; height: number }> {
   const scale = Math.min(1, maxEdge / Math.max(area.width, area.height));
   const canvas = document.createElement("canvas");
@@ -55,6 +57,7 @@ export async function encodeImage(
   if (!ctx) throw new Error("Canvas not supported");
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height);
+  if (type) return { blob: await toBlob(canvas, type), width: canvas.width, height: canvas.height };
   let blob = await toBlob(canvas, "image/webp");
   if (blob.type !== "image/webp") blob = await toBlob(canvas, "image/jpeg");
   return { blob, width: canvas.width, height: canvas.height };

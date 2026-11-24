@@ -2758,6 +2758,9 @@
   }
   .idcard .mark img {
     width: 58%;
+    /* Pedido 25: with the badge row, the emblem fits its box instead of reaching the name. */
+    max-height: 100%;
+    object-fit: contain;
     filter: drop-shadow(0 0 16px oklch(0.58 0.24 25 / 0.8));
   }
   .idcard .name {
@@ -2800,6 +2803,66 @@
     margin: 0;
     font-size: 12px;
     overflow-wrap: anywhere;
+  }
+  /* Pedido 25: card-show badges — one row, fixed height, round, no red ring on the real ones. */
+  .idcard .badges {
+    display: flex;
+    align-items: center;
+    gap: 2cqw;
+    height: 10cqw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    flex-shrink: 0;
+  }
+  .idcard .badges.empty {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+  }
+  .idcard .badges li {
+    width: 10cqw;
+    height: 10cqw;
+    flex-shrink: 0;
+  }
+  .idcard .badges .more {
+    width: auto;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .badge-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 2px 6px oklch(0 0 0 / 0.55);
+  }
+  .badge-seal {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    border: 1px solid oklch(0.58 0.24 25 / 0.55);
+    background: oklch(0 0 0 / 0.6);
+    box-shadow: 0 0 10px oklch(0.58 0.24 25 / 0.3);
+    container-type: inline-size;
+    line-height: 1;
+  }
+  .badge-seal b {
+    font-size: 30cqw;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+  .badge-seal i {
+    margin-top: 6cqw;
+    font-style: normal;
+    font-size: 16cqw;
+    color: var(--neon-bright);
   }
   .card-fiche .make-card {
     display: grid;

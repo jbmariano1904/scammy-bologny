@@ -1,4 +1,5 @@
 import type { Collects } from "@/lib/account";
+import { badgeShort as badgeShortName } from "@/lib/badges";
 
 export type CardFace = {
   handle: string;
@@ -83,11 +84,18 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
     document.fonts.load('800 30px "Archivo"'),
     document.fonts.load('400 40px "JetBrains Mono"'),
   ]);
-  const [wordmark, mark, logo] = await Promise.all([
+  const shownBadges = (face.badges ?? []).slice(0, 6);
+  const [wordmark, mark, logo, badgeImgs] = await Promise.all([
     loadImg("/brand/scammy-text.webp"),
     loadImg("/brand/scammy-mark-outline.png"),
     // The collector's own logo, when there is one; if it won't load, the emblem stays.
     face.logoUrl ? loadImg(face.logoUrl, true).catch(() => null) : Promise.resolve(null),
+    // A badge picture that won't load is drawn as the site's own seal.
+    Promise.all(
+      shownBadges.map((b) =>
+        b.imageUrl ? loadImg(b.imageUrl, /^https?:/.test(b.imageUrl)).catch(() => null) : null,
+      ),
+    ),
   ]);
   const c = document.createElement("canvas");
   c.width = W;
@@ -135,7 +143,9 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
   ctx.save();
   ctx.shadowColor = "rgba(255,45,26,0.85)";
   ctx.shadowBlur = 50;
-  const mW = 520;
+  // Pedido 25: with the badge row the emblem gives up 60 px, and everything under it moves up.
+  const lift = face.badges ? 60 : 0;
+  const mW = 520 - lift;
   if (logo) {
     // Fitted inside the same 520×520 square, keeping its proportions.
     const k = Math.min(mW / logo.width, mW / logo.height);
@@ -161,18 +171,18 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
   const name = face.display_name?.trim();
   if (name) {
     const nameSize = fitted(name.toUpperCase(), 900, 104);
-    ctx.fillText(name.toUpperCase(), 96, 900);
+    ctx.fillText(name.toUpperCase(), 96, 900 - lift);
     ctx.fillStyle = "#b8aeaf";
     // The @handle stays smaller than the name: at most 60% of it.
     fitted(handle, 800, Math.min(46, Math.floor(nameSize * 0.6)));
-    ctx.fillText(handle, 96, 962);
+    ctx.fillText(handle, 96, 962 - lift);
   } else {
     fitted(handle, 900, 112);
-    ctx.fillText(handle, 96, 930);
+    ctx.fillText(handle, 96, 930 - lift);
   }
 
   // details
-  let y = 1020;
+  let y = 1020 - lift;
   for (const [k, v] of cardRows(face)) {
     ctx.font = '800 26px "Archivo"';
     ctx.fillStyle = "#968c8d";
@@ -184,15 +194,92 @@ export async function collectorCardPng(face: CardFace): Promise<Blob> {
     y += 70 + (lines.length - 1) * 50;
   }
 
+  // Pedido 25: the badge row, between the details and the footer. The rows above don't move;
+  // the footer goes down a little only when the details ran long.
+  let footerY = H - 92;
+  if (face.badges) {
+    const top = y - 70 + 34;
+    const S = Math.max(28, Math.min(84, H - 64 - 44 - top));
+    footerY = Math.min(H - 64, Math.max(footerY, top + S + 44));
+    if (!face.badges.length) {
+      ctx.font = '400 26px "Space Grotesk", "JetBrains Mono"';
+      ctx.fillStyle = "#968c8d";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Visit us at a card show to unlock badges", 96, top + S / 2);
+      ctx.textBaseline = "alphabetic";
+    } else {
+      shownBadges.forEach((b, i) => {
+        drawBadge(ctx, b, badgeImgs[i], 96 + i * (S + 16), top, S);
+      });
+      const more = face.badges.length - shownBadges.length;
+      if (more > 0) {
+        ctx.font = `400 ${Math.round(S * 0.44)}px "JetBrains Mono"`;
+        ctx.fillStyle = "#968c8d";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`+${more}`, 96 + shownBadges.length * (S + 16) + 4, top + S / 2);
+        ctx.textBaseline = "alphabetic";
+      }
+    }
+  }
+
   // footer
   ctx.font = '400 32px "JetBrains Mono"';
   ctx.fillStyle = "#ff5a48";
   ctx.textAlign = "center";
-  ctx.fillText("scammycollectors.com", W / 2, H - 92);
+  ctx.fillText("scammycollectors.com", W / 2, footerY);
 
   return new Promise((resolve, reject) =>
     c.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't make the image."))), "image/png"),
   );
+}
+
+/** One badge: the event's picture, round with a soft shadow; or the red seal ("hit" tone). */
+function drawBadge(
+  ctx: CanvasRenderingContext2D,
+  b: BadgeFace,
+  img: HTMLImageElement | null,
+  x: number,
+  y: number,
+  S: number,
+) {
+  const cx = x + S / 2;
+  const cy = y + S / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, S / 2, 0, Math.PI * 2);
+  if (img) {
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = "#000";
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.clip();
+    // object-fit: cover
+    const k = Math.max(S / img.naturalWidth, S / img.naturalHeight);
+    const w = img.naturalWidth * k;
+    const h = img.naturalHeight * k;
+    ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
+    ctx.restore();
+    return;
+  }
+  ctx.shadowColor = "rgba(232,40,30,0.3)";
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = "rgba(0,0,0,0.6)";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "rgba(232,40,30,0.55)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f6f1f1";
+  ctx.font = `800 ${Math.round(S * 0.28)}px "Archivo"`;
+  ctx.fillText(badgeShortName(b.name), cx, cy - S * 0.1);
+  ctx.fillStyle = "#ff5a48";
+  ctx.font = `400 ${Math.round(S * 0.15)}px "JetBrains Mono"`;
+  ctx.fillText(b.when, cx, cy + S * 0.2);
+  ctx.restore();
 }
 
 /** Saves the PNG on the visitor's device. */

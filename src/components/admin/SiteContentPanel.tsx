@@ -9,6 +9,7 @@ import { cleanLevels } from "@/lib/levels";
 import { cardsQueryOptions, displayTitle, type Card } from "@/lib/cards";
 import { canHaveModel, generateCardModel } from "@/lib/cardModel";
 import { generateWalletImage, refreshSavedPasses } from "@/lib/walletImage";
+import { CardShowsPanel } from "@/components/admin/CardShowsPanel";
 
 const inputCls =
   "w-full rounded-md bg-background border border-border px-3 py-2 text-sm focus:outline-none focus:border-[var(--neon)]";
@@ -801,6 +802,11 @@ export function SiteContentPanel() {
           line is gone and the table can&apos;t approve codes. The codes stay saved. Leave &quot;Not
           included&quot; empty to hide that line.
         </p>
+
+        <p className={sectionCls}>Card shows</p>
+        <div className="mb-4">
+          <CardShowsPanel />
+        </div>
 
         <p className={sectionCls}>Collector levels</p>
         <p className="-mt-1.5 mb-4 text-[11px] leading-[1.7] text-muted-foreground">

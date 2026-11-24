@@ -13,6 +13,7 @@ import { publicVaultQueryOptions } from "@/lib/vaults";
 import { collectorLevel } from "@/lib/levels";
 import { communityPhotoUrl } from "@/lib/appraisals";
 import { useSiteSettings } from "@/lib/siteSettings";
+import { publicBadgesQueryOptions } from "@/lib/badges";
 
 export const Route = createFileRoute("/v/$handle")({
   loader: async ({ context: { queryClient }, params }) => {
@@ -56,6 +57,8 @@ function PublicVaultPage() {
   const { levels } = useSiteSettings();
   // Only the approved cards from their own collection — the database returns nothing else.
   const { data: collection = [] } = useQuery(publicCollectionQueryOptions(handle));
+  // Pedido 25: badges only when their owner switched them on; none → no row at all.
+  const { data: badges = [] } = useQuery(publicBadgesQueryOptions(handle));
   const shopCards = useMemo(() => {
     if (!vault) return [];
     const ids = new Set(vault.cardIds);
@@ -112,6 +115,7 @@ function PublicVaultPage() {
                 : null,
               level: collectorLevel(levels, vault.cardIds.length, vault.profile.level_override)
                 .level.name,
+              badges: badges.length ? badges : undefined,
             }}
           />
         </div>

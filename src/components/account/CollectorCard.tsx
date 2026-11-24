@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import { cardRows, type CardFace } from "@/lib/collectorCard";
+import { cardRows, type BadgeFace, type CardFace } from "@/lib/collectorCard";
+import { badgeShort } from "@/lib/badges";
 
 /** The collector card as it shows on the site. */
 export function CollectorCard({ face, id }: { face: CardFace; id?: string }) {
@@ -32,7 +33,43 @@ export function CollectorCard({ face, id }: { face: CardFace; id?: string }) {
           </div>
         ))}
       </dl>
+      {face.badges && <BadgeRow badges={face.badges} />}
     </figure>
+  );
+}
+
+export const BADGES_VISIBLE = 6;
+
+/**
+ * Pedido 25: the card-show badges, in a row of fixed height at the bottom — the card keeps its
+ * size with 0, 1 or 20. Up to 6, then "+N". None yet: one quiet line.
+ */
+function BadgeRow({ badges }: { badges: BadgeFace[] }) {
+  if (!badges.length)
+    return <p className="badges empty">Visit us at a card show to unlock badges</p>;
+  const shown = badges.slice(0, BADGES_VISIBLE);
+  const more = badges.length - shown.length;
+  return (
+    <ul className="badges" aria-label="Card show badges">
+      {shown.map((b) => (
+        <li key={b.id} title={`${b.name} · ${b.when}`}>
+          <BadgeSeal badge={b} />
+        </li>
+      ))}
+      {more > 0 && <li className="more font-mono">+{more}</li>}
+    </ul>
+  );
+}
+
+/** The event's own round badge, or — without one — a red seal drawn by the site. */
+export function BadgeSeal({ badge }: { badge: BadgeFace }) {
+  return badge.imageUrl ? (
+    <img className="badge-img" src={badge.imageUrl} alt={badge.name} loading="lazy" />
+  ) : (
+    <span className="badge-seal" role="img" aria-label={badge.name}>
+      <b className="display-font">{badgeShort(badge.name)}</b>
+      <i className="font-mono">{badge.when}</i>
+    </span>
   );
 }
 

@@ -9,6 +9,7 @@ import { MAX_LONG_EDGE, THUMB_LONG_EDGE, type CardFormat } from "@/lib/cardForma
 import { encodeImage, imageWarnings, loadImage } from "@/lib/imageUpload";
 
 const BUCKET = "card-images";
+const BADGE_EDGE = 1024;
 
 // "free" and "keep" have no fixed ratio: they follow the photo's own proportion. react-easy-crop
 // can't drag a free-form box, so "Free" is zoom/pan at the photo's ratio and "Keep as is" skips
@@ -49,11 +50,14 @@ export function ImageUploader({
   value,
   onChange,
   format,
+  badge,
 }: {
   value: string;
   onChange: (url: string) => void;
   /** Card photos only: enables the ratio warning for the piece's format. */
   format?: CardFormat;
+  /** Pedido 25, card-show badges: always cropped square, kept as PNG (transparency intact). */
+  badge?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -73,9 +77,11 @@ export function ImageUploader({
     async (img: HTMLImageElement, area: Area) => {
       setUploading(true);
       try {
-        const { blob } = await encodeImage(img, area, MAX_LONG_EDGE);
-        const base = randomBase();
-        const key = `${base}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+        const { blob } = badge
+          ? await encodeImage(img, area, BADGE_EDGE, "image/png")
+          : await encodeImage(img, area, MAX_LONG_EDGE);
+        const base = badge ? `badges/${randomBase()}` : randomBase();
+        const key = `${base}.${blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg"}`;
         const upload = (path: string, body: Blob) =>
           supabase.storage.from(BUCKET).upload(path, body, {
             cacheControl: "31536000",
@@ -86,7 +92,7 @@ export function ImageUploader({
         if (uploadError) throw uploadError;
         // Listing thumbnail next to it (see cardThumb). Best-effort: listings fall back to the
         // original when it's missing, so a failure here never blocks the upload.
-        if (blob.type === "image/webp") {
+        if (!badge && blob.type === "image/webp") {
           const thumb = await encodeImage(img, area, THUMB_LONG_EDGE);
           if (thumb.blob.type === "image/webp") await upload(`${base}.w800.webp`, thumb.blob);
         }
@@ -100,7 +106,7 @@ export function ImageUploader({
         setUploading(false);
       }
     },
-    [onChange],
+    [onChange, badge],
   );
 
   const onDrop = useCallback(
@@ -235,6 +241,7 @@ export function ImageUploader({
         <CropModal
           src={cropSrc}
           format={format}
+          squareOnly={badge}
           onCancel={() => setCropSrc(null)}
           onConfirm={async (area) => {
             try {
@@ -255,15 +262,17 @@ export function ImageUploader({
 function CropModal({
   src,
   format,
+  squareOnly,
   onCancel,
   onConfirm,
 }: {
   src: string;
   format?: CardFormat;
+  squareOnly?: boolean;
   onCancel: () => void;
   onConfirm: (area: Area) => void | Promise<void>;
 }) {
-  const [aspectKey, setAspectKey] = useState<AspectKey>("free");
+  const [aspectKey, setAspectKey] = useState<AspectKey>(squareOnly ? "square" : "free");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [areaPixels, setAreaPixels] = useState<Area | null>(null);
@@ -337,20 +346,22 @@ function CropModal({
             <span className="text-[11px] uppercase tracking-[0.4em] text-muted-foreground display-font mr-1">
               Ratio
             </span>
-            {(Object.keys(ASPECTS) as AspectKey[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setAspectKey(k)}
-                className={`px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-wider border transition-colors ${
-                  aspectKey === k
-                    ? "bg-[oklch(0.58_0.24_25/0.18)] text-neon border-[oklch(0.58_0.24_25/0.5)]"
-                    : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
-                }`}
-              >
-                {ASPECTS[k].label}
-              </button>
-            ))}
+            {(squareOnly ? (["square"] as AspectKey[]) : (Object.keys(ASPECTS) as AspectKey[])).map(
+              (k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setAspectKey(k)}
+                  className={`px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-wider border transition-colors ${
+                    aspectKey === k
+                      ? "bg-[oklch(0.58_0.24_25/0.18)] text-neon border-[oklch(0.58_0.24_25/0.5)]"
+                      : "border-border text-muted-foreground hover:text-neon hover:border-[var(--neon)]"
+                  }`}
+                >
+                  {ASPECTS[k].label}
+                </button>
+              ),
+            )}
           </div>
 
           {area && (

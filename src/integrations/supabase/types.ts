@@ -14,6 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
+      events: {
+        Row: {
+          active: boolean
+          badge_image_url: string | null
+          city: string | null
+          created_at: string
+          ends_on: string
+          id: string
+          name: string
+          offer_expires_on: string | null
+          offer_text: string | null
+          starts_on: string
+        }
+        Insert: {
+          active?: boolean
+          badge_image_url?: string | null
+          city?: string | null
+          created_at?: string
+          ends_on: string
+          id?: string
+          name: string
+          offer_expires_on?: string | null
+          offer_text?: string | null
+          starts_on: string
+        }
+        Update: {
+          active?: boolean
+          badge_image_url?: string | null
+          city?: string | null
+          created_at?: string
+          ends_on?: string
+          id?: string
+          name?: string
+          offer_expires_on?: string | null
+          offer_text?: string | null
+          starts_on?: string
+        }
+        Relationships: []
+      }
+      event_badges: {
+        Row: {
+          awarded_at: string
+          awarded_by: string | null
+          event_id: string
+          offer_used_at: string | null
+          offer_used_by: string | null
+          user_id: string
+        }
+        Insert: {
+          awarded_at?: string
+          awarded_by?: string | null
+          event_id: string
+          offer_used_at?: string | null
+          offer_used_by?: string | null
+          user_id: string
+        }
+        Update: {
+          awarded_at?: string
+          awarded_by?: string | null
+          event_id?: string
+          offer_used_at?: string | null
+          offer_used_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       welcome_discounts: {
         Row: {
           code: string
@@ -740,6 +806,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vault_public: boolean
+          badges_public: boolean
           wallet_image_url: string | null
           wallet_image_key: string | null
         }
@@ -756,6 +823,7 @@ export type Database = {
           updated_at?: string
           user_id: string
           vault_public?: boolean
+          badges_public?: boolean
           wallet_image_url?: string | null
           wallet_image_key?: string | null
         }
@@ -772,6 +840,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           vault_public?: boolean
+          badges_public?: boolean
           wallet_image_url?: string | null
           wallet_image_key?: string | null
         }
@@ -938,6 +1007,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      award_event_badge: {
+        Args: { _code: string; _event_id: string }
+        Returns: undefined
+      }
+      use_event_offer: {
+        Args: { _code: string; _event_id: string }
+        Returns: undefined
+      }
+      public_badges: {
+        Args: { _handle: string }
+        Returns: {
+          event_id: string
+          name: string
+          starts_on: string
+          badge_image_url: string | null
+          awarded_at: string
+        }[]
+      }
       collector_code_lookup: {
         Args: { _code: string }
         Returns: {

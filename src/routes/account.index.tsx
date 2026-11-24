@@ -12,7 +12,7 @@ import {
   type Profile,
   PhotoCleanupError,
 } from "@/lib/account";
-import { CollectorCard } from "@/components/account/CollectorCard";
+import { BadgeSeal, CollectorCard } from "@/components/account/CollectorCard";
 import { MakeCollectorCard } from "@/components/account/MakeCollectorCard";
 import { clubsFromCards } from "@/lib/myClub";
 import { downloadCollectorCard } from "@/lib/collectorCard";
@@ -23,6 +23,8 @@ import { GoogleWalletButton, useWalletAvailable } from "@/components/account/Goo
 import { collectorImageKey, syncCollectorWalletImage } from "@/lib/collectorWallet";
 import type { CardFace } from "@/lib/collectorCard";
 import { WelcomeDiscount } from "@/components/account/WelcomeDiscount";
+import { myBadgesQueryOptions, offerState, toBadgeFace } from "@/lib/badges";
+import { shortDate } from "@/lib/welcome";
 import { communityPhotoUrl } from "@/lib/appraisals";
 import { cardsQueryOptions } from "@/lib/cards";
 import { myPurchasesQueryOptions } from "@/lib/purchases";
@@ -95,6 +97,7 @@ function AccountPage() {
         <div className="card-fiche account-page">
           <WelcomeDiscount userId={user.id} />
           <CardSection profile={profile} userId={user.id} />
+          <UnlockedOffers userId={user.id} />
           <Levels userId={user.id} override={profile.level_override} />
           <MyCards userId={user.id} />
           <MyVault profile={profile} />
@@ -199,6 +202,7 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
   const { data: purchases = [], isSuccess: purchasesReady } = useQuery(
     myPurchasesQueryOptions(userId),
   );
+  const { data: badges = [], isSuccess: badgesReady } = useQuery(myBadgesQueryOptions(userId));
   const face = {
     level: collectorLevel(levels, purchases.length, profile.level_override).level.name,
     handle: profile.handle,
@@ -208,8 +212,9 @@ function CardSection({ profile, userId }: { profile: Profile; userId: string }) 
     collects: profile.collects,
     looking_for: profile.looking_for,
     collector_number: profile.collector_number,
+    badges: badges.map((b) => toBadgeFace(b.event)),
   };
-  useCollectorWalletImage(userId, profile, face, purchasesReady && !editing);
+  useCollectorWalletImage(userId, profile, face, purchasesReady && badgesReady && !editing);
 
   if (editing) {
     return (
@@ -360,6 +365,49 @@ function MyCards({ userId }: { userId: string }) {
   );
 }
 
+/** Pedido 25: what each card-show badge unlocked, and whether it's still there to use. */
+function UnlockedOffers({ userId }: { userId: string }) {
+  const { data: badges = [] } = useQuery(myBadgesQueryOptions(userId));
+  const offers = badges.filter((b) => b.event.offer_text?.trim());
+  if (!offers.length) return null;
+  return (
+    <section className="sec">
+      <div className="eyeb">
+        <i />
+        <span>Unlocked offers</span>
+      </div>
+      <ul className="grid gap-3">
+        {offers.map((b) => {
+          const state = offerState(b, b.event);
+          return (
+            <li
+              key={b.event.id}
+              className={`surface-glass flex items-center gap-4 rounded-lg p-4 ${state === "ready" ? "" : "opacity-60"}`}
+            >
+              <span className="h-12 w-12 shrink-0">
+                <BadgeSeal badge={toBadgeFace(b.event)} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-foreground">{b.event.offer_text}</span>
+                <span className="block text-sm text-muted-foreground">{b.event.name}</span>
+              </span>
+              <span
+                className={`display-font shrink-0 text-[10px] uppercase tracking-[0.2em] ${state === "ready" ? "text-neon" : "text-muted-foreground"}`}
+              >
+                {state === "ready"
+                  ? "Ready to use"
+                  : state === "used"
+                    ? `Used on ${shortDate(b.offer_used_at!)}`
+                    : "Expired"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /** The collector's 3D vault: open it, make it public, share the link. */
 function MyVault({ profile }: { profile: Profile }) {
   const qc = useQueryClient();
@@ -414,6 +462,25 @@ function MyVault({ profile }: { profile: Profile }) {
           onChange={(e) => toggle(e.target.checked)}
         />
         <span>Make my vault public</span>
+      </label>
+      <label className="consent vault-toggle">
+        <input
+          type="checkbox"
+          checked={profile.badges_public ?? false}
+          disabled={working}
+          onChange={async (e) => {
+            const value = e.target.checked;
+            setWorking(true);
+            const { error } = await supabase
+              .from("profiles")
+              .update({ badges_public: value })
+              .eq("user_id", profile.user_id);
+            await qc.invalidateQueries({ queryKey: ["profile"] });
+            setWorking(false);
+            if (error) toast.error(error.message);
+          }}
+        />
+        <span>Show my badges on my public card</span>
       </label>
     </section>
   );

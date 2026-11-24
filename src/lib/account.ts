@@ -28,6 +28,8 @@ export type Profile = {
   /** Pedido 25: the picture of this card for the Wallet pass, and what it was drawn from. */
   wallet_image_url?: string | null;
   wallet_image_key?: string | null;
+  /** Pedido 25: "Show my badges on my public card" — off by default. */
+  badges_public?: boolean;
   created_at: string;
 };
 
