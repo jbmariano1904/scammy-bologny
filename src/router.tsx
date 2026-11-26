@@ -1,6 +1,5 @@
 import { createRouter, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
-import { lazy } from "react";
 import { routeTree } from "./routeTree.gen";
 
 function DefaultErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -54,7 +53,7 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
-    defaultErrorComponent: lazy(() => Promise.resolve({ default: DefaultErrorComponent })),
+    defaultErrorComponent: DefaultErrorComponent,
   });
 
   return router;
