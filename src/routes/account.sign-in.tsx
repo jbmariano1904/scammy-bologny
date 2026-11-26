@@ -61,6 +61,8 @@ function SignInPage() {
       title="Sign in"
       lead="Your cards, your collector card, your vault."
     >
+      <GoogleSignInButton />
+      <p className="google-or">or use email</p>
       <form onSubmit={onSubmit} className="offer-form">
         <label className="field">
           <span className="micro font-mono">Email</span>
@@ -89,8 +91,6 @@ function SignInPage() {
           {state === "sending" ? "Signing in…" : "Sign in"}
         </button>
       </form>
-      <p className="google-or">or</p>
-      <GoogleSignInButton />
       <p className="account-links">
         <Link to="/account/forgot-password">Forgot your password?</Link>
         <span aria-hidden>·</span>

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { AccountFrame } from "@/components/account/AccountFrame";
+import { GoogleSignInButton } from "@/components/account/GoogleSignInButton";
 import { supabase } from "@/integrations/supabase/client";
 import { accountUrl, friendlyAuthError, PASSWORD_MIN, useAccount } from "@/lib/account";
 import { useSiteSettings } from "@/lib/siteSettings";
@@ -89,6 +90,8 @@ function SignUpPage() {
           )}
         </div>
       )}
+      <GoogleSignInButton />
+      <p className="google-or">or use email</p>
       <form onSubmit={onSubmit} className="offer-form">
         <label className="field">
           <span className="micro font-mono">Email</span>

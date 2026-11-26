@@ -6,10 +6,10 @@ import { friendlyAuthError } from "@/lib/account";
 /**
  * Google's own sign-in button. The mark is Google's artwork and has to keep its exact shape and
  * four colours, so it is inlined here instead of coming from an icon set; the theme is Google's
- * dark one, because the shop is permanently dark. The label is the one Google prescribes for a
- * screen that only signs people in.
+ * dark one, because the shop is permanently dark. "Continue with Google" is Google's label for a
+ * button that both signs people in and creates the account, which is what it does here.
  */
-export function GoogleSignInButton({ label = "Sign in with Google" }: { label?: string }) {
+export function GoogleSignInButton({ label = "Continue with Google" }: { label?: string }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

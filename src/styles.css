@@ -2944,7 +2944,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 22px;
+    margin: 22px 0 16px;
     font-family: var(--font-sans);
     font-size: 11px;
     letter-spacing: 0.18em;
@@ -2958,9 +2958,6 @@
     height: 1px;
     background: var(--border);
   }
-  .card-fiche .google-signin {
-    margin-top: 14px;
-  }
   .card-fiche .google-btn {
     display: inline-flex;
     align-items: center;
@@ -2973,7 +2970,7 @@
     border-radius: 2px;
     background: #131314;
     color: #e3e3e3;
-    font-family: var(--font-display, inherit);
+    font-family: var(--font-sans);
     font-size: 14px;
     line-height: 20px;
     font-weight: 500;
