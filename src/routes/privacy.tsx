@@ -69,7 +69,7 @@ function PrivacyPage() {
     <LegalPage
       eyebrow="Privacy"
       title="Your data, plainly"
-      updated="19 November 2026"
+      updated="26 November 2026"
       missing={missing}
     >
       <p>
@@ -228,6 +228,8 @@ function PrivacyPage() {
         service and stored scrambled (hashed), so we never see it. The emails that confirm your
         address or reset your password are sent through Lovable Cloud&apos;s built-in email service.
         We use your email only to sign you in and to link the cards you buy from us to your account.
+        If you sign in with Google, Google tells us your email address and confirms it&apos;s yours;
+        we don&apos;t get your Google password or anything else from your Google account.
       </p>
       <p>
         When you make your collector card, we also keep the handle you choose, the name you&apos;d
