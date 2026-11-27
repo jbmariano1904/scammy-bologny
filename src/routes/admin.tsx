@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -12,6 +14,7 @@ import {
   ExternalLink,
   X,
   GripVertical,
+  Search,
   Check,
   CheckCircle2,
   EyeOff,
@@ -52,6 +55,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
+import { adminHaystack, matchesAll, queryWords } from "@/lib/cardSearch";
 import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { PriceCompsEditor } from "@/components/admin/PriceCompsEditor";
@@ -115,7 +119,11 @@ import { analyticsQueryOptions } from "@/lib/admin-stats";
 import { testimonialsQueryOptions } from "@/lib/testimonials";
 import { siteSettingsQueryOptions } from "@/lib/siteSettings";
 
+// Pedido 32: the card list's search, in the URL so it survives a refresh.
+const adminSearch = z.object({ q: fallback(z.string().optional(), undefined) });
+
 export const Route = createFileRoute("/admin")({
+  validateSearch: zodValidator(adminSearch),
   loader: ({ context: { queryClient } }) => {
     void queryClient.ensureQueryData(testimonialsQueryOptions());
     void queryClient.ensureQueryData(analyticsQueryOptions());
@@ -284,12 +292,46 @@ function AdminDashboard({ email }: { email: string }) {
   const { data: unreadRequests = 0 } = useQuery(unreadRequestsCountQueryOptions());
   const { data: pendingCollection = 0 } = useQuery(pendingCollectionCountQueryOptions());
 
-  const filtered = useMemo(() => {
+  // Pedido 32: the search, in the URL (?q=) so saving, closing the editor or a refresh keep it.
+  const q = Route.useSearch().q ?? "";
+  const setQ = (value: string) =>
+    navigate({ to: "/admin", search: { q: value || undefined }, replace: true });
+  const searchRef = useRef<HTMLInputElement>(null);
+  const words = useMemo(() => queryWords(q), [q]);
+  const searching = words.length > 0;
+  const haystacks = useMemo(() => new Map(cards.map((c) => [c.id, adminHaystack(c)])), [cards]);
+  const matches = (c: Card) => !searching || matchesAll(haystacks.get(c.id) ?? "", words);
+
+  const inFilters = useMemo(() => {
     let list = cards;
     if (filter !== "all") list = list.filter((c) => c.category === filter);
     if (statusFilter !== "all") list = list.filter((c) => c.status === statusFilter);
     return list;
   }, [cards, filter, statusFilter]);
+  const filtered = useMemo(
+    () => (searching ? inFilters.filter(matches) : inFilters),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [inFilters, searching, words, haystacks],
+  );
+  /** Matches anywhere, whatever the category and status filters say. */
+  const allMatches = useMemo(
+    () => (searching ? cards.filter(matches).length : cards.length),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cards, searching, words, haystacks],
+  );
+
+  // "/" jumps to the search unless typing somewhere else; the editor and modals keep their keys.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || tab !== "cards" || editing) return;
+      const el = document.activeElement as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tab, editing]);
 
   const counts = useMemo(
     () => ({
@@ -526,6 +568,8 @@ function AdminDashboard({ email }: { email: string }) {
   );
 
   const handleDragEnd = (event: DragEndEvent) => {
+    // Rewriting sort_order over a search's few cards would scramble the catalogue's order.
+    if (searching) return;
     const { active, over } = event;
     if (!over || active.id === over.id) return;
     const oldIndex = filtered.findIndex((c) => c.id === active.id);
@@ -817,6 +861,45 @@ function AdminDashboard({ email }: { email: string }) {
 
           {tab === "cards" && (
             <>
+              <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <div className="relative w-full md:max-w-md">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    ref={searchRef}
+                    type="search"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape" && q) {
+                        e.preventDefault();
+                        setQ("");
+                      }
+                    }}
+                    placeholder="Search title, player, set, number…"
+                    aria-label="Search cards"
+                    className="admin-input w-full !pl-9 !pr-9 [&::-webkit-search-cancel-button]:hidden"
+                  />
+                  {q && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQ("");
+                        searchRef.current?.focus();
+                      }}
+                      aria-label="Clear search"
+                      className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-neon"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+                {searching && (
+                  <p className="font-mono text-xs text-muted-foreground" data-testid="search-count">
+                    {filtered.length} of {inFilters.length}
+                  </p>
+                )}
+              </div>
+
               <div className="flex flex-wrap gap-2 mb-4">
                 {(["all", ...CATEGORIES] as const).map((f) => (
                   <button
@@ -939,6 +1022,7 @@ function AdminDashboard({ email }: { email: string }) {
                             <SortableRow
                               key={c.id}
                               card={c}
+                              dragDisabled={searching}
                               selected={selected.has(c.id)}
                               onToggleSelected={() => {
                                 const next = new Set(selected);
@@ -964,26 +1048,51 @@ function AdminDashboard({ email }: { email: string }) {
                               }
                             />
                           ))}
-                          {filtered.length === 0 && (
-                            <tr>
-                              <td
-                                colSpan={7}
-                                className="px-4 py-12 text-center text-muted-foreground"
-                              >
-                                No cards yet.{" "}
-                                <Link to="/" className="text-neon underline">
-                                  Back home
-                                </Link>
-                              </td>
-                            </tr>
-                          )}
                         </tbody>
                       </SortableContext>
                     </table>
                   </DndContext>
                 </div>
+                {filtered.length === 0 && (
+                  <p
+                    className="border-t border-border px-4 py-12 text-center text-muted-foreground"
+                    data-testid="cards-empty"
+                  >
+                    {!searching ? (
+                      <>
+                        No cards yet.{" "}
+                        <Link to="/" className="text-neon underline">
+                          Back home
+                        </Link>
+                      </>
+                    ) : allMatches > 0 ? (
+                      <>
+                        No matches here — {allMatches} in other filters ·{" "}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFilter("all");
+                            setStatusFilter("all");
+                          }}
+                          className="text-neon underline"
+                        >
+                          Show all
+                        </button>
+                      </>
+                    ) : (
+                      <>No cards match &ldquo;{q.trim()}&rdquo;</>
+                    )}
+                  </p>
+                )}
                 <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">
-                  Tip: drag to reorder · click price to edit · use status badge to mark sold/hidden
+                  {searching ? (
+                    <span className="text-neon" data-testid="reorder-off">
+                      Clear the search to reorder
+                    </span>
+                  ) : (
+                    "Tip: drag to reorder"
+                  )}{" "}
+                  · click price to edit · use status badge to mark sold/hidden
                 </p>
               </div>
             </>
@@ -2111,6 +2220,7 @@ function Field({
 
 function SortableRow({
   card,
+  dragDisabled = false,
   selected,
   onToggleSelected,
   onEdit,
@@ -2119,6 +2229,8 @@ function SortableRow({
   onSetStatus,
 }: {
   card: Card;
+  /** Pedido 32: off while the list is searched (the order is only meaningful in full). */
+  dragDisabled?: boolean;
   selected: boolean;
   onToggleSelected: () => void;
   onEdit: () => void;
@@ -2128,6 +2240,7 @@ function SortableRow({
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
+    disabled: dragDisabled,
   });
   const [editingPrice, setEditingPrice] = useState(false);
   const [priceDraft, setPriceDraft] = useState(String(card.price));
@@ -2167,8 +2280,10 @@ function SortableRow({
           <button
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-neon p-1"
-            aria-label="Drag to reorder"
+            disabled={dragDisabled}
+            title={dragDisabled ? "Clear the search to reorder" : undefined}
+            className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-neon p-1 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted-foreground"
+            aria-label={dragDisabled ? "Clear the search to reorder" : "Drag to reorder"}
           >
             <GripVertical className="h-4 w-4" />
           </button>
