@@ -7,7 +7,7 @@ import { loadImage } from "@/lib/imageUpload";
 import { normalizeUvs } from "@/components/vault/cardMesh";
 import { STAND_MATERIAL } from "@/lib/arViewer";
 import { BACK_TURN, isOtherSide } from "@/lib/cardFormats";
-import { cardArea } from "@/lib/photoTrim";
+import { cleanCardImage } from "@/lib/photoTrim";
 
 /**
  * "View on your desk" (Pedido 24): the card as a .glb, real size, made in the admin's browser with
@@ -60,15 +60,16 @@ export function modelSize(c: Pick<Card, "card_format" | "orientation">) {
 }
 
 /**
- * The photo — its opaque part only, without a transparent scanner margin (Pedido 29) —
+ * The photo, cleaned like everywhere else (no transparent margin or scanner bed, a crooked card
+ * straightened: Pedidos 29–30),
  * cover-fitted to the card's real proportion, long edge ≤ 2048 px. With
  * `turnIfOtherSide`, a photo the other way round from the card turns 90° first, the same way as
  * in the vault (Pedido 28).
  */
 function faceCanvas(img: HTMLImageElement, aspect: number, turnIfOtherSide = false) {
-  const box = cardArea(img);
-  const iw = box.width;
-  const ih = box.height;
+  const clean = cleanCardImage(img);
+  const iw = clean.width;
+  const ih = clean.height;
   const turn = turnIfOtherSide && isOtherSide(iw / ih, aspect);
   const long = Math.min(MAX_TEXTURE, Math.max(iw, ih));
   const canvas = document.createElement("canvas");
@@ -82,7 +83,7 @@ function faceCanvas(img: HTMLImageElement, aspect: number, turnIfOtherSide = fal
   ctx.translate(canvas.width / 2, canvas.height / 2);
   // Canvas angles go clockwise (y down), three's texture rotation anticlockwise: hence the minus.
   if (turn) ctx.rotate(-BACK_TURN);
-  ctx.drawImage(img, box.x, box.y, iw, ih, (-iw * s) / 2, (-ih * s) / 2, iw * s, ih * s);
+  ctx.drawImage(clean.image, (-iw * s) / 2, (-ih * s) / 2, iw * s, ih * s);
   return canvas;
 }
 

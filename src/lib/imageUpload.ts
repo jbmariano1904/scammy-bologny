@@ -43,7 +43,7 @@ function toBlob(canvas: HTMLCanvasElement, mime: string): Promise<Blob> {
  * WebP, or JPEG where the browser can't encode WebP (toBlob then hands back a PNG).
  */
 export async function encodeImage(
-  img: HTMLImageElement,
+  img: CanvasImageSource,
   area: Area,
   maxEdge: number,
   /** Force one format (badges: PNG, so transparency survives). */

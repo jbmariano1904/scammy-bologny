@@ -7,7 +7,7 @@ import {
   isOtherSide,
   type CardFormat,
 } from "@/lib/cardFormats";
-import { cardArea } from "@/lib/photoTrim";
+import { cleanCardImage } from "@/lib/photoTrim";
 
 /**
  * Geometria e materiais partilhados da carta 3D. Extraído do TradingCard3D
@@ -80,15 +80,14 @@ export function loadCardTexture(
 ): THREE.Texture {
   const texture = loader.load(url, () => {
     const img = texture.image as HTMLImageElement;
-    const box = cardArea(img);
-    const scale = Math.min(1, limits.maxTextureSize / Math.max(box.width, box.height));
-    if (scale < 1 || box.width !== img.naturalWidth || box.height !== img.naturalHeight) {
+    // Pedido 30: the same clean-up as the uploader (margin, scanner bed, crooked card).
+    const clean = cleanCardImage(img);
+    const scale = Math.min(1, limits.maxTextureSize / Math.max(clean.width, clean.height));
+    if (scale < 1 || clean.image !== img) {
       const canvas = document.createElement("canvas");
-      canvas.width = Math.round(box.width * scale);
-      canvas.height = Math.round(box.height * scale);
-      canvas
-        .getContext("2d")
-        ?.drawImage(img, box.x, box.y, box.width, box.height, 0, 0, canvas.width, canvas.height);
+      canvas.width = Math.round(clean.width * scale);
+      canvas.height = Math.round(clean.height * scale);
+      canvas.getContext("2d")?.drawImage(clean.image, 0, 0, canvas.width, canvas.height);
       (texture as THREE.Texture).image = canvas;
       texture.needsUpdate = true;
     }

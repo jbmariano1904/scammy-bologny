@@ -7,7 +7,7 @@ import { resolveImage } from "@/lib/cards";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { MAX_LONG_EDGE, THUMB_LONG_EDGE, type CardFormat } from "@/lib/cardFormats";
 import { encodeImage, imageWarnings, loadImage, randomBase } from "@/lib/imageUpload";
-import { opaqueArea, trimLabel } from "@/lib/photoTrim";
+import { cleanCardImage } from "@/lib/photoTrim";
 
 const BUCKET = "card-images";
 const BADGE_EDGE = 1024;
@@ -67,25 +67,23 @@ export function ImageUploader({
     setTrim(null);
   }, [trim, cropSrc]);
 
-  /** Opens the crop, for a card photo on the copy without the transparent margin. */
+  /**
+   * Opens the crop, for a card photo on the cleaned copy (Pedidos 29–30: no transparent margin
+   * or scanner bed, a crooked card straightened), the same clean-up as the 3D.
+   */
   const openCrop = useCallback(
     async (src: string) => {
       setTrim(null);
       if (!cardPhoto) return setCropSrc(src);
       try {
         const img = await loadImage(src);
-        const box = opaqueArea(img, (m) => toast.warning(m));
-        if (!box) return setCropSrc(src);
-        const canvas = document.createElement("canvas");
-        canvas.width = box.width;
-        canvas.height = box.height;
-        canvas
-          .getContext("2d")
-          ?.drawImage(img, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height);
+        const clean = cleanCardImage(img, (m) => toast.warning(m));
+        if (clean.image === img) return setCropSrc(src);
+        const canvas = clean.image as HTMLCanvasElement;
         // PNG keeps the alpha of rounded corners; encodeImage makes the WebP afterwards.
         const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
         if (!blob) return setCropSrc(src);
-        setTrim({ label: trimLabel(box, img.naturalWidth, img.naturalHeight), original: src });
+        setTrim({ label: clean.label, original: src });
         setCropSrc(URL.createObjectURL(blob));
       } catch {
         setCropSrc(src); // unreadable: the crop works on it as it is
@@ -195,7 +193,7 @@ export function ImageUploader({
                   className="mt-1 font-mono text-[11px] text-muted-foreground"
                   data-testid="trim-note"
                 >
-                  Transparent border removed ({trimNote})
+                  {trimNote[0].toUpperCase() + trimNote.slice(1)}
                 </p>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
@@ -327,7 +325,7 @@ function CropModal({
   src: string;
   format?: CardFormat;
   squareOnly?: boolean;
-  /** Set when the transparent border was already removed (Pedido 29), e.g. "12 px". */
+  /** What the clean-up did (Pedidos 29–30), e.g. "12 px transparent border removed". */
   trimmed?: string;
   onKeepBorder?: () => void;
   onCancel: () => void;
@@ -427,10 +425,10 @@ function CropModal({
 
           {trimmed && (
             <p className="text-xs text-muted-foreground" data-testid="crop-trim">
-              Transparent border removed ({trimmed}).{" "}
+              {trimmed[0].toUpperCase() + trimmed.slice(1)}.{" "}
               {onKeepBorder && (
                 <button type="button" onClick={onKeepBorder} className="underline hover:text-neon">
-                  Keep it
+                  Use the original photo
                 </button>
               )}
             </p>

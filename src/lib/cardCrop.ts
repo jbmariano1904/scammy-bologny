@@ -95,49 +95,34 @@ export function loadImage(file: Blob): Promise<HTMLImageElement> {
   });
 }
 
-/** Warps the quad of `img` onto the output rectangle and encodes it. */
-export async function straighten(
-  img: HTMLImageElement,
+/**
+ * The warp itself, on plain RGBA arrays (no DOM, so it can be tested): every pixel of the W×H
+ * output is sampled (bilinear, all four channels) from the quad of the W0×H0 source. With
+ * `clear`, what falls outside the source is transparent instead of its nearest edge pixel.
+ */
+export function warpPixels(
+  src: ArrayLike<number>,
+  sw: number,
+  sh: number,
   quad: Quad,
-  landscape = false,
-): Promise<Blob> {
-  if (!isConvex(quad)) throw new Error("Those corners don't make a card shape.");
-  const W = landscape ? OUT_H : OUT_W;
-  const H = landscape ? OUT_W : OUT_H;
-
-  // The photo, shrunk if it's huge, as pixels.
-  const k = Math.min(1, SOURCE_MAX / Math.max(img.naturalWidth, img.naturalHeight));
-  const sw = Math.round(img.naturalWidth * k);
-  const sh = Math.round(img.naturalHeight * k);
-  const src = document.createElement("canvas");
-  src.width = sw;
-  src.height = sh;
-  const sctx = src.getContext("2d", { willReadFrequently: true });
-  if (!sctx) throw new Error("This browser can't edit photos.");
-  sctx.drawImage(img, 0, 0, sw, sh);
-  const sp = sctx.getImageData(0, 0, sw, sh).data;
-
+  W: number,
+  H: number,
+  clear = false,
+): Uint8ClampedArray<ArrayBuffer> {
   const rect: Quad = [
     { x: 0, y: 0 },
     { x: W, y: 0 },
     { x: W, y: H },
     { x: 0, y: H },
   ];
-  const scaled = quad.map((p) => ({ x: p.x * k, y: p.y * k })) as Quad;
-  const h = homography(rect, scaled);
-
-  const out = document.createElement("canvas");
-  out.width = W;
-  out.height = H;
-  const octx = out.getContext("2d");
-  if (!octx) throw new Error("This browser can't edit photos.");
-  const od = octx.createImageData(W, H);
-  const o = od.data;
+  const h = homography(rect, quad);
+  const o = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const d = h[6] * (x + 0.5) + h[7] * (y + 0.5) + 1;
       const fx = (h[0] * (x + 0.5) + h[1] * (y + 0.5) + h[2]) / d - 0.5;
       const fy = (h[3] * (x + 0.5) + h[4] * (y + 0.5) + h[5]) / d - 0.5;
+      if (clear && (fx < -0.5 || fy < -0.5 || fx > sw - 0.5 || fy > sh - 0.5)) continue;
       const x0 = Math.max(0, Math.min(sw - 1, Math.floor(fx)));
       const y0 = Math.max(0, Math.min(sh - 1, Math.floor(fy)));
       const x1 = Math.min(sw - 1, x0 + 1);
@@ -149,16 +134,62 @@ export async function straighten(
       const i01 = (y1 * sw + x0) * 4;
       const i11 = (y1 * sw + x1) * 4;
       const t = (y * W + x) * 4;
-      for (let c = 0; c < 3; c++) {
-        const top = sp[i00 + c] + (sp[i10 + c] - sp[i00 + c]) * ax;
-        const bot = sp[i01 + c] + (sp[i11 + c] - sp[i01 + c]) * ax;
+      for (let c = 0; c < 4; c++) {
+        const top = src[i00 + c] + (src[i10 + c] - src[i00 + c]) * ax;
+        const bot = src[i01 + c] + (src[i11 + c] - src[i01 + c]) * ax;
         o[t + c] = top + (bot - top) * ay;
       }
-      o[t + 3] = 255;
     }
   }
-  octx.putImageData(od, 0, 0);
+  return o;
+}
 
+/**
+ * Warps the quad of `img` onto a canvas. By default the customer's card (Pedido 19): 1060×1484
+ * (or lying down), from a photo shrunk to 2600 px if huge. With `size`, that size at the
+ * photo's own resolution (Pedido 30: straightening a scan in the measured proportion).
+ */
+export function straightenToCanvas(
+  img: CanvasImageSource & { width: number; height: number },
+  quad: Quad,
+  landscape = false,
+  size?: { width: number; height: number },
+): HTMLCanvasElement {
+  if (!isConvex(quad)) throw new Error("Those corners don't make a card shape.");
+  const W = size?.width ?? (landscape ? OUT_H : OUT_W);
+  const H = size?.height ?? (landscape ? OUT_W : OUT_H);
+  const iw = img instanceof HTMLImageElement ? img.naturalWidth : img.width;
+  const ih = img instanceof HTMLImageElement ? img.naturalHeight : img.height;
+
+  // The photo as pixels, shrunk if it's huge (not when an exact size is asked for).
+  const k = size ? 1 : Math.min(1, SOURCE_MAX / Math.max(iw, ih));
+  const sw = Math.round(iw * k);
+  const sh = Math.round(ih * k);
+  const src = document.createElement("canvas");
+  src.width = sw;
+  src.height = sh;
+  const sctx = src.getContext("2d", { willReadFrequently: true });
+  if (!sctx) throw new Error("This browser can't edit photos.");
+  sctx.drawImage(img, 0, 0, sw, sh);
+  const sp = sctx.getImageData(0, 0, sw, sh).data;
+  const scaled = quad.map((p) => ({ x: p.x * k, y: p.y * k })) as Quad;
+
+  const out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  const octx = out.getContext("2d");
+  if (!octx) throw new Error("This browser can't edit photos.");
+  octx.putImageData(new ImageData(warpPixels(sp, sw, sh, scaled, W, H), W, H), 0, 0);
+  return out;
+}
+
+/** Warps the quad of `img` onto the output rectangle and encodes it. */
+export async function straighten(
+  img: HTMLImageElement,
+  quad: Quad,
+  landscape = false,
+): Promise<Blob> {
+  const out = straightenToCanvas(img, quad, landscape);
   const encode = (type: string) =>
     new Promise<Blob | null>((resolve) => out.toBlob(resolve, type, 0.86));
   const webp = await encode("image/webp");
