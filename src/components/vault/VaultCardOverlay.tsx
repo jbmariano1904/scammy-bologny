@@ -17,6 +17,7 @@ function InfoBlock({
   label,
   value,
   align = "left",
+  mono = false,
 }: {
   revealed: boolean;
   direction: Direction;
@@ -24,6 +25,8 @@ function InfoBlock({
   label: string;
   value: string;
   align?: "left" | "right";
+  /** Numbers (04/10, 1/1): JetBrains Mono, like every number on the site. */
+  mono?: boolean;
 }) {
   if (!value) return null;
   return (
@@ -50,7 +53,7 @@ function InfoBlock({
         }}
       />
       <p
-        className={`display-font mt-1.5 text-sm font-bold text-chrome-bright ${
+        className={`${mono ? "font-mono" : "display-font"} mt-1.5 text-sm font-bold text-chrome-bright ${
           align === "right" ? "text-right" : "text-left"
         }`}
       >
@@ -85,6 +88,7 @@ export function VaultCardOverlay({
         label="Numbering"
         value={card.cardNumber}
         align="right"
+        mono
       />
       <InfoBlock
         revealed={revealStep >= 3}
@@ -123,7 +127,9 @@ export function VaultCardOverlay({
         }`}
         style={{ transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" }}
       >
-        {!card.isNfs && <p className="font-mono text-3xl font-black text-neon">€{card.price}</p>}
+        {!card.isNfs && (
+          <p className="font-mono text-3xl font-black text-foreground">€{card.price}</p>
+        )}
         <div className="pointer-events-auto flex items-center gap-2 text-[11px] text-muted-foreground">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--neon-bright)] pulse-neon" />
           <span className="font-vault-label uppercase tracking-[0.2em] phone:hidden">

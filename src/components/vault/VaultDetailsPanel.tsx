@@ -32,7 +32,15 @@ const PHONE_SHEET: React.CSSProperties = {
   transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
 };
 
-function SpecCell({ label, value }: { label: string; value: string }) {
+function SpecCell({
+  label,
+  value,
+  mono = false,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
   if (!value) return null;
   return (
     // Each cell draws its own hairline (Pedido 31): a ground behind the grid showed through as a
@@ -47,7 +55,10 @@ function SpecCell({ label, value }: { label: string; value: string }) {
       >
         {label}
       </p>
-      <p className="mt-1.5 font-semibold text-chrome-bright" style={{ fontSize: "14px" }}>
+      <p
+        className={`mt-1.5 font-semibold text-chrome-bright ${mono ? "font-mono" : ""}`}
+        style={{ fontSize: "14px" }}
+      >
         {value}
       </p>
     </div>
@@ -197,7 +208,7 @@ export function VaultDetailsPanel({
               <SpecCell label="Parallel" value={card.parallel} />
               <SpecCell label="Brand" value={card.brand} />
               <SpecCell label="Team" value={card.team} />
-              <SpecCell label="Numbering" value={card.cardNumber} />
+              <SpecCell label="Numbering" value={card.cardNumber} mono />
               <SpecCell label="Condition" value={card.condition} />
               {card.isNfs && (
                 <SpecCell label="Status" value={card.ownedLabel ?? "Personal collection"} />
