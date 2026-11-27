@@ -1249,6 +1249,7 @@ function CardEditor({
               value={form.image_url}
               onChange={(url) => set("image_url", url)}
               format={form.card_format}
+              cardPhoto
             />
           </Field>
 
@@ -1684,6 +1685,7 @@ function CardEditor({
                   value={form.scan_front_url ?? ""}
                   onChange={(url) => set("scan_front_url", url || null)}
                   format={form.card_format}
+                  cardPhoto
                 />
               </Field>
               <Field
@@ -1694,6 +1696,7 @@ function CardEditor({
                   value={form.scan_back_url ?? ""}
                   onChange={(url) => set("scan_back_url", url || null)}
                   format={form.card_format}
+                  cardPhoto
                 />
               </Field>
             </div>
@@ -1892,7 +1895,7 @@ function ExtraImagesEditor({
               </button>
             </div>
           </div>
-          <ImageUploader value={url} onChange={(v) => setAt(i, v)} />
+          <ImageUploader value={url} onChange={(v) => setAt(i, v)} cardPhoto />
         </div>
       ))}
       {images.length < MAX && (

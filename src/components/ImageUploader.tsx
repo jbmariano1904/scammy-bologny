@@ -7,6 +7,7 @@ import { resolveImage } from "@/lib/cards";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { MAX_LONG_EDGE, THUMB_LONG_EDGE, type CardFormat } from "@/lib/cardFormats";
 import { encodeImage, imageWarnings, loadImage } from "@/lib/imageUpload";
+import { opaqueArea, trimLabel } from "@/lib/photoTrim";
 
 const BUCKET = "card-images";
 const BADGE_EDGE = 1024;
@@ -51,6 +52,7 @@ export function ImageUploader({
   onChange,
   format,
   badge,
+  cardPhoto,
 }: {
   value: string;
   onChange: (url: string) => void;
@@ -58,23 +60,65 @@ export function ImageUploader({
   format?: CardFormat;
   /** Pedido 25, card-show badges: always cropped square, kept as PNG (transparency intact). */
   badge?: boolean;
+  /** Pedido 29, photos of a card: the scanner's transparent margin is removed before the crop. */
+  cardPhoto?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
+  // Pedido 29: the open crop's border removal (the trimmed copy is a blob: URL) and the note
+  // shown next to the photo once it's uploaded.
+  const [trim, setTrim] = useState<{ label: string; original: string } | null>(null);
+  const [trimNote, setTrimNote] = useState<string | null>(null);
 
-  const onPick = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      toast.error("That file isn't an image.");
-      return;
-    }
-    const dataUrl = await readFileAsDataUrl(file);
-    setCropSrc(dataUrl);
-  }, []);
+  const closeCrop = useCallback(() => {
+    if (trim && cropSrc?.startsWith("blob:")) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+    setTrim(null);
+  }, [trim, cropSrc]);
+
+  /** Opens the crop, for a card photo on the copy without the transparent margin. */
+  const openCrop = useCallback(
+    async (src: string) => {
+      setTrim(null);
+      if (!cardPhoto) return setCropSrc(src);
+      try {
+        const img = await loadImage(src);
+        const box = opaqueArea(img, (m) => toast.warning(m));
+        if (!box) return setCropSrc(src);
+        const canvas = document.createElement("canvas");
+        canvas.width = box.width;
+        canvas.height = box.height;
+        canvas
+          .getContext("2d")
+          ?.drawImage(img, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height);
+        // PNG keeps the alpha of rounded corners; encodeImage makes the WebP afterwards.
+        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
+        if (!blob) return setCropSrc(src);
+        setTrim({ label: trimLabel(box, img.naturalWidth, img.naturalHeight), original: src });
+        setCropSrc(URL.createObjectURL(blob));
+      } catch {
+        setCropSrc(src); // unreadable: the crop works on it as it is
+      }
+    },
+    [cardPhoto],
+  );
+
+  const onPick = useCallback(
+    async (file: File) => {
+      if (!file.type.startsWith("image/")) {
+        toast.error("That file isn't an image.");
+        return;
+      }
+      const dataUrl = await readFileAsDataUrl(file);
+      await openCrop(dataUrl);
+    },
+    [openCrop],
+  );
 
   const uploadImage = useCallback(
-    async (img: HTMLImageElement, area: Area) => {
+    async (img: HTMLImageElement, area: Area, trimmed: string | null) => {
       setUploading(true);
       try {
         const { blob } = badge
@@ -97,6 +141,7 @@ export function ImageUploader({
           if (thumb.blob.type === "image/webp") await upload(`${base}.w800.webp`, thumb.blob);
         }
         const { data } = supabase.storage.from(BUCKET).getPublicUrl(key);
+        setTrimNote(trimmed);
         onChange(data.publicUrl);
         toast.success("Image uploaded");
       } catch (e: unknown) {
@@ -156,6 +201,14 @@ export function ImageUploader({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-chrome-bright">Image attached</p>
               <p className="text-xs text-muted-foreground truncate mt-1">{value}</p>
+              {trimNote && (
+                <p
+                  className="mt-1 font-mono text-[11px] text-muted-foreground"
+                  data-testid="trim-note"
+                >
+                  Transparent border removed ({trimNote})
+                </p>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -171,7 +224,7 @@ export function ImageUploader({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setCropSrc(previewUrl);
+                    void openCrop(previewUrl);
                   }}
                   className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded border border-border hover:border-[var(--neon)] hover:text-neon"
                   title="Re-crop existing image"
@@ -182,6 +235,7 @@ export function ImageUploader({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
+                    setTrimNote(null);
                     onChange("");
                   }}
                   className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded border border-border hover:border-destructive hover:text-destructive"
@@ -239,15 +293,28 @@ export function ImageUploader({
 
       {cropSrc && (
         <CropModal
+          key={cropSrc}
           src={cropSrc}
           format={format}
           squareOnly={badge}
-          onCancel={() => setCropSrc(null)}
+          trimmed={trim?.label}
+          onKeepBorder={
+            trim
+              ? () => {
+                  // The owner's call: crop the original, margin and all.
+                  URL.revokeObjectURL(cropSrc);
+                  setCropSrc(trim.original);
+                  setTrim(null);
+                }
+              : undefined
+          }
+          onCancel={closeCrop}
           onConfirm={async (area) => {
             try {
               const img = await loadImage(cropSrc);
-              setCropSrc(null);
-              await uploadImage(img, area);
+              const trimmed = trim?.label ?? null;
+              closeCrop();
+              await uploadImage(img, area, trimmed);
             } catch (e: unknown) {
               const message = e instanceof Error ? e.message : "Crop failed";
               toast.error(message);
@@ -263,12 +330,17 @@ function CropModal({
   src,
   format,
   squareOnly,
+  trimmed,
+  onKeepBorder,
   onCancel,
   onConfirm,
 }: {
   src: string;
   format?: CardFormat;
   squareOnly?: boolean;
+  /** Set when the transparent border was already removed (Pedido 29), e.g. "12 px". */
+  trimmed?: string;
+  onKeepBorder?: () => void;
   onCancel: () => void;
   onConfirm: (area: Area) => void | Promise<void>;
 }) {
@@ -363,6 +435,17 @@ function CropModal({
               ),
             )}
           </div>
+
+          {trimmed && (
+            <p className="text-xs text-muted-foreground" data-testid="crop-trim">
+              Transparent border removed ({trimmed}).{" "}
+              {onKeepBorder && (
+                <button type="button" onClick={onKeepBorder} className="underline hover:text-neon">
+                  Keep it
+                </button>
+              )}
+            </p>
+          )}
 
           {area && (
             <div className="space-y-1 text-xs">
