@@ -63,6 +63,18 @@ export async function encodeImage(
   return { blob, width: canvas.width, height: canvas.height };
 }
 
+/** A new storage name, `yyyy/mm/<uuid>` (no extension): never the name of an existing file. */
+export function randomBase(): string {
+  const date = new Date();
+  const yyyy = date.getUTCFullYear();
+  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const rand =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2);
+  return `${yyyy}/${mm}/${rand}`;
+}
+
 /** Loads an image with CORS, so its pixels can be read back from a canvas. */
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

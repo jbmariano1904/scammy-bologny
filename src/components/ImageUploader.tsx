@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "@/lib/cards";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { MAX_LONG_EDGE, THUMB_LONG_EDGE, type CardFormat } from "@/lib/cardFormats";
-import { encodeImage, imageWarnings, loadImage } from "@/lib/imageUpload";
+import { encodeImage, imageWarnings, loadImage, randomBase } from "@/lib/imageUpload";
 import { opaqueArea, trimLabel } from "@/lib/photoTrim";
 
 const BUCKET = "card-images";
@@ -26,17 +26,6 @@ const ASPECTS: Record<AspectKey, { label: string; value: number | undefined }> =
   square: { label: "Square 1:1", value: 1 },
   wide: { label: "Wide 16:9", value: 16 / 9 },
 };
-
-function randomBase(): string {
-  const date = new Date();
-  const yyyy = date.getUTCFullYear();
-  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const rand =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : Math.random().toString(36).slice(2);
-  return `${yyyy}/${mm}/${rand}`;
-}
 
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

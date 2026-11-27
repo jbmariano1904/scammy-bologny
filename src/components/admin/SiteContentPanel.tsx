@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tansta
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { ImageUploader } from "@/components/ImageUploader";
+import { PhotoTrimTool } from "@/components/admin/PhotoTrimTool";
 import { saveSiteSetting, siteSettingsQueryOptions, type SiteSettings } from "@/lib/siteSettings";
 import { cleanLevels } from "@/lib/levels";
 import { cardsQueryOptions, displayTitle, type Card } from "@/lib/cards";
@@ -1204,6 +1205,7 @@ function WalletCheck() {
       </button>
       <WalletImagesBatch />
       <CardModelsBatch />
+      <PhotoTrimTool />
       {rows && (
         <ul className="mt-2 space-y-1 font-mono text-[11px]">
           {rows.map(([label, v]) => (
