@@ -26,8 +26,15 @@ test("first maker in the name wins", () => {
   assert.equal(cardBrand("Topps Bowman U21"), "Topps");
 });
 
+test("TMG", () => {
+  assert.equal(cardBrand("TMG"), "TMG");
+  assert.equal(cardBrand("TMG Global Glory"), "TMG");
+  assert.equal(cardBrand("tmg"), "TMG");
+  assert.equal(cardBrand("TMGX 2024"), "");
+});
+
 test("nothing known: no brand", () => {
-  assert.equal(cardBrand("TMG Global Glory"), "");
+  assert.equal(cardBrand("2022 FansMall"), "");
   assert.equal(cardBrand(""), "");
   assert.equal(cardBrand(null), "");
   assert.equal(cardBrand(undefined), "");

@@ -15,6 +15,7 @@ export const BRANDS = [
   "Bowman",
   "Merlin",
   "Sage",
+  "TMG",
 ] as const;
 
 const PATTERNS = BRANDS.map((name) => ({
