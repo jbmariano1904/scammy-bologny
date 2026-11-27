@@ -51,3 +51,16 @@ export const LOW_RES_LONG_EDGE = 1600;
 /** Width/height outside this range is clamped by the vault mesh. */
 export const ASPECT_MIN = 0.4;
 export const ASPECT_MAX = 2.5;
+
+/**
+ * Pedido 28: a back printed the other way round (landscape back on a portrait front, or the
+ * reverse) turns 90° on the 3D card (vault and .glb), like a real card does when you flip it.
+ * Swap the sign if those backs come out upside down.
+ */
+export const BACK_TURN = Math.PI / 2;
+
+/** One portrait and the other landscape; within 5% of square counts as either side. */
+export function isOtherSide(backAspect: number, faceAspect: number): boolean {
+  const side = (a: number) => (a > 1.05 ? 1 : a < 1 / 1.05 ? -1 : 0);
+  return side(backAspect) * side(faceAspect) === -1;
+}

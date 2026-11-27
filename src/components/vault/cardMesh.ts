@@ -1,5 +1,12 @@
 import * as THREE from "three";
-import { ASPECT_MAX, ASPECT_MIN, cardFormatSpec, type CardFormat } from "@/lib/cardFormats";
+import {
+  ASPECT_MAX,
+  ASPECT_MIN,
+  BACK_TURN,
+  cardFormatSpec,
+  isOtherSide,
+  type CardFormat,
+} from "@/lib/cardFormats";
 
 /**
  * Geometria e materiais partilhados da carta 3D. Extraído do TradingCard3D
@@ -87,15 +94,24 @@ export function loadCardTexture(
   return texture;
 }
 
-/** Fills the face without stretching: crops the overflow evenly, like CSS object-fit: cover. */
-function coverFit(texture: THREE.Texture, faceAspect: number) {
+/**
+ * Fills the face without stretching: crops the overflow evenly, like CSS object-fit: cover.
+ * With `turnIfOtherSide`, a photo the other way round from the face turns BACK_TURN first and
+ * is covered with its proportion swapped (Pedido 28).
+ */
+function coverFit(texture: THREE.Texture, faceAspect: number, turnIfOtherSide = false) {
   const img = texture.image as { width: number; height: number } | undefined;
   if (!img?.width || !img.height) return;
-  const imageAspect = img.width / img.height;
+  const turn = turnIfOtherSide && isOtherSide(img.width / img.height, faceAspect);
+  const imageAspect = turn ? img.height / img.width : img.width / img.height;
   const rx = imageAspect > faceAspect ? faceAspect / imageAspect : 1;
   const ry = imageAspect > faceAspect ? 1 : imageAspect / faceAspect;
-  texture.repeat.set(rx, ry);
-  texture.offset.set((1 - rx) / 2, (1 - ry) / 2);
+  // Scaled and turned about the middle, so the crop stays centred with no offset. Repeat is in
+  // the photo's own axes, which a 90° turn swaps.
+  texture.center.set(0.5, 0.5);
+  texture.rotation = turn ? BACK_TURN : 0;
+  texture.repeat.set(turn ? ry : rx, turn ? rx : ry);
+  texture.offset.set(0, 0);
 }
 
 export type CardMeshOptions = {
@@ -122,7 +138,8 @@ export type CardMeshHandle = {
 /**
  * Constrói uma instância completa da carta (corpo + frente + verso). A proporção segue a imagem
  * da frente (limitada a ASPECT_MIN..ASPECT_MAX), com o lado maior sempre em CARD_HEIGHT; até ela
- * carregar, usa a carta normal de pé ou deitada. O verso ajusta-se à frente sem esticar.
+ * carregar, usa a carta normal de pé ou deitada. O verso ajusta-se à frente sem esticar e, se
+ * estiver do outro lado, roda 90° (BACK_TURN) para cobrir a face inteira.
  */
 export function buildCardMesh({
   loader,
@@ -198,12 +215,14 @@ export function buildCardMesh({
   };
   reshape(faceAspect);
 
-  const backTexture = loadCardTexture(loader, backSrc, limits, (t) => coverFit(t, faceAspect));
+  const backTexture = loadCardTexture(loader, backSrc, limits, (t) =>
+    coverFit(t, faceAspect, true),
+  );
   const frontTexture = loadCardTexture(loader, frontSrc, limits, (t) => {
     const img = t.image as { width: number; height: number };
     reshape(img.width / img.height);
     coverFit(t, faceAspect);
-    coverFit(backTexture, faceAspect);
+    coverFit(backTexture, faceAspect, true);
   });
   frontMaterial.map = frontTexture;
   backMaterial.map = backTexture;
