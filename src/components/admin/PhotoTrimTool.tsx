@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, Loader2, Scissors, Search, Square } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  RotateCcw,
+  Scissors,
+  Search,
+  Square,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { cardThumb, displayTitle, resolveImage, type Card } from "@/lib/cards";
@@ -8,13 +17,18 @@ import { encodeImage, loadImage, randomBase } from "@/lib/imageUpload";
 import { opaqueArea } from "@/lib/photoTrim";
 import { canHaveModel, generateCardModel } from "@/lib/cardModel";
 import { generateWalletImage, refreshSavedPasses } from "@/lib/walletImage";
+import { AdminModal } from "@/components/admin/AdminModal";
 
 /**
  * "Trim photo borders" (Pedido 29): the photos already in the bucket with the scanner's
  * transparent margin. Check only reads. Trim re-encodes the opaque part as a NEW file (never over
  * the old one), points the card at it — all its fields in one update — and rebuilds its 3D model
  * and Wallet image straight away. One card at a time; a photo already trimmed has no margin, so
- * stopping and starting again is safe. Old files are never deleted here.
+ * stopping and starting again is safe. Old files are never deleted by Trim.
+ *
+ * Restore puts a report's old URLs back (only on cards still showing the report's new ones), and
+ * "Delete replaced originals" removes the report's old files that no card uses any more: the
+ * only thing here that deletes, checked against the database right before it does.
  */
 
 const BUCKET = "card-images";
@@ -48,6 +62,8 @@ export type TrimBackend = {
   update: (id: string, patch: Partial<TrimCard>) => Promise<void>;
   rebuildModel: (c: TrimCard) => Promise<void>;
   rebuildWallet: (c: TrimCard) => Promise<void>;
+  /** Deletes from card-images. */
+  remove: (paths: string[]) => Promise<void>;
 };
 
 const supabaseTrimBackend: TrimBackend = {
@@ -84,6 +100,12 @@ const supabaseTrimBackend: TrimBackend = {
     await generateWalletImage(c);
     await refreshSavedPasses(c.id).catch(() => 0);
   },
+  async remove(paths) {
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await supabase.storage.from(BUCKET).remove(paths.slice(i, i + 100));
+      if (error) throw error;
+    }
+  },
 };
 
 /** `image_url`, `scan_front_url`, `scan_back_url` or `extra_images[i]`. */
@@ -105,6 +127,13 @@ function slots(c: TrimCard): Slot[] {
   if (inBucket(c.scan_front_url)) out.push({ field: "scan_front_url", url: c.scan_front_url });
   if (inBucket(c.scan_back_url)) out.push({ field: "scan_back_url", url: c.scan_back_url });
   return out;
+}
+
+/** The value now in `field`, to compare with a report. */
+function valueAt(c: TrimCard, field: string): string | null {
+  const m = /^extra_images\[(\d+)\]$/.exec(field);
+  if (m) return c.extra_images?.[Number(m[1])] ?? null;
+  return (c[field as "image_url" | "scan_front_url" | "scan_back_url"] as string | null) ?? null;
 }
 
 /** One patch for all of a card's changed fields (extra_images goes back as a whole array). */
@@ -143,6 +172,51 @@ async function measure(c: TrimCard) {
   return out;
 }
 
+const pathOf = (url: string) =>
+  decodeURIComponent(new URL(url).pathname.split(OBJECT_PREFIX)[1] ?? "");
+
+/** Every photo URL (and its listing thumbnail) some card points at. */
+function usedUrls(cards: TrimCard[]) {
+  const used = new Set<string>();
+  for (const c of cards)
+    for (const u of [c.image_url, ...(c.extra_images ?? []), c.scan_front_url, c.scan_back_url])
+      if (u) used.add(u).add(cardThumb(u));
+  return used;
+}
+
+/** The report's old files (each with its .w800.webp) that no card uses: storage paths. */
+function unusedOriginals(report: ReportEntry[], cards: TrimCard[]) {
+  const used = usedUrls(cards);
+  const paths = new Set<string>();
+  for (const e of report)
+    for (const c of e.changes) {
+      if (!inBucket(c.old) || used.has(c.old)) continue;
+      paths.add(pathOf(c.old));
+      const thumb = cardThumb(c.old);
+      if (thumb !== resolveImage(c.old) && !used.has(thumb)) paths.add(pathOf(thumb));
+    }
+  return [...paths].filter(Boolean);
+}
+
+/** A report from a file: entries with the fields Restore needs, or an error. */
+function parseReport(text: string): ReportEntry[] {
+  const data: unknown = JSON.parse(text);
+  const ok =
+    Array.isArray(data) &&
+    data.every(
+      (e) =>
+        e &&
+        typeof e.cardId === "string" &&
+        Array.isArray(e.changes) &&
+        e.changes.every(
+          (c: Change) =>
+            typeof c.field === "string" && typeof c.old === "string" && typeof c.new === "string",
+        ),
+    );
+  if (!ok) throw new Error("That isn't a photo-trim report");
+  return data as ReportEntry[];
+}
+
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e || "failed"));
 
 function readReport(): ReportEntry[] {
@@ -169,6 +243,10 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
   const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
   const [report, setReport] = useState<ReportEntry[]>([]);
   const stopRef = useRef(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [restored, setRestored] = useState<{ restored: string[]; skipped: string[] } | null>(null);
+  const [toDelete, setToDelete] = useState<string[] | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => setReport(readReport()), []);
 
@@ -281,6 +359,81 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
     await check();
   }
 
+  /**
+   * Puts the old URLs back, newest entry first, on cards whose fields still hold this entry's
+   * new URLs (a card changed by hand since is skipped), and rebuilds their 3D and Wallet.
+   */
+  async function restore(entries: ReportEntry[]) {
+    setBusy(true);
+    setCardErrors({});
+    const done: string[] = [];
+    const skipped: string[] = [];
+    for (const e of [...entries].reverse()) {
+      try {
+        const card = await backend.card(e.cardId);
+        if (!card || !e.changes.every((c) => valueAt(card, c.field) === c.new)) {
+          skipped.push(e.title);
+          continue;
+        }
+        const patch = patchFor(
+          card,
+          e.changes.map((c) => ({ field: c.field, value: c.old })),
+        );
+        await backend.update(card.id, patch);
+        const back = { ...card, ...patch };
+        await backend.rebuildModel(back);
+        await backend.rebuildWallet(back).catch((err) =>
+          setCardErrors((m) => ({
+            ...m,
+            [card.id]: `Wallet image not rebuilt: ${errorText(err)}`,
+          })),
+        );
+        done.push(e.title);
+      } catch (err) {
+        setCardErrors((m) => ({ ...m, [e.cardId]: errorText(err) }));
+      }
+    }
+    setRestored({ restored: done, skipped });
+    setBusy(false);
+    toast.success(`${done.length} card${done.length === 1 ? "" : "s"} restored`);
+  }
+
+  async function restoreFromFile(file: File) {
+    try {
+      await restore(parseReport(await file.text()));
+    } catch (e) {
+      toast.error(errorText(e));
+    }
+  }
+
+  async function askDelete() {
+    setBusy(true);
+    try {
+      setToDelete(unusedOriginals(report, await backend.cards()));
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!toDelete) return;
+    setDeleting(true);
+    try {
+      // Checked again against the database right now: only what is still unused goes.
+      const still = new Set(unusedOriginals(report, await backend.cards()));
+      const paths = toDelete.filter((p) => still.has(p));
+      await backend.remove(paths);
+      toast.success(`${paths.length} file${paths.length === 1 ? "" : "s"} deleted`);
+      setToDelete(null);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   function download() {
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
@@ -334,7 +487,95 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
         <button type="button" onClick={download} disabled={report.length === 0} className={btn}>
           <Download className="h-3.5 w-3.5" /> Download report (JSON)
         </button>
+        <button
+          type="button"
+          onClick={() => void restore(report)}
+          disabled={busy || report.length === 0}
+          className={btn}
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> Restore from report
+        </button>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={busy}
+          className={btn}
+        >
+          <Upload className="h-3.5 w-3.5" /> Restore from a JSON file
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          data-testid="restore-file"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void restoreFromFile(file);
+            e.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => void askDelete()}
+          disabled={busy || report.length === 0}
+          className={btn}
+        >
+          <Trash2 className="h-3.5 w-3.5" /> Delete replaced originals
+        </button>
       </div>
+
+      {restored && (
+        <p
+          className="mt-3 font-mono text-[11px] text-muted-foreground"
+          data-testid="restore-result"
+        >
+          Restored {restored.restored.length}
+          {restored.skipped.length > 0 && ` · skipped ${restored.skipped.length} (changed since): `}
+          {restored.skipped.map((t) => displayTitle(t)).join(", ")}
+        </p>
+      )}
+
+      {toDelete && (
+        <AdminModal
+          label="Delete replaced originals"
+          onClose={() => !deleting && setToDelete(null)}
+        >
+          <div className="admin-panel p-6">
+            <h2 className="display-font text-xl font-extrabold uppercase tracking-[-0.03em]">
+              {toDelete.length
+                ? `Delete ${toDelete.length} file${toDelete.length === 1 ? "" : "s"}?`
+                : "Nothing to delete"}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {toDelete.length
+                ? "The report's old photos and their thumbnails that no card uses any more, checked against the database again before deleting. Once gone, Restore can't bring these back. This can't be undone."
+                : "Every old photo in the report is still used by a card."}
+            </p>
+            <div className="mt-5 flex gap-3">
+              {toDelete.length > 0 && (
+                <button
+                  type="button"
+                  className="admin-btn"
+                  disabled={deleting}
+                  onClick={() => void confirmDelete()}
+                >
+                  {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Delete
+                </button>
+              )}
+              <button
+                type="button"
+                className="admin-btn-ghost"
+                disabled={deleting}
+                onClick={() => setToDelete(null)}
+              >
+                {toDelete.length ? "Cancel" : "Close"}
+              </button>
+            </div>
+          </div>
+        </AdminModal>
+      )}
 
       {run && (
         <div className="mt-3 max-w-sm">
