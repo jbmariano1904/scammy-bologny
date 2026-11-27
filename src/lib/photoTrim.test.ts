@@ -7,7 +7,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import sharp from "sharp";
-import { findOpaqueBox, trimLabel, type Box, type ReadRect } from "./photoTrim.ts";
+import {
+  cleanCard,
+  findOpaqueBox,
+  trimLabel,
+  type Box,
+  type Pixels,
+  type ReadRect,
+} from "./photoTrim.ts";
+import { warpPixels, type Quad } from "./cardCrop.ts";
 
 const FIXTURES = ".test-fixtures/pedido29";
 const SCANS = ["IMG_2412.png", "IMG_2422.png", "IMG_2436.png"].map((f) => `${FIXTURES}/${f}`);
@@ -180,3 +188,217 @@ test("uneven margin: exact, and the label shows the range", { skip: !haveScans }
   assert.deepEqual(box, { x: 15, y: 52, width: 900, height: 1260 });
   assert.equal(trimLabel(box!, img.width, img.height), "12–52 px");
 });
+
+/* ---- Pedido 30: scanner bed, shadow and crooked cards ------------------------------------- */
+
+const P30 = ".test-fixtures/pedido30";
+const have30 = (f: string) => existsSync(`${P30}/${f}`);
+
+/** The site's own pipeline: the transparent trim (Pedido 29), then cleanCard. */
+async function clean(input: sharp.Sharp | string) {
+  const img = await raw(typeof input === "string" ? sharp(input) : input);
+  const box = findOpaqueBox(img.width, img.height, reader(img), () => undefined);
+  const p: Pixels = box
+    ? {
+        data: reader(img)(box.x, box.y, box.width, box.height),
+        width: box.width,
+        height: box.height,
+      }
+    : { data: img.data, width: img.width, height: img.height };
+  return { before: p, after: cleanCard(p) };
+}
+
+/**
+ * Share of the outermost pixels (the rounded corners aside: 10% at each end) that are still
+ * background: transparent, or (with `bedMark`) the synthetic bed's exact grey (g = r + 2,
+ * b = r + 6): 12 of the scan's 25 776 edge pixels have it, 0.05%.
+ */
+function edgeLeft({ data, width, height }: Pixels, bedMark = false) {
+  let bad = 0;
+  let n = 0;
+  const at = (x: number, y: number) => {
+    const i = (y * width + x) * 4;
+    n++;
+    if (data[i + 3] < 250) bad++;
+    else if (bedMark && data[i + 1] === data[i] + 2 && data[i + 2] === data[i] + 6) bad++;
+  };
+  for (let x = Math.round(width * 0.1); x < width * 0.9; x++) {
+    at(x, 0);
+    at(x, height - 1);
+  }
+  for (let y = Math.round(height * 0.1); y < height * 0.9; y++) {
+    at(0, y);
+    at(width - 1, y);
+  }
+  return bad / n;
+}
+
+const sameAsBefore = (r: Awaited<ReturnType<typeof clean>>) => {
+  assert.equal(r.after.kind, "none");
+  assert.equal(r.after.pixels, r.before, "the very same pixels, untouched");
+};
+
+test("warpPixels: the identity quad gives the photo back", () => {
+  const w = 7;
+  const h = 5;
+  const src = Uint8ClampedArray.from({ length: w * h * 4 }, (_, i) => (i * 37) % 256);
+  const quad = [
+    { x: 0, y: 0 },
+    { x: w, y: 0 },
+    { x: w, y: h },
+    { x: 0, y: h },
+  ] as Quad;
+  assert.deepEqual([...warpPixels(src, w, h, quad, w, h)], [...src]);
+});
+
+test(
+  "Chrome Black 02/10 (front and back): no change",
+  { skip: !have30("chrome-black-0210-front.webp") },
+  async () => {
+    sameAsBefore(await clean(`${P30}/chrome-black-0210-front.webp`));
+    sameAsBefore(await clean(`${P30}/chrome-black-0210-back.webp`));
+  },
+);
+
+test(
+  "Starball (Road to Berlin) front, grey stone design: no change",
+  { skip: !have30("starball-road-to-berlin-front.webp") },
+  async () => {
+    sameAsBefore(await clean(`${P30}/starball-road-to-berlin-front.webp`));
+  },
+);
+
+test("Black Lazer: no change", { skip: !have30("black-lazer-front.webp") }, async () => {
+  sameAsBefore(await clean(`${P30}/black-lazer-front.webp`));
+});
+
+test(
+  "normal card (Pedri, JPEG): no change",
+  { skip: !have30("normal-pedri-front.webp") },
+  async () => {
+    sameAsBefore(await clean(`${P30}/normal-pedri-front.webp`));
+  },
+);
+
+test(
+  "Pizzi: the shadow lines go, within 1.5% a side",
+  { skip: !have30("pizzi-front.webp") },
+  async () => {
+    const r = await clean(`${P30}/pizzi-front.webp`);
+    assert.equal(r.after.kind, "cut");
+    const { width: w0, height: h0 } = r.before;
+    const { width: w1, height: h1 } = r.after.pixels;
+    assert.ok(w1 < w0 || h1 < h0, "something is cut");
+    assert.ok(w0 - w1 <= 2 * Math.floor(w0 * 0.015) && h0 - h1 <= 2 * Math.floor(h0 * 0.015));
+  },
+);
+
+test(
+  "crooked scan (Di María Leaf Trinity, transparent wedges): straightened, clean edges",
+  { skip: !have30("crooked-dimaria-leaf-front.webp") },
+  async () => {
+    const r = await clean(`${P30}/crooked-dimaria-leaf-front.webp`);
+    assert.equal(r.after.kind, "straighten");
+    assert.ok(edgeLeft(r.before) > 0.02, "wedges before");
+    assert.ok(edgeLeft(r.after.pixels) < 0.01, `edges after: ${edgeLeft(r.after.pixels)}`);
+    const a = r.after.pixels.width / r.after.pixels.height;
+    assert.ok(Math.abs(a - 900 / 1260) < 0.01, `proportion ${a}`);
+  },
+);
+
+test(
+  "SL Benfica: the bed isn't a clean line (the card's own grey runs into it), so rescan",
+  { skip: !have30("sl-benfica-front.webp") },
+  async () => {
+    const r = await clean(`${P30}/sl-benfica-front.webp`);
+    assert.equal(r.after.kind, "rescan");
+    assert.equal(r.after.pixels, r.before, "left as it is");
+  },
+);
+
+test(
+  "missing corner (Amoura First Taste): rescan",
+  { skip: !have30("missing-corner-amoura-back.webp") },
+  async () => {
+    const r = await clean(`${P30}/missing-corner-amoura-back.webp`);
+    assert.equal(r.after.kind, "rescan");
+  },
+);
+
+/** The card of a scan, turned `deg` on a ground (opaque scanner-like grey, or transparent). */
+async function turned(deg: number, ground: "bed" | "clear") {
+  const card = await sharp(SCANS[0])
+    .extract({ left: 12, top: 12, width: 900, height: 1260 })
+    .png()
+    .toBuffer();
+  const rot = await sharp(card)
+    .rotate(deg, { background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
+  const m = await sharp(rot).metadata();
+  // The scanner app's crop: just around the turned card, 8 px to spare on each side.
+  const W = m.width! + 16;
+  const H = m.height! + 16;
+  const crop = await sharp(rot)
+    .extend({ top: 8, bottom: 8, left: 8, right: 8, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
+  if (ground === "clear") return sharp(crop);
+  // Grainy dark grey like the SL Benfica scan's bed: L ~40-70, no colour to speak of.
+  const noise = Buffer.alloc(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    const v = 38 + ((i * 2654435761) >>> 27);
+    noise[i * 4] = v;
+    noise[i * 4 + 1] = v + 2;
+    noise[i * 4 + 2] = v + 6;
+    noise[i * 4 + 3] = 255;
+  }
+  return sharp(noise, { raw: { width: W, height: H, channels: 4 } }).composite([{ input: crop }]);
+}
+
+test(
+  "card turned 1° on a grey scanner bed: straightened by about 1°, no bed left",
+  { skip: !haveScans },
+  async () => {
+    const r = await clean(await turned(1, "bed"));
+    assert.equal(r.after.kind, "straighten", r.after.reason);
+    assert.ok(Math.abs(Math.abs(r.after.angle!) - 1) < 0.15, `angle ${r.after.angle}`);
+    assert.ok(edgeLeft(r.before, true) > 0.3, "bed before");
+    assert.ok(
+      edgeLeft(r.after.pixels, true) < 0.01,
+      `edges after: ${edgeLeft(r.after.pixels, true)}`,
+    );
+  },
+);
+
+test(
+  "card turned 1° on transparency: straightened, no transparent edge left",
+  { skip: !haveScans },
+  async () => {
+    const r = await clean(await turned(-1, "clear"));
+    assert.equal(r.after.kind, "straighten", r.after.reason);
+    assert.ok(Math.abs(Math.abs(r.after.angle!) - 1) < 0.15, `angle ${r.after.angle}`);
+    assert.ok(edgeLeft(r.after.pixels) < 0.01, `edges after: ${edgeLeft(r.after.pixels)}`);
+  },
+);
+
+test("card turned 4°: over the limit, rescan", { skip: !haveScans }, async () => {
+  const r = await clean(await turned(4, "bed"));
+  assert.equal(r.after.kind, "rescan", `${r.after.kind} ${r.after.angle ?? ""}`);
+});
+
+test(
+  "crooked with part of the outline beyond the photo (Álvarez Museum): turned, no empty wedges",
+  { skip: !have30("turned-alvarez-museum-front.webp") },
+  async () => {
+    const r = await clean(`${P30}/turned-alvarez-museum-front.webp`);
+    assert.equal(r.after.kind, "straighten", r.after.reason);
+    let clear = 0;
+    for (let i = 3; i < r.after.pixels.data.length; i += 4)
+      if (r.after.pixels.data[i] < 250) clear++;
+    assert.equal(clear, 0, "no transparent pixel anywhere");
+    const { width: w0, height: h0 } = r.before;
+    assert.ok(w0 - r.after.pixels.width <= 2 * Math.floor(w0 * 0.015) + 2);
+    assert.ok(h0 - r.after.pixels.height <= 2 * Math.floor(h0 * 0.015) + 2);
+  },
+);
