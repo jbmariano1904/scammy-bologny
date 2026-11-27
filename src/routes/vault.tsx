@@ -14,12 +14,12 @@ export const Route = createFileRoute("/vault")({
       {
         name: "description",
         content:
-          "The Vault: uma montra 3D das peças escolhidas a dedo da coleção Scammy Collectors.",
+          "The Vault: a 3D showcase of hand-picked pieces from the Scammy Collectors collection.",
       },
       { property: "og:title", content: "The Vault | Scammy Collectors" },
       {
         property: "og:description",
-        content: "Entra no cofre: uma montra 3D das peças mais cobiçadas da coleção.",
+        content: "Step into the vault: a 3D showcase of the most-wanted pieces in the collection.",
       },
       { property: "og:type", content: "website" },
     ],

@@ -16,17 +16,17 @@ export function VaultEmptyState() {
         The Vault
       </p>
       <h1 className="display-font mt-3 max-w-xl text-3xl font-black text-chrome md:text-4xl">
-        A curadoria está em pausa.
+        The curation&apos;s on pause.
       </h1>
       <p className="font-vault-body mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Ainda não há peças escolhidas a dedo para o palco. Volta em breve — ou vai já à loja ver o
-        que está disponível agora.
+        No hand-picked pieces on stage yet. Check back soon, or head to the shop and see what&apos;s
+        up for grabs right now.
       </p>
       <Link
         to="/"
         className="btn-neon mt-8 inline-flex items-center gap-2 rounded-md px-6 py-3.5 font-semibold"
       >
-        Ir à loja
+        Go to the shop
         <ArrowRight className="h-4 w-4" />
       </Link>
     </div>

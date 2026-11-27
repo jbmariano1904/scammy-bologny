@@ -75,14 +75,14 @@ export function VaultCardOverlay({
         revealed={revealStep >= 1}
         direction="top-left"
         positionClassName="left-[6%] top-[14%] md:left-[10%]"
-        label="Peça"
+        label="Piece"
         value={card.title}
       />
       <InfoBlock
         revealed={revealStep >= 2}
         direction="right"
         positionClassName="right-[6%] top-[18%] md:right-[10%]"
-        label="Numeração"
+        label="Numbering"
         value={card.cardNumber}
         align="right"
       />
@@ -90,7 +90,7 @@ export function VaultCardOverlay({
         revealed={revealStep >= 3}
         direction="below"
         positionClassName="right-[6%] top-[29%] md:right-[10%]"
-        label="Condição"
+        label="Condition"
         value={card.condition}
         align="right"
       />
@@ -101,7 +101,7 @@ export function VaultCardOverlay({
         style={{ transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" }}
       >
         <p className="font-vault-label text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Ficha
+          Details
         </p>
         <span
           className={`mt-1 block h-px origin-left bg-[var(--neon-bright)] transition-transform duration-500 ${
@@ -126,8 +126,11 @@ export function VaultCardOverlay({
         {!card.isNfs && <p className="font-mono text-3xl font-black text-neon">€{card.price}</p>}
         <div className="pointer-events-auto flex items-center gap-2 text-[11px] text-muted-foreground">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--neon-bright)] pulse-neon" />
-          <span className="font-vault-label uppercase tracking-[0.2em]">
-            Clica para ver a ficha
+          <span className="font-vault-label uppercase tracking-[0.2em] phone:hidden">
+            Click for the details
+          </span>
+          <span className="font-vault-label hidden uppercase tracking-[0.2em] phone:inline">
+            Tap for the details
           </span>
         </div>
       </div>

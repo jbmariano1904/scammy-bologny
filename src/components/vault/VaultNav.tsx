@@ -84,7 +84,7 @@ export function VaultNav({
     <>
       <button
         type="button"
-        aria-label="Peça anterior"
+        aria-label="Previous piece"
         onClick={() => scrollToChapter(activeIndex - 1)}
         className={`group fixed left-3 top-1/2 z-30 -translate-y-1/2 text-muted-foreground transition-all duration-500 hover:text-neon md:left-8 phone:left-0 phone:flex phone:h-11 phone:w-11 phone:flex-col phone:items-center phone:justify-center ${visibility}`}
       >
@@ -94,7 +94,7 @@ export function VaultNav({
 
       <button
         type="button"
-        aria-label="Peça seguinte"
+        aria-label="Next piece"
         onClick={() => scrollToChapter(activeIndex + 1)}
         className={`group fixed right-3 top-1/2 z-30 -translate-y-1/2 text-muted-foreground transition-all duration-500 hover:text-neon md:right-24 phone:right-0 phone:flex phone:h-11 phone:w-11 phone:flex-col phone:items-center phone:justify-center ${visibility}`}
       >
@@ -109,7 +109,7 @@ export function VaultNav({
           <button
             key={i}
             type="button"
-            aria-label={`Ir para a peça ${i + 1}`}
+            aria-label={`Go to piece ${i + 1}`}
             aria-current={i === activeIndex ? "true" : undefined}
             onClick={() => scrollToChapter(i)}
             // O botão é o alvo de toque; o traço fino é o span. No PC têm o mesmo tamanho.

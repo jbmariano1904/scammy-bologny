@@ -184,7 +184,7 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
     renderer.domElement.setAttribute("role", "img");
     renderer.domElement.setAttribute(
       "aria-label",
-      `Vitrine 3D interativa de The Vault com ${pieceCount} ${pieceCount === 1 ? "peça" : "peças"} colecionáveis.`,
+      `Interactive 3D showcase of The Vault, ${pieceCount} collectible ${pieceCount === 1 ? "piece" : "pieces"}.`,
     );
     host.appendChild(renderer.domElement);
 
@@ -590,8 +590,8 @@ const VaultScene = forwardRef<VaultSceneHandle, VaultSceneProps>(function VaultS
         lastAriaIndex = activeIndex;
         const label =
           activeIndex >= 0
-            ? `Vitrine 3D interativa: a mostrar ${cards[activeIndex].title}.`
-            : `Vitrine 3D interativa de The Vault com ${pieceCount} ${pieceCount === 1 ? "peça" : "peças"} colecionáveis.`;
+            ? `Interactive 3D showcase: showing ${cards[activeIndex].title}.`
+            : `Interactive 3D showcase of The Vault, ${pieceCount} collectible ${pieceCount === 1 ? "piece" : "pieces"}.`;
         renderer.domElement.setAttribute("aria-label", label);
       }
 
