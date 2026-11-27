@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import type { VaultCard } from "./vaultCards";
 
 const CELL_BACKGROUND = "rgba(14,3,5,.97)";
+const CELL_LINE = "rgba(255,255,255,.14)";
 /** Arrastar a pega mais do que isto para baixo fecha a ficha. */
 const SWIPE_CLOSE_PX = 70;
 
@@ -34,7 +35,12 @@ const PHONE_SHEET: React.CSSProperties = {
 function SpecCell({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
-    <div style={{ background: CELL_BACKGROUND }} className="p-3">
+    // Each cell draws its own hairline (Pedido 31): a ground behind the grid showed through as a
+    // grey block wherever the last row wasn't full.
+    <div
+      style={{ background: CELL_BACKGROUND, boxShadow: `0 0 0 1px ${CELL_LINE}` }}
+      className="p-3"
+    >
       <p
         className="font-vault-label uppercase text-muted-foreground"
         style={{ fontSize: "8px", letterSpacing: ".34em" }}
@@ -184,7 +190,7 @@ export function VaultDetailsPanel({
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
                 gap: "1px",
-                background: "rgba(255,255,255,.14)",
+                padding: "1px",
               }}
             >
               <SpecCell label="Collection" value={card.collection} />
