@@ -47,7 +47,6 @@ import {
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
@@ -56,6 +55,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { PageShell } from "@/components/PageShell";
 import { ImageUploader } from "@/components/ImageUploader";
 import { adminHaystack, matchesAll, queryWords } from "@/lib/cardSearch";
+import { reorderUpdates, siteOrder } from "@/lib/reorder";
 import { vaultCardNeedsScan } from "@/components/vault/vaultCards";
 import { FocalPointEditor } from "@/components/admin/FocalPointEditor";
 import { PriceCompsEditor } from "@/components/admin/PriceCompsEditor";
@@ -540,13 +540,17 @@ function AdminDashboard({ email }: { email: string }) {
 
   const reorderMutation = useMutation({
     mutationFn: async (updates: { id: string; sort_order: number }[]) => {
-      await Promise.all(
+      const results = await Promise.all(
         updates.map((u) =>
           supabase.from("cards").update({ sort_order: u.sort_order }).eq("id", u.id),
         ),
       );
+      // Each update reports its own error: without this a failed reorder looked like a success.
+      const failed = results.find((r) => r.error);
+      if (failed?.error) throw failed.error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cards"] }),
+    // Whatever went through or not, show what the database really has.
+    onSettled: () => qc.invalidateQueries({ queryKey: ["cards"] }),
     onError: (e: Error) => toast.error(`Reorder failed: ${e.message}`),
   });
 
@@ -572,18 +576,24 @@ function AdminDashboard({ email }: { email: string }) {
     if (searching) return;
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    const oldIndex = filtered.findIndex((c) => c.id === active.id);
-    const newIndex = filtered.findIndex((c) => c.id === over.id);
-    if (oldIndex === -1 || newIndex === -1) return;
-    const reordered = arrayMove(filtered, oldIndex, newIndex);
-    const updates = reordered.map((c, i) => ({ id: c.id, sort_order: i * 10 }));
+    // The cards on show swap the places they already hold in the whole catalogue; the ones the
+    // category or status filter hides keep theirs.
+    const updates = reorderUpdates(
+      cards as (Card & { created_at?: string })[],
+      filtered.map((c) => c.id),
+      String(active.id),
+      String(over.id),
+    );
+    if (!updates.length) return;
     // Optimistic update
     qc.setQueryData<Card[]>(["cards"], (prev) => {
       if (!prev) return prev;
       const map = new Map(updates.map((u) => [u.id, u.sort_order]));
-      return [...prev]
-        .map((c) => (map.has(c.id) ? { ...c, sort_order: map.get(c.id)! } : c))
-        .sort((a, b) => a.sort_order - b.sort_order);
+      return siteOrder(
+        (prev as (Card & { created_at?: string })[]).map((c) =>
+          map.has(c.id) ? { ...c, sort_order: map.get(c.id)! } : c,
+        ),
+      );
     });
     reorderMutation.mutate(updates);
   };
