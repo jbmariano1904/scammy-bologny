@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cardThumb, displayTitle, resolveImage, type Card } from "@/lib/cards";
 import { MAX_LONG_EDGE, THUMB_LONG_EDGE } from "@/lib/cardFormats";
 import { encodeImage, loadImage, randomBase } from "@/lib/imageUpload";
-import { opaqueArea } from "@/lib/photoTrim";
+import { cleanCardImage, type CleanImage } from "@/lib/photoTrim";
 import { canHaveModel, generateCardModel } from "@/lib/cardModel";
 import { generateWalletImage, refreshSavedPasses } from "@/lib/walletImage";
 import { AdminModal } from "@/components/admin/AdminModal";
@@ -112,8 +112,20 @@ const supabaseTrimBackend: TrimBackend = {
 type Slot = { field: string; url: string };
 export type Change = { field: string; old: string; new: string };
 export type ReportEntry = { cardId: string; title: string; at: string; changes: Change[] };
-type Found = { field: string; url: string; from: string; to: string };
+/** What the clean-up would do to one photo, with zoomed corners before and after. */
+type Found = {
+  field: string;
+  url: string;
+  kind: CleanImage["kind"];
+  label: string;
+  reason?: string;
+  from: string;
+  to: string;
+  thumbs?: { before: [string, string]; after: [string, string] };
+};
 type CheckRow = { card: TrimCard; photos: Found[]; error?: string };
+const FIXES: CleanImage["kind"][] = ["transparent", "cut", "straighten"];
+const keyOf = (cardId: string, field: string, url: string) => `${cardId}|${field}|${url}`;
 
 const inBucket = (url: string | null | undefined): url is string =>
   !!url && url.includes(OBJECT_PREFIX);
@@ -151,22 +163,48 @@ function patchFor(c: TrimCard, values: { field: string; value: string }[]) {
   return patch;
 }
 
-/** The card's photos that still have a transparent margin, with their box. */
-async function measure(c: TrimCard) {
-  const out: (Found & {
-    img: HTMLImageElement;
-    box: NonNullable<ReturnType<typeof opaqueArea>>;
-  })[] = [];
+/** The top and left edges of a photo, zoomed 2x on a grey ground (transparency shows). */
+function edgeThumbs(src: CanvasImageSource, w: number, h: number): [string, string] {
+  const strip = (sx: number, sy: number, sw: number, sh: number) => {
+    const c = document.createElement("canvas");
+    c.width = sw * 2;
+    c.height = sh * 2;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#5a5a5a";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c.toDataURL("image/png");
+  };
+  return [
+    strip(0, 0, Math.min(w, 160), Math.min(h, 32)),
+    strip(0, 0, Math.min(w, 32), Math.min(h, 160)),
+  ];
+}
+
+/** Every bucket photo of a card through the clean-up (only reads). */
+async function measure(c: TrimCard, withThumbs: boolean) {
+  const out: (Found & { img: HTMLImageElement; clean: CleanImage })[] = [];
   for (const s of slots(c)) {
     const img = await loadImage(resolveImage(s.url));
-    const box = opaqueArea(img, () => undefined);
-    if (!box) continue;
+    const clean = cleanCardImage(img);
+    const changed = clean.image !== img;
     out.push({
       ...s,
       img,
-      box,
+      clean,
+      kind: clean.kind,
+      label: clean.label,
+      reason: clean.reason,
       from: `${img.naturalWidth}×${img.naturalHeight}`,
-      to: `${box.width}×${box.height}`,
+      to: `${clean.width}×${clean.height}`,
+      thumbs:
+        withThumbs && (changed || clean.kind === "rescan")
+          ? {
+              before: edgeThumbs(img, img.naturalWidth, img.naturalHeight),
+              after: edgeThumbs(clean.image, clean.width, clean.height),
+            }
+          : undefined,
     });
   }
   return out;
@@ -247,11 +285,21 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
   const [restored, setRestored] = useState<{ restored: string[]; skipped: string[] } | null>(null);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
   const [deleting, setDeleting] = useState(false);
+  /** Photos ticked for Trim: every fix starts ticked, the owner unticks before running. */
+  const [picked, setPicked] = useState<Set<string>>(new Set());
 
   useEffect(() => setReport(readReport()), []);
 
-  const withMargin = rows?.filter((r) => r.photos.length) ?? [];
-  const photoCount = withMargin.reduce((n, r) => n + r.photos.length, 0);
+  const found = rows?.flatMap((r) => r.photos.map((p) => ({ card: r.card, p }))) ?? [];
+  const fixable = found.filter(({ p }) => FIXES.includes(p.kind));
+  const count = (k: CleanImage["kind"]) => found.filter(({ p }) => p.kind === k).length;
+  const pickedCards = [
+    ...new Set(
+      fixable
+        .filter(({ card, p }) => picked.has(keyOf(card.id, p.field, p.url)))
+        .map(({ card }) => card.id),
+    ),
+  ];
 
   async function check() {
     setBusy(true);
@@ -265,10 +313,12 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
         while (next < cards.length) {
           const i = next++;
           try {
-            const photos = await measure(cards[i]);
+            const photos = await measure(cards[i], true);
             out[i] = {
               card: cards[i],
-              photos: photos.map(({ field, url, from, to }) => ({ field, url, from, to })),
+              photos: photos
+                .filter((ph) => ph.kind !== "none")
+                .map(({ img: _img, clean: _clean, ...ph }) => ph),
             };
           } catch (e) {
             out[i] = { card: cards[i], photos: [], error: errorText(e) };
@@ -278,6 +328,15 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
       };
       await Promise.all(Array.from({ length: CHECK_PARALLEL }, worker));
       setRows(out);
+      setPicked(
+        new Set(
+          out.flatMap((r) =>
+            r.photos
+              .filter((ph) => FIXES.includes(ph.kind))
+              .map((ph) => keyOf(r.card.id, ph.field, ph.url)),
+          ),
+        ),
+      );
     } catch (e) {
       toast.error(errorText(e));
     } finally {
@@ -286,18 +345,23 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
     }
   }
 
-  /** One card: new files, one update, then its 3D model and Wallet image. */
-  async function trimCard(id: string): Promise<ReportEntry | null> {
+  /**
+   * One card: its ticked photos cleaned again now (a photo changed since the Check isn't
+   * ticked any more), new files, one update, then its 3D model and Wallet image.
+   */
+  async function trimCard(id: string, ticked: Set<string>): Promise<ReportEntry | null> {
     const fresh = await backend.card(id);
     if (!fresh) throw new Error("Card not found");
     const changes: Change[] = [];
-    for (const p of await measure(fresh)) {
-      const { blob } = await encodeImage(p.img, p.box, MAX_LONG_EDGE);
+    for (const p of await measure(fresh, false)) {
+      if (!ticked.has(keyOf(id, p.field, p.url)) || !FIXES.includes(p.kind)) continue;
+      const area = { x: 0, y: 0, width: p.clean.width, height: p.clean.height };
+      const { blob } = await encodeImage(p.clean.image, area, MAX_LONG_EDGE);
       if (blob.type !== "image/webp") throw new Error("This browser can't encode WebP");
       const base = randomBase();
       const url = await backend.upload(`${base}.webp`, blob);
       // Listing thumbnail, best-effort like the uploader: listings fall back to the original.
-      const thumb = await encodeImage(p.img, p.box, THUMB_LONG_EDGE);
+      const thumb = await encodeImage(p.clean.image, area, THUMB_LONG_EDGE);
       if (thumb.blob.type === "image/webp")
         await backend.upload(`${base}.w800.webp`, thumb.blob).catch(() => undefined);
       changes.push({ field: p.field, old: p.url, new: url });
@@ -332,7 +396,8 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
   }
 
   async function trim() {
-    const todo = withMargin.map((r) => r.card.id);
+    const todo = pickedCards;
+    const ticked = new Set(picked);
     stopRef.current = false;
     setBusy(true);
     setCardErrors({});
@@ -342,7 +407,7 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
     for (const [i, id] of todo.entries()) {
       if (stopRef.current) break;
       try {
-        const entry = await trimCard(id);
+        const entry = await trimCard(id, ticked);
         if (entry) {
           photos += entry.changes.length;
           entries = [...entries, entry];
@@ -456,9 +521,11 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
         Trim photo borders
       </p>
       <p className="mt-1.5 max-w-[62ch] text-xs text-muted-foreground">
-        Finds the photos with the scanner&apos;s transparent margin (the black frame) and replaces
-        each with a new file of just the card, then rebuilds that card&apos;s 3D model and Wallet
-        image. Old files stay in storage.
+        Finds the photos with something of the scanner left in them: the transparent margin, its
+        dark-grey bed when the card lay crooked (straightened, up to 3°), or a thin shadow along an
+        edge. Untick what you&apos;d rather keep; Trim replaces each ticked photo with a new file of
+        just the card and rebuilds that card&apos;s 3D model and Wallet image. Old files stay in
+        storage. &quot;Rescan&quot; photos are left as they are.
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -473,11 +540,13 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
         <button
           type="button"
           onClick={() => void trim()}
-          disabled={busy || withMargin.length === 0}
+          disabled={busy || pickedCards.length === 0}
           className={btn}
         >
           <Scissors className="h-3.5 w-3.5" />
-          {withMargin.length ? `Trim (${withMargin.length} cards)` : "Trim"}
+          {pickedCards.length
+            ? `Trim (${picked.size} photos · ${pickedCards.length} cards)`
+            : "Trim"}
         </button>
         {run && run.done < run.total && busy && (
           <button type="button" onClick={() => (stopRef.current = true)} className={btn}>
@@ -611,48 +680,108 @@ export function PhotoTrimTool({ backend = supabaseTrimBackend }: { backend?: Tri
       {rows && (
         <div className="mt-4">
           <p className="font-mono text-xs text-foreground" data-testid="check-summary">
-            {withMargin.length} cards · {photoCount} photos with a border
+            {count("straighten")} to straighten · {count("cut")} shadow to cut ·{" "}
+            {count("transparent")} transparent border · {count("rescan")} rescan
             {rows.some((r) => r.error) && ` · ${rows.filter((r) => r.error).length} unreadable`}
           </p>
-          {(withMargin.length > 0 || rows.some((r) => r.error)) && (
-            <div className="mt-2 max-h-80 overflow-auto rounded-md border border-border">
-              <table className="w-full text-left text-[11px]">
-                <thead className="sticky top-0 bg-card text-muted-foreground">
+          {fixable.length > 0 && (
+            <div className="mt-2 flex gap-2 text-[11px]">
+              <button
+                type="button"
+                className={btn}
+                onClick={() =>
+                  setPicked(new Set(fixable.map(({ card, p }) => keyOf(card.id, p.field, p.url))))
+                }
+              >
+                Tick all
+              </button>
+              <button type="button" className={btn} onClick={() => setPicked(new Set())}>
+                Untick all
+              </button>
+            </div>
+          )}
+          {(found.length > 0 || rows.some((r) => r.error)) && (
+            <div className="mt-2 max-h-[32rem] overflow-auto rounded-md border border-border">
+              <table className="w-full min-w-[680px] text-left text-[11px]">
+                <thead className="sticky top-0 z-10 bg-card text-muted-foreground">
                   <tr>
-                    <th className="p-2 font-normal">Photo</th>
-                    <th className="p-2 font-normal">Card</th>
-                    <th className="p-2 font-normal">Field</th>
-                    <th className="p-2 font-normal">Size</th>
+                    <th className="p-2 font-normal">Trim</th>
+                    <th className="p-2 font-normal">Card · field</th>
+                    <th className="p-2 font-normal">What</th>
+                    <th className="p-2 font-normal">Top and left, before</th>
+                    <th className="p-2 font-normal">After</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.flatMap((r) => [
-                    ...r.photos.map((p) => (
-                      <tr key={r.card.id + p.field} className="border-t border-border">
-                        <td className="p-2">
-                          <img
-                            src={cardThumb(p.url)}
-                            onError={(e) => {
-                              if (e.currentTarget.src !== p.url) e.currentTarget.src = p.url;
-                            }}
-                            alt=""
-                            loading="lazy"
-                            className="h-10 w-8 rounded-sm object-cover"
-                          />
-                        </td>
-                        <td className="p-2">{displayTitle(r.card.title)}</td>
-                        <td className="p-2 font-mono">{p.field}</td>
-                        <td className="p-2 font-mono">
-                          {p.from} → {p.to}
-                        </td>
-                      </tr>
-                    )),
+                    ...r.photos.map((p) => {
+                      const key = keyOf(r.card.id, p.field, p.url);
+                      const fix = FIXES.includes(p.kind);
+                      return (
+                        <tr
+                          key={key}
+                          className="border-t border-border align-top"
+                          data-kind={p.kind}
+                        >
+                          <td className="p-2">
+                            {fix ? (
+                              <input
+                                type="checkbox"
+                                aria-label={`Trim ${displayTitle(r.card.title)} ${p.field}`}
+                                checked={picked.has(key)}
+                                onChange={(e) =>
+                                  setPicked((old) => {
+                                    const next = new Set(old);
+                                    if (e.target.checked) next.add(key);
+                                    else next.delete(key);
+                                    return next;
+                                  })
+                                }
+                                className="accent-[var(--neon)]"
+                              />
+                            ) : (
+                              <span className="font-mono text-neon">rescan</span>
+                            )}
+                          </td>
+                          <td className="p-2">
+                            {displayTitle(r.card.title)}
+                            <br />
+                            <span className="font-mono text-muted-foreground">{p.field}</span>
+                          </td>
+                          <td className="p-2 font-mono">
+                            {fix ? p.label : <span className="text-neon">{p.reason}</span>}
+                            <br />
+                            <span className="text-muted-foreground">
+                              {p.from} → {p.to}
+                            </span>
+                          </td>
+                          {(["before", "after"] as const).map((when) => (
+                            <td key={when} className="p-2">
+                              {p.thumbs && (
+                                <div className="flex items-start gap-1">
+                                  <img
+                                    src={p.thumbs[when][0]}
+                                    alt=""
+                                    className="h-8 w-40 rounded-sm"
+                                  />
+                                  <img
+                                    src={p.thumbs[when][1]}
+                                    alt=""
+                                    className="h-40 w-8 rounded-sm"
+                                  />
+                                </div>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    }),
                     ...(r.error
                       ? [
                           <tr key={r.card.id + "err"} className="border-t border-border text-neon">
                             <td className="p-2" />
                             <td className="p-2">{displayTitle(r.card.title)}</td>
-                            <td className="p-2 font-mono" colSpan={2}>
+                            <td className="p-2 font-mono" colSpan={3}>
                               {r.error}
                             </td>
                           </tr>,
