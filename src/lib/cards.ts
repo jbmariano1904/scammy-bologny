@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { CardFormat } from "@/lib/cardFormats";
 import { isPublicCategory } from "@/lib/site";
+import { DIACRITICS_RE, normalise } from "@/lib/cardSearch";
 
 import benfica1 from "@/assets/card-benfica-1.jpg";
 import benfica2 from "@/assets/card-benfica-2.jpg";
@@ -417,8 +418,6 @@ export function editionCounts(
   return Array.from(map.entries()).map(([name, count]) => ({ name, count }));
 }
 
-const DIACRITICS_RE = new RegExp("[\\u0300-\\u036f]", "g");
-
 export function slugifyName(s: string): string {
   return s
     .toLowerCase()
@@ -428,10 +427,8 @@ export function slugifyName(s: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-// Trimmed and space-collapsed: several `player` values in the table carry a trailing space, and
-// without this they never match the same name inside the title.
-export const normalise = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(DIACRITICS_RE, "").replace(/\s+/g, " ").trim();
+// Search normalisation lives in cardSearch.ts (Pedido 32: shared with the admin's search).
+export { normalise };
 
 /**
  * The part of the title that tells this piece apart from the others — "Black Lazer Auto" out of

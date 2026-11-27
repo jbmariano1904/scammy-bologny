@@ -24,6 +24,7 @@ import {
 import { categoryKind, categoryLabel } from "@/lib/card-options";
 import { SHOW_MYSTERY_PACKS } from "@/lib/site";
 import { ThumbImg } from "@/components/ThumbImg";
+import { matchesAll, queryWords } from "@/lib/cardSearch";
 
 /** What the piece is, from the row's category: Card, Box, Case or Pack. */
 function pieceKind(card: Pick<Card, "category" | "subcategory">): string {
@@ -84,9 +85,9 @@ function search(items: Indexed[], raw: string): Indexed[] {
   const newest = (a: Indexed, b: Indexed) => b.createdAt.localeCompare(a.createdAt);
   // No cap: at most ~100 available cards, so the list holds them all and scrolls inside.
   if (!query) return [...items].sort(newest);
-  const words = query.split(" ");
+  const words = queryWords(query);
   return items
-    .filter((item) => words.every((w) => item.haystack.includes(w)))
+    .filter((item) => matchesAll(item.haystack, words))
     .map((item) => ({ item, r: rank(item, query) }))
     .sort((a, b) => a.r - b.r || newest(a.item, b.item))
     .map(({ item }) => item);
