@@ -6,6 +6,7 @@ import { resolveImage, type Card } from "@/lib/cards";
 import { loadImage } from "@/lib/imageUpload";
 import { normalizeUvs } from "@/components/vault/cardMesh";
 import { STAND_MATERIAL } from "@/lib/arViewer";
+import { BACK_TURN, isOtherSide } from "@/lib/cardFormats";
 
 /**
  * "View on your desk" (Pedido 24): the card as a .glb, real size, made in the admin's browser with
@@ -57,18 +58,28 @@ export function modelSize(c: Pick<Card, "card_format" | "orientation">) {
   return c.orientation === "landscape" && c.card_format !== "slab" ? { ...s, w: s.h, h: s.w } : s;
 }
 
-/** The photo cover-fitted to the card's real proportion, long edge ≤ 2048 px. */
-function faceCanvas(img: HTMLImageElement, aspect: number): HTMLCanvasElement {
-  const long = Math.min(MAX_TEXTURE, Math.max(img.naturalWidth, img.naturalHeight));
+/**
+ * The photo cover-fitted to the card's real proportion, long edge ≤ 2048 px. With
+ * `turnIfOtherSide`, a photo the other way round from the card turns 90° first, the same way as
+ * in the vault (Pedido 28).
+ */
+function faceCanvas(img: HTMLImageElement, aspect: number, turnIfOtherSide = false) {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const turn = turnIfOtherSide && isOtherSide(iw / ih, aspect);
+  const long = Math.min(MAX_TEXTURE, Math.max(iw, ih));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(aspect >= 1 ? long : long * aspect);
   canvas.height = Math.round(aspect >= 1 ? long / aspect : long);
   const ctx = canvas.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
-  const s = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
-  const w = img.naturalWidth * s;
-  const h = img.naturalHeight * s;
-  ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  const s = turn
+    ? Math.max(canvas.width / ih, canvas.height / iw)
+    : Math.max(canvas.width / iw, canvas.height / ih);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  // Canvas angles go clockwise (y down), three's texture rotation anticlockwise: hence the minus.
+  if (turn) ctx.rotate(-BACK_TURN);
+  ctx.drawImage(img, (-iw * s) / 2, (-ih * s) / 2, iw * s, ih * s);
   return canvas;
 }
 
@@ -134,7 +145,7 @@ export async function buildCardModel(c: Omit<Source, "id" | "category">): Promis
   const front = faceCanvas(await loadImage(resolveImage(modelFront(c))), aspect);
   const backUrl = modelBack(c);
   const backImg = backUrl ? await loadImage(resolveImage(backUrl)).catch(() => null) : null;
-  const back = backImg ? faceCanvas(backImg, aspect) : await plainBack(aspect);
+  const back = backImg ? faceCanvas(backImg, aspect, true) : await plainBack(aspect);
 
   // Square corners (the vault's rounded ones stay in cardMesh/cardFormats).
   const shape = new THREE.Shape()

@@ -1059,6 +1059,8 @@ function CardModelsBatch() {
       eligible={canHaveModel}
       isMissing={(c) => !c.model_url}
       make={(c) => generateCardModel(c).then(() => undefined)}
+      allLabel="Rebuild all 3D models"
+      confirmNote="Needed after a change to how models are drawn: old ones don't update by themselves."
     />
   );
 }
@@ -1070,12 +1072,14 @@ function GenerateBatch({
   isMissing,
   make,
   confirmNote = "",
+  allLabel = "Regenerate all",
 }: {
   noun: string;
   eligible: (c: Card) => boolean;
   isMissing: (c: Card) => boolean;
   make: (c: Card) => Promise<void>;
   confirmNote?: string;
+  allLabel?: string;
 }) {
   const qc = useQueryClient();
   const { data: cards = [] } = useQuery(cardsQueryOptions());
@@ -1127,9 +1131,9 @@ function GenerateBatch({
           }}
           disabled={busy || all.length === 0}
           className={btn}
-          aria-label={`Regenerate all ${noun}`}
+          aria-label={allLabel.includes(noun) ? undefined : `${allLabel} ${noun}`}
         >
-          Regenerate all
+          {allLabel}
         </button>
       </div>
       {run && run.total > 0 && (
