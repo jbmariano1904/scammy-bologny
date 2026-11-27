@@ -67,11 +67,12 @@ export function CardDive({ card }: { card: Card }) {
 
   const runwayRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  // The frame takes the front photo's own proportion (slab, landscape, anything), so nothing is
-  // cropped; until it loads, the usual card shape.
+  // The frame takes the proportion of the photo on show — the front, or the back after "See the
+  // back" (Pedido 28: a landscape back on a portrait front is shown whole and upright) — so
+  // nothing is cropped; until the front loads, the usual card shape.
   const [ratio, setRatio] = useState(card.orientation === "landscape" ? 4 / 3 : 3 / 4.05);
   const measure = (img: HTMLImageElement | null) => {
-    if (!flipped && img?.complete && img.naturalWidth) {
+    if (img?.complete && img.naturalWidth) {
       setRatio(Math.min(ASPECT_MAX, Math.max(ASPECT_MIN, img.naturalWidth / img.naturalHeight)));
     }
   };
@@ -83,9 +84,11 @@ export function CardDive({ card }: { card: Card }) {
   const targetRef = useRef({ x: 50, y: 50, z: 1 });
 
   useEffect(() => {
-    targetRef.current = { x: stops[stepIndex].x, y: stops[stepIndex].y, z: stops[stepIndex].z };
+    // The focal points are on the front: with the back on show, it stays centred.
+    const s = flipped ? { x: 50, y: 50, z: 1 } : stops[stepIndex];
+    targetRef.current = { x: s.x, y: s.y, z: s.z };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stepIndex]);
+  }, [stepIndex, flipped]);
 
   useEffect(() => {
     let raf = 0;
@@ -147,6 +150,8 @@ export function CardDive({ card }: { card: Card }) {
               // At most 74vh tall, capped to the column width.
               width: `min(92%, calc(74vh * ${ratio}))`,
               aspectRatio: String(ratio),
+              transition:
+                "width 500ms cubic-bezier(0.4, 0, 0.2, 1), aspect-ratio 500ms cubic-bezier(0.4, 0, 0.2, 1)",
               boxShadow: "0 50px 100px -34px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.10)",
             }}
           >
