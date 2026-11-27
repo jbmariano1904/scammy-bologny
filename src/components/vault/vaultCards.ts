@@ -2,6 +2,7 @@ import type { Card } from "@/lib/cards";
 import { displayTitle } from "@/lib/cards";
 import type { CardFormat } from "@/lib/cardFormats";
 import { resolveVaultEmblem } from "./vaultEmblems";
+import { cardBrand } from "@/lib/cardBrand";
 
 export type VaultCard = {
   /** Presente só quando a peça vem mesmo do Supabase. */
@@ -86,7 +87,7 @@ function toVaultCard(card: Card): VaultCard {
     category: card.category,
     collection,
     parallel: card.card_type === "Other" ? card.card_type_other || "" : card.card_type || "",
-    brand: card.collection?.split(" ").slice(-2)[0] || "",
+    brand: cardBrand(card.collection),
     price: card.price,
     cardNumber: card.card_number || "",
     condition: card.condition || "",
